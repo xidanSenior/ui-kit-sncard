@@ -64,4 +64,41 @@ describe('SncDatePicker', () => {
     expect(parsed.getMonth()).toBe(11)
     expect(parsed.getDate()).toBe(25)
   })
+
+  it('поддерживает ручной ввод для selectionMode="range" и selectionMode="multiple"', async () => {
+    const rangeManual = mount(SncDatePicker, {
+      props: {
+        modelValue: null,
+        selectionMode: 'range',
+        minDate: new Date(2026, 0, 1),
+        appendTo: 'self'
+      }
+    })
+    const rangeInput = rangeManual.find('input')
+    await rangeInput.trigger('focus')
+    // Обратный порядок должен нормализоваться к [10.05.2026, 20.05.2026]
+    await rangeInput.setValue('20.05.2026 - 10.05.2026')
+    const emittedRange = rangeManual.emitted('update:modelValue')?.[0]?.[0] as [Date, Date]
+    expect(emittedRange).toHaveLength(2)
+    expect(emittedRange[0].getDate()).toBe(10)
+    expect(emittedRange[1].getDate()).toBe(20)
+
+    // Дата раньше minDate не должна эмититься
+    await rangeInput.setValue('01.01.2025 - 10.05.2026')
+    expect(rangeManual.emitted('update:modelValue')).toHaveLength(1)
+
+    const multiManual = mount(SncDatePicker, {
+      props: {
+        modelValue: null,
+        selectionMode: 'multiple',
+        appendTo: 'self'
+      }
+    })
+    const multiInput = multiManual.find('input')
+    await multiInput.trigger('focus')
+    await multiInput.setValue('05.06.2026, 12.06.2026, 19.06.2026')
+    const emittedMulti = multiManual.emitted('update:modelValue')?.[0]?.[0] as Date[]
+    expect(emittedMulti).toHaveLength(3)
+    expect(emittedMulti.map((d) => d.getDate())).toEqual([5, 12, 19])
+  })
 })

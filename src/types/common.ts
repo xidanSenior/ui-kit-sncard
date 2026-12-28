@@ -65,6 +65,7 @@ export interface SncMenuItem {
   disabled?: boolean | ((...args: unknown[]) => boolean)
   visible?: boolean | ((...args: unknown[]) => boolean)
   target?: string
+  rel?: string
   separator?: boolean
   style?: StyleValue
   class?: HTMLAttributes['class']

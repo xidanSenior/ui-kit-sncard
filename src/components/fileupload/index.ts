@@ -1,5 +1,3 @@
-import './SncFileUpload.css'
-
 export { default as SncFileUpload, default } from './SncFileUpload.vue'
 export type {
   SncFileUploadBeforeUploadEvent,

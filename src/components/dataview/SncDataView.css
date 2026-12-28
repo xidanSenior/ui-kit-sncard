@@ -1,0 +1,46 @@
+@layer snc-ui {
+  .snc-dataview {
+    --snc-dataview-border-color: var(--snc-content-border-color);
+    --snc-dataview-header-background: var(--snc-content-background);
+    --snc-dataview-header-color: var(--snc-text-color);
+    --snc-dataview-header-padding: 0.75rem 1rem;
+    --snc-dataview-content-background: var(--snc-content-background);
+    --snc-dataview-content-color: var(--snc-text-color);
+    --snc-dataview-footer-background: var(--snc-content-background);
+    --snc-dataview-footer-color: var(--snc-text-color);
+    --snc-dataview-footer-padding: 0.75rem 1rem;
+
+    display: flex;
+    flex-direction: column;
+    background: var(--snc-dataview-content-background);
+    color: var(--snc-dataview-content-color);
+  }
+
+  .snc-dataview-header {
+    padding: var(--snc-dataview-header-padding);
+    background: var(--snc-dataview-header-background);
+    color: var(--snc-dataview-header-color);
+    border-bottom: 1px solid var(--snc-dataview-border-color);
+  }
+
+  .snc-dataview-footer {
+    padding: var(--snc-dataview-footer-padding);
+    background: var(--snc-dataview-footer-background);
+    color: var(--snc-dataview-footer-color);
+    border-top: 1px solid var(--snc-dataview-border-color);
+  }
+
+  .snc-dataview-empty-message {
+    padding: 1.5rem 1rem;
+    text-align: center;
+    color: var(--snc-text-muted-color);
+  }
+
+  .snc-dataview-paginator-top {
+    border-bottom: 1px solid var(--snc-dataview-border-color);
+  }
+
+  .snc-dataview-paginator-bottom {
+    border-top: 1px solid var(--snc-dataview-border-color);
+  }
+}

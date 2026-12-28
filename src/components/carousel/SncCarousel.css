@@ -1,0 +1,154 @@
+@layer snc-ui {
+  .snc-carousel {
+    --snc-carousel-orientation-gap: 0.5rem;
+    --snc-carousel-transition-duration: 300ms;
+    --snc-carousel-content-gap: 0.5rem;
+    --snc-carousel-indicator-list-padding: 1rem;
+    --snc-carousel-indicator-list-gap: 0.5rem;
+    --snc-carousel-indicator-width: 2rem;
+    --snc-carousel-indicator-height: 0.5rem;
+    --snc-carousel-indicator-border-radius: var(--snc-radius-sm);
+    --snc-carousel-indicator-background: var(--snc-surface-200);
+    --snc-carousel-indicator-hover-background: var(--snc-surface-300);
+    --snc-carousel-indicator-active-background: var(--snc-primary-color);
+    --snc-carousel-nav-button-size: 2.25rem;
+    --snc-carousel-nav-button-color: var(--snc-text-muted-color);
+    --snc-carousel-nav-button-hover-color: var(--snc-text-color);
+    --snc-carousel-nav-button-hover-background: var(--snc-content-hover-background);
+
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .snc-carousel-header,
+  .snc-carousel-footer {
+    padding: 0.5rem 0;
+  }
+
+  .snc-carousel-content-container {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .snc-carousel-content {
+    display: flex;
+    align-items: center;
+    gap: var(--snc-carousel-content-gap);
+  }
+
+  .snc-carousel-vertical .snc-carousel-content {
+    flex-direction: column;
+  }
+
+  .snc-carousel-viewport {
+    overflow: hidden;
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .snc-carousel-item-list {
+    display: flex;
+    flex-direction: row;
+    transition: transform var(--snc-carousel-transition-duration) ease;
+    will-change: transform;
+  }
+
+  .snc-carousel-vertical .snc-carousel-item-list {
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .snc-carousel-item {
+    flex: 0 0 calc(100% / var(--snc-carousel-items-visible, 1));
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .snc-carousel-vertical .snc-carousel-item {
+    min-height: 0;
+  }
+
+  .snc-carousel-prev-button,
+  .snc-carousel-next-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: var(--snc-carousel-nav-button-size);
+    height: var(--snc-carousel-nav-button-size);
+    padding: 0;
+    border: 0;
+    border-radius: var(--snc-radius-full);
+    background: transparent;
+    color: var(--snc-carousel-nav-button-color);
+    cursor: pointer;
+    transition:
+      background-color var(--snc-transition-fast),
+      color var(--snc-transition-fast);
+  }
+
+  .snc-carousel-prev-button:hover:not(:disabled),
+  .snc-carousel-next-button:hover:not(:disabled) {
+    background: var(--snc-carousel-nav-button-hover-background);
+    color: var(--snc-carousel-nav-button-hover-color);
+  }
+
+  .snc-carousel-prev-button:focus-visible,
+  .snc-carousel-next-button:focus-visible {
+    outline: var(--snc-focus-ring-width) var(--snc-focus-ring-style) var(--snc-focus-ring-color);
+    outline-offset: var(--snc-focus-ring-offset);
+  }
+
+  .snc-carousel-prev-button:disabled,
+  .snc-carousel-next-button:disabled {
+    opacity: var(--snc-disabled-opacity);
+    cursor: default;
+  }
+
+  .snc-carousel-indicator-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--snc-carousel-indicator-list-gap);
+    padding: var(--snc-carousel-indicator-list-padding);
+    margin: 0;
+    list-style: none;
+  }
+
+  .snc-carousel-indicator {
+    display: inline-flex;
+  }
+
+  .snc-carousel-indicator-button {
+    width: var(--snc-carousel-indicator-width);
+    height: var(--snc-carousel-indicator-height);
+    padding: 0;
+    border: 0;
+    border-radius: var(--snc-carousel-indicator-border-radius);
+    background: var(--snc-carousel-indicator-background);
+    cursor: pointer;
+    transition: background-color var(--snc-transition-fast);
+  }
+
+  .snc-carousel-indicator-button:hover {
+    background: var(--snc-carousel-indicator-hover-background);
+  }
+
+  .snc-carousel-indicator-active .snc-carousel-indicator-button {
+    background: var(--snc-carousel-indicator-active-background);
+  }
+
+  .snc-carousel-indicator-button:focus-visible {
+    outline: var(--snc-focus-ring-width) var(--snc-focus-ring-style) var(--snc-focus-ring-color);
+    outline-offset: var(--snc-focus-ring-offset);
+  }
+
+  .snc-carousel-empty {
+    padding: 1.5rem 1rem;
+    text-align: center;
+    color: var(--snc-text-muted-color);
+  }
+}

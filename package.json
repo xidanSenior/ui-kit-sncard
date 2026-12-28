@@ -1,6 +1,6 @@
 {
   "name": "ui-kit-sncard",
-  "version": "0.1.0",
+  "version": "0.8.0",
   "description": "Vue 3 UI component library with Aura design tokens, dark mode support, and Lucide SVG icons",
   "license": "MIT",
   "type": "module",
@@ -79,6 +79,7 @@
     "@vitest/eslint-plugin": "^1.6.28",
     "@vue/eslint-config-typescript": "^14.9.0",
     "@vue/test-utils": "^2.6.0",
+    "chart.js": "^4.6.4",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-vue": "^10.14.0",

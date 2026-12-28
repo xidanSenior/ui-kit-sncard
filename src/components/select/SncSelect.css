@@ -187,6 +187,9 @@
   }
 
   .snc-select-option-group {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
     padding: var(--snc-list-option-padding);
     font-weight: 600;
     font-size: 0.875rem;

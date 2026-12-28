@@ -87,6 +87,7 @@ export default defineConfig({
             { text: 'SncInputMask', link: '/components/inputmask' },
             { text: 'SncInputNumber', link: '/components/inputnumber' },
             { text: 'SncInputText', link: '/components/inputtext' },
+            { text: 'SncKnob', link: '/components/knob' },
             { text: 'SncListbox', link: '/components/listbox' },
             { text: 'SncMultiSelect', link: '/components/multiselect' },
             { text: 'SncPassword', link: '/components/password' },
@@ -95,24 +96,48 @@ export default defineConfig({
             { text: 'SncSelectButton', link: '/components/selectbutton' },
             { text: 'SncTextarea', link: '/components/textarea' },
             { text: 'SncToggleButton', link: '/components/togglebutton' },
-            { text: 'SncToggleSwitch', link: '/components/toggleswitch' }
+            { text: 'SncToggleSwitch', link: '/components/toggleswitch' },
+            { text: 'SncTreeSelect', link: '/components/treeselect' }
           ]
         },
         {
           text: 'Button',
           items: [
             { text: 'SncButton', link: '/components/button' },
-            { text: 'SncButtonGroup', link: '/components/buttongroup' }
+            { text: 'SncButtonGroup', link: '/components/buttongroup' },
+            { text: 'SncSplitButton', link: '/components/splitbutton' }
+          ]
+        },
+        {
+          text: 'Data',
+          items: [
+            { text: 'SncDataTable', link: '/components/datatable' },
+            { text: 'SncDataView', link: '/components/dataview' },
+            { text: 'SncPaginator', link: '/components/paginator' },
+            { text: 'SncTree', link: '/components/tree' },
+            { text: 'SncTreeTable', link: '/components/treetable' }
           ]
         },
         {
           text: 'Panel',
           items: [
+            { text: 'SncAccordion', link: '/components/accordion' },
             { text: 'SncCard', link: '/components/card' },
             { text: 'SncDivider', link: '/components/divider' },
             { text: 'SncFieldset', link: '/components/fieldset' },
             { text: 'SncPanel', link: '/components/panel' },
+            { text: 'SncStepper', link: '/components/stepper' },
+            { text: 'SncTabs', link: '/components/tabs' },
             { text: 'SncToolbar', link: '/components/toolbar' }
+          ]
+        },
+        {
+          text: 'Menu',
+          items: [
+            { text: 'SncBreadcrumb', link: '/components/breadcrumb' },
+            { text: 'SncMenu', link: '/components/menu' },
+            { text: 'SncMenubar', link: '/components/menubar' },
+            { text: 'SncTabMenu', link: '/components/tabmenu' }
           ]
         },
         {
@@ -128,6 +153,14 @@ export default defineConfig({
         {
           text: 'File',
           items: [{ text: 'SncFileUpload', link: '/components/fileupload' }]
+        },
+        {
+          text: 'Chart',
+          items: [{ text: 'SncChart', link: '/components/chart' }]
+        },
+        {
+          text: 'Media',
+          items: [{ text: 'SncCarousel', link: '/components/carousel' }]
         },
         {
           text: 'Messages',

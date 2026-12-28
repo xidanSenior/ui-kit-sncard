@@ -9,6 +9,7 @@ import {
 } from '@floating-ui/dom'
 import type { Directive, DirectiveBinding } from 'vue'
 import { zIndexManager } from '../../composables/useZIndex'
+import { sanitizeHtml } from '../../utils/security'
 
 export type SncTooltipPosition = 'top' | 'bottom' | 'left' | 'right'
 
@@ -213,7 +214,7 @@ function updateTooltipContent(state: TooltipState): void {
   if (state.options.escape) {
     textEl.textContent = state.options.value
   } else {
-    textEl.innerHTML = state.options.value
+    textEl.innerHTML = sanitizeHtml(state.options.value)
   }
 }
 

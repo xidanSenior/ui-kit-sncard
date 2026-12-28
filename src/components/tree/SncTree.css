@@ -1,0 +1,170 @@
+@layer snc-ui {
+  .snc-tree {
+    --snc-tree-background: var(--snc-content-background);
+    --snc-tree-color: var(--snc-text-color);
+    --snc-tree-padding: 0.75rem;
+    --snc-tree-gap: 0.125rem;
+    --snc-tree-indent: 1.25rem;
+    --snc-tree-node-padding: 0.375rem 0.5rem;
+    --snc-tree-node-border-radius: var(--snc-content-border-radius);
+    --snc-tree-node-gap: 0.375rem;
+    --snc-tree-node-hover-background: var(--snc-content-hover-background);
+    --snc-tree-node-selected-background: var(--snc-highlight-background);
+    --snc-tree-node-selected-color: var(--snc-highlight-color);
+    --snc-tree-node-toggle-size: 1.75rem;
+
+    position: relative;
+    background: var(--snc-tree-background);
+    color: var(--snc-tree-color);
+    padding: var(--snc-tree-padding);
+    border-radius: var(--snc-content-border-radius);
+  }
+
+  .snc-tree-mask {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--snc-mask-background);
+    border-radius: inherit;
+    color: var(--snc-primary-contrast-color);
+  }
+
+  .snc-tree-header {
+    padding-bottom: 0.5rem;
+  }
+
+  .snc-tree-footer {
+    padding-top: 0.5rem;
+  }
+
+  .snc-tree-filter {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.5rem;
+  }
+
+  .snc-tree-filter-input {
+    width: 100%;
+    padding-inline-end: 2.25rem;
+  }
+
+  .snc-tree-filter-icon {
+    position: absolute;
+    inset-inline-end: 0.75rem;
+    display: inline-flex;
+    color: var(--snc-form-field-placeholder-color);
+    pointer-events: none;
+  }
+
+  .snc-tree-root-children,
+  .snc-tree-node-children {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--snc-tree-gap);
+  }
+
+  .snc-tree-node-children {
+    padding-inline-start: var(--snc-tree-indent);
+  }
+
+  .snc-tree-node-content {
+    display: flex;
+    align-items: center;
+    gap: var(--snc-tree-node-gap);
+    padding: var(--snc-tree-node-padding);
+    border-radius: var(--snc-tree-node-border-radius);
+    user-select: none;
+    transition:
+      background-color var(--snc-transition-duration),
+      color var(--snc-transition-duration);
+  }
+
+  .snc-tree-node-content:focus-visible {
+    outline: var(--snc-focus-ring-width) solid var(--snc-focus-ring-color);
+    outline-offset: -2px;
+  }
+
+  .snc-tree-node-selectable {
+    cursor: pointer;
+  }
+
+  .snc-tree-node-selectable:not(.snc-tree-node-selected):hover {
+    background: var(--snc-tree-node-hover-background);
+  }
+
+  .snc-tree-node-selected {
+    background: var(--snc-tree-node-selected-background);
+    color: var(--snc-tree-node-selected-color);
+  }
+
+  .snc-tree-node-toggle-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--snc-tree-node-toggle-size);
+    height: var(--snc-tree-node-toggle-size);
+    padding: 0;
+    border: 0;
+    border-radius: var(--snc-radius-full);
+    background: transparent;
+    color: var(--snc-text-muted-color);
+    cursor: pointer;
+    transition:
+      background-color var(--snc-transition-duration),
+      color var(--snc-transition-duration);
+  }
+
+  .snc-tree-node-toggle-button:not(:disabled):hover {
+    background: var(--snc-content-hover-background);
+    color: var(--snc-text-color);
+  }
+
+  .snc-tree-node-toggle-hidden {
+    visibility: hidden;
+    cursor: default;
+  }
+
+  .snc-tree-node-checkbox {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+    border: 1px solid var(--snc-form-field-border-color);
+    border-radius: var(--snc-radius-sm);
+    background: var(--snc-form-field-background);
+    color: var(--snc-primary-contrast-color);
+    transition:
+      background-color var(--snc-transition-duration),
+      border-color var(--snc-transition-duration);
+  }
+
+  .snc-tree-node-checkbox-checked {
+    background: var(--snc-primary-color);
+    border-color: var(--snc-primary-color);
+  }
+
+  .snc-tree-node-icon {
+    color: var(--snc-text-muted-color);
+    flex-shrink: 0;
+  }
+
+  .snc-tree-node-label {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .snc-tree-empty-message {
+    padding: 0.5rem 0.75rem;
+    color: var(--snc-text-muted-color);
+  }
+}

@@ -553,6 +553,11 @@ defineExpose({
                 <li
                   v-if="entry.type === 'group'"
                   role="presentation"
+                  :style="
+                    virtualState.enabled && virtualScrollerOptions
+                      ? { height: `${virtualScrollerOptions.itemSize}px` }
+                      : undefined
+                  "
                   v-bind="pt('optionGroup', { class: 'snc-select-option-group' })"
                 >
                   <slot name="optiongroup" :option="entry.option" :index="entry.groupIndex">

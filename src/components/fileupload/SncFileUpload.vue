@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 import { usePassThrough } from '../../composables/usePassThrough'
 import { useSncLocale } from '../../config/plugin'
 import { SncIconClose, SncIconCloudUpload, SncIconPlus, SncIconUpload } from '../../icons'
+import { sanitizeUrl } from '../../utils/security'
 import SncButton from '../button/SncButton.vue'
 import SncMessage from '../message/SncMessage.vue'
 import SncProgressBar from '../progressbar/SncProgressBar.vue'
@@ -57,6 +58,8 @@ const messages = ref<string[]>([])
 const progress = ref(0)
 const dragging = ref(false)
 const previewUrls = new Map<File, string>()
+const activeXhrs = new Set<XMLHttpRequest>()
+let isUnmounted = false
 
 const resolvedChooseLabel = computed(() => props.chooseLabel ?? locale.value.choose)
 const resolvedUploadLabel = computed(() => props.uploadLabel ?? locale.value.upload)
@@ -191,7 +194,8 @@ function upload(): void {
     return
   }
 
-  if (!props.url) return
+  const uploadUrl = sanitizeUrl(props.url)
+  if (!uploadUrl) return
 
   const xhr = new XMLHttpRequest()
   const formData = new FormData()
@@ -203,8 +207,10 @@ function upload(): void {
   }
 
   emit('before-upload', { xhr, formData })
+  activeXhrs.add(xhr)
 
   xhr.upload.addEventListener('progress', (event: ProgressEvent) => {
+    if (isUnmounted) return
     if (event.lengthComputable) {
       progress.value = Math.round((event.loaded * 100) / event.total)
       emit('progress', { originalEvent: event, progress: progress.value })
@@ -213,6 +219,8 @@ function upload(): void {
 
   xhr.onreadystatechange = () => {
     if (xhr.readyState !== 4) return
+    activeXhrs.delete(xhr)
+    if (isUnmounted) return
     progress.value = 0
     if (xhr.status >= 200 && xhr.status < 300) {
       uploadedFiles.value = [...uploadedFiles.value, ...batch]
@@ -223,7 +231,7 @@ function upload(): void {
     }
   }
 
-  xhr.open('POST', props.url, true)
+  xhr.open('POST', uploadUrl, true)
   xhr.withCredentials = props.withCredentials
   xhr.send(formData)
 }
@@ -283,7 +291,14 @@ const { pt } = usePassThrough<SncFileUploadPassThroughSections, SncFileUploadPro
   state: () => ({ dragging: dragging.value, progress: progress.value })
 })
 
-onBeforeUnmount(revokeAllPreviews)
+onBeforeUnmount(() => {
+  isUnmounted = true
+  for (const xhr of activeXhrs) {
+    xhr.abort()
+  }
+  activeXhrs.clear()
+  revokeAllPreviews()
+})
 
 defineExpose({
   choose,

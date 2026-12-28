@@ -1,0 +1,51 @@
+@layer snc-ui {
+  .snc-knob {
+    --snc-knob-value-background: var(--snc-primary-color);
+    --snc-knob-range-background: var(--snc-surface-200);
+    --snc-knob-text-color: var(--snc-text-muted-color);
+    --snc-knob-transition-duration: var(--snc-transition-fast);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+  }
+
+  .snc-knob-svg {
+    display: block;
+    border-radius: var(--snc-radius-full);
+    cursor: pointer;
+    outline: none;
+  }
+
+  .snc-knob-svg:focus-visible {
+    outline: var(--snc-focus-ring-width) var(--snc-focus-ring-style) var(--snc-focus-ring-color);
+    outline-offset: var(--snc-focus-ring-offset);
+  }
+
+  .snc-knob-readonly .snc-knob-svg {
+    cursor: default;
+  }
+
+  .snc-knob-disabled {
+    opacity: var(--snc-disabled-opacity);
+    pointer-events: none;
+  }
+
+  .snc-knob-disabled .snc-knob-svg {
+    cursor: default;
+  }
+
+  .snc-knob-value {
+    transition: stroke-dashoffset var(--snc-knob-transition-duration) ease;
+  }
+
+  .snc-knob-dragging .snc-knob-value {
+    transition: none;
+  }
+
+  .snc-knob-text {
+    font-size: 1.3rem;
+    font-weight: 500;
+  }
+}

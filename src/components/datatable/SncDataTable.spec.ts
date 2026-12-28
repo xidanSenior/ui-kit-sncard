@@ -1,0 +1,198 @@
+import { defineComponent, ref } from 'vue'
+import { describe, expect, it } from 'vitest'
+import { mount } from '@vue/test-utils'
+import { FilterMatchMode } from '../../types'
+import type { SncDataTableFilters } from '../../utils/filters'
+import SncColumn from '../column/SncColumn.vue'
+import SncColumnGroup from '../columngroup/SncColumnGroup.vue'
+import SncRow from '../row/SncRow.vue'
+import SncDataTable from './SncDataTable.vue'
+
+const products = [
+  { id: 1, name: 'Терминал A', category: 'Оборудование', price: 12000 },
+  { id: 2, name: 'Сканер B', category: 'Оборудование', price: 5500 },
+  { id: 3, name: 'Карта C', category: 'Расходники', price: 150 },
+  { id: 4, name: 'Лента D', category: 'Расходники', price: 320 }
+]
+
+describe('SncDataTable', () => {
+  it('сортирует, фильтрует (global + column), пагинирует, выбирает и раскрывает строки', async () => {
+    const selection = ref<unknown>(null)
+    const expandedRows = ref<Record<string, boolean>>({})
+    const filters = ref<SncDataTableFilters>({
+      global: { value: null, matchMode: FilterMatchMode.CONTAINS },
+      price: { value: null, matchMode: FilterMatchMode.GREATER_THAN }
+    })
+
+    const Host = defineComponent({
+      components: { SncDataTable, SncColumn },
+      setup() {
+        return { items: products, selection, expandedRows, filters }
+      },
+      template: `
+        <SncDataTable
+          :value="items"
+          data-key="id"
+          v-model:selection="selection"
+          v-model:expanded-rows="expandedRows"
+          v-model:filters="filters"
+          :global-filter-fields="['name', 'category']"
+          selection-mode="single"
+          paginator
+          :rows="2"
+          removable-sort
+          :pt="{ root: 'dt-root' }"
+        >
+          <SncColumn expander />
+          <SncColumn field="name" header="Название" sortable />
+          <SncColumn field="price" header="Цена" sortable />
+          <template #expansion="{ data }">
+            <div class="exp-detail">Детали: {{ data.name }}</div>
+          </template>
+        </SncDataTable>
+      `
+    })
+
+    const wrapper = mount(Host)
+
+    expect(wrapper.find('.snc-datatable').classes()).toContain('dt-root')
+    // Пагинация по 2 строки
+    expect(wrapper.findAll('.snc-datatable-body-row')).toHaveLength(2)
+
+    // Сортировка по цене по возрастанию
+    const headers = wrapper.findAll('.snc-datatable-header-cell')
+    await headers[2]?.trigger('click')
+    expect(wrapper.findAll('.snc-datatable-body-row')[0]?.text()).toContain('Карта C')
+
+    // Выбор строки кликом
+    await wrapper.findAll('.snc-datatable-body-row')[0]?.trigger('click')
+    expect(selection.value).toMatchObject({ id: 3 })
+
+    // Раскрытие строки
+    await wrapper.find('.snc-datatable-row-toggle-button').trigger('click')
+    expect(wrapper.find('.exp-detail').text()).toBe('Детали: Карта C')
+
+    // Фильтрация через filters.price > 5000
+    filters.value = {
+      global: { value: null, matchMode: FilterMatchMode.CONTAINS },
+      price: { value: 5000, matchMode: FilterMatchMode.GREATER_THAN }
+    }
+    await wrapper.vm.$nextTick()
+    expect(wrapper.findAll('.snc-datatable-body-row')).toHaveLength(2)
+    expect(wrapper.text()).toContain('Терминал A')
+    expect(wrapper.text()).toContain('Сканер B')
+  })
+
+  it('поддерживает SncColumnGroup (header/footer) и группировку rowGroupMode="subheader"', () => {
+    const wrapper = mount({
+      components: { SncDataTable, SncColumn, SncColumnGroup, SncRow },
+      data() {
+        return { items: products }
+      },
+      template: `
+        <SncDataTable :value="items" row-group-mode="subheader" group-rows-by="category">
+          <SncColumnGroup type="header">
+            <SncRow>
+              <SncColumn header="Каталог" :colspan="2" />
+            </SncRow>
+            <SncRow>
+              <SncColumn header="Имя" />
+              <SncColumn header="Цена" />
+            </SncRow>
+          </SncColumnGroup>
+          <SncColumn field="name" />
+          <SncColumn field="price" />
+          <template #groupheader="{ data }">
+            <span class="grp-hdr">{{ data.category }}</span>
+          </template>
+        </SncDataTable>
+      `
+    })
+
+    expect(wrapper.findAll('.snc-datatable-header-row')).toHaveLength(2)
+    expect(wrapper.findAll('.grp-hdr').map((el) => el.text())).toEqual([
+      'Оборудование',
+      'Расходники'
+    ])
+  })
+
+  it('поддерживает multiSortMeta, multiple selection (выбрать все), lazy-пагинацию и filterDisplay="menu" без мутации props.filters', async () => {
+    const selection = ref<unknown[]>([])
+    const multiSortMeta = ref<Array<{ field: string; order: 1 | -1 | 0 }>>([])
+    const filters = ref<SncDataTableFilters>({
+      category: { value: 'Оборудование', matchMode: FilterMatchMode.EQUALS }
+    })
+    const initialCategoryFilter = filters.value.category
+
+    const Host = defineComponent({
+      components: { SncDataTable, SncColumn },
+      setup() {
+        return { items: products, selection, multiSortMeta, filters }
+      },
+      template: `
+        <SncDataTable
+          :value="items"
+          data-key="id"
+          v-model:selection="selection"
+          v-model:multi-sort-meta="multiSortMeta"
+          v-model:filters="filters"
+          sort-mode="multiple"
+          filter-display="menu"
+          removable-sort
+        >
+          <SncColumn selection-mode="multiple" />
+          <SncColumn field="category" header="Категория" sortable>
+            <template #filter="{ filterModel }">
+              <input v-model="filterModel.value" class="menu-filter-input" />
+            </template>
+          </SncColumn>
+          <SncColumn field="price" header="Цена" sortable />
+        </SncDataTable>
+      `
+    })
+
+    const wrapper = mount(Host)
+
+    // Исходный фильтр отфильтровал только 2 записи из категории "Оборудование"
+    expect(wrapper.findAll('.snc-datatable-body-row')).toHaveLength(2)
+
+    // Открываем меню фильтра и нажимаем «Очистить» — проверяем, что исходный объект не мутирован
+    await wrapper.find('.snc-datatable-filter-menu-button').trigger('click')
+    const clearBtn = wrapper.find('.snc-datatable-filter-overlay-actions button')
+    await clearBtn.trigger('click')
+    expect(initialCategoryFilter).toEqual({
+      value: 'Оборудование',
+      matchMode: FilterMatchMode.EQUALS
+    })
+    expect(filters.value.category).toEqual({
+      value: null,
+      matchMode: FilterMatchMode.EQUALS
+    })
+    expect(wrapper.findAll('.snc-datatable-body-row')).toHaveLength(4)
+
+    // Множественная сортировка (category + ctrl/meta click по price)
+    const headers = wrapper.findAll('.snc-datatable-header-cell')
+    await headers[1]?.trigger('click')
+    await headers[2]?.trigger('click', { ctrlKey: true })
+    expect(multiSortMeta.value).toEqual([
+      { field: 'category', order: 1 },
+      { field: 'price', order: 1 }
+    ])
+
+    // Выбрать все чекбоксом в шапке
+    await wrapper.find('.snc-datatable-header-cell button[role="checkbox"]').trigger('click')
+    expect(selection.value).toHaveLength(4)
+
+    // Lazy-режим не режет локальный массив
+    const lazyWrapper = mount(SncDataTable, {
+      props: {
+        value: products.slice(0, 2),
+        lazy: true,
+        paginator: true,
+        rows: 2,
+        totalRecords: 10
+      }
+    })
+    expect(lazyWrapper.findAll('.snc-paginator-page')).toHaveLength(5)
+  })
+})

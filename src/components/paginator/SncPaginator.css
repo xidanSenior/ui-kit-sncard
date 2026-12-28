@@ -1,0 +1,113 @@
+@layer snc-ui {
+  .snc-paginator {
+    --snc-paginator-background: var(--snc-content-background);
+    --snc-paginator-color: var(--snc-text-color);
+    --snc-paginator-padding: 0.5rem 1rem;
+    --snc-paginator-gap: 0.25rem;
+    --snc-paginator-border-radius: var(--snc-content-border-radius);
+    --snc-paginator-nav-button-width: 2.25rem;
+    --snc-paginator-nav-button-height: 2.25rem;
+    --snc-paginator-nav-button-border-radius: var(--snc-radius-full);
+    --snc-paginator-nav-button-color: var(--snc-text-muted-color);
+    --snc-paginator-nav-button-hover-background: var(--snc-content-hover-background);
+    --snc-paginator-nav-button-hover-color: var(--snc-text-hover-color);
+    --snc-paginator-nav-button-selected-background: var(--snc-highlight-background);
+    --snc-paginator-nav-button-selected-color: var(--snc-highlight-color);
+    --snc-paginator-current-page-report-color: var(--snc-text-muted-color);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: var(--snc-paginator-padding);
+    background: var(--snc-paginator-background);
+    color: var(--snc-paginator-color);
+    border-radius: var(--snc-paginator-border-radius);
+  }
+
+  .snc-paginator-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--snc-paginator-gap);
+  }
+
+  .snc-paginator-content-start {
+    margin-inline-end: auto;
+  }
+
+  .snc-paginator-content-end {
+    margin-inline-start: auto;
+  }
+
+  .snc-paginator-pages {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--snc-paginator-gap);
+  }
+
+  .snc-paginator-nav-button,
+  .snc-paginator-page {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--snc-paginator-nav-button-width);
+    height: var(--snc-paginator-nav-button-height);
+    padding: 0 0.375rem;
+    border: 0;
+    border-radius: var(--snc-paginator-nav-button-border-radius);
+    background: transparent;
+    color: var(--snc-paginator-nav-button-color);
+    font-family: inherit;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--snc-transition-duration),
+      color var(--snc-transition-duration);
+  }
+
+  .snc-paginator-nav-button:not(:disabled):hover,
+  .snc-paginator-page:not(.snc-paginator-page-selected):hover {
+    background: var(--snc-paginator-nav-button-hover-background);
+    color: var(--snc-paginator-nav-button-hover-color);
+  }
+
+  .snc-paginator-page-selected {
+    background: var(--snc-paginator-nav-button-selected-background);
+    color: var(--snc-paginator-nav-button-selected-color);
+    font-weight: 600;
+  }
+
+  .snc-paginator-nav-button:disabled {
+    opacity: var(--snc-disabled-opacity);
+    cursor: default;
+  }
+
+  .snc-paginator-nav-button:focus-visible,
+  .snc-paginator-page:focus-visible {
+    outline: var(--snc-focus-ring-width) solid var(--snc-focus-ring-color);
+    outline-offset: var(--snc-focus-ring-offset);
+  }
+
+  .snc-paginator-current {
+    padding: 0 0.5rem;
+    font-size: 0.875rem;
+    color: var(--snc-paginator-current-page-report-color);
+    white-space: nowrap;
+  }
+
+  .snc-paginator-rpp-dropdown {
+    min-width: 4.5rem;
+  }
+
+  .snc-paginator-jtp-input {
+    width: 4rem;
+    padding: 0.375rem 0.5rem;
+    text-align: center;
+  }
+}

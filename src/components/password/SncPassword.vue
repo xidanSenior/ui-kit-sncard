@@ -58,17 +58,24 @@ const isFilled = computed(
   () => props.modelValue !== null && props.modelValue !== undefined && props.modelValue !== ''
 )
 
+function compileStrengthRegex(pattern: string | RegExp): RegExp | null {
+  if (pattern instanceof RegExp) return pattern
+  try {
+    return new RegExp(pattern)
+  } catch {
+    return null
+  }
+}
+
+const strongRegExp = computed(() => compileStrengthRegex(props.strongRegex))
+const mediumRegExp = computed(() => compileStrengthRegex(props.mediumRegex))
+
 const strength = computed<'empty' | 'weak' | 'medium' | 'strong'>(() => {
   const val = props.modelValue ?? ''
   if (!val) return 'empty'
 
-  const strongRe =
-    props.strongRegex instanceof RegExp ? props.strongRegex : new RegExp(props.strongRegex)
-  if (strongRe.test(val)) return 'strong'
-
-  const mediumRe =
-    props.mediumRegex instanceof RegExp ? props.mediumRegex : new RegExp(props.mediumRegex)
-  if (mediumRe.test(val)) return 'medium'
+  if (strongRegExp.value?.test(val)) return 'strong'
+  if (mediumRegExp.value?.test(val)) return 'medium'
 
   return 'weak'
 })

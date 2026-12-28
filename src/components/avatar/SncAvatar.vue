@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { usePassThrough } from '../../composables/usePassThrough'
 import { SncIcon } from '../../icons'
+import { sanitizeImageUrl } from '../../utils/security'
 import type { SncAvatarPassThroughSections, SncAvatarProps } from './types'
 
 defineOptions({
@@ -22,13 +23,15 @@ const { pt } = usePassThrough<SncAvatarPassThroughSections, SncAvatarProps>('ava
   pt: () => props.pt
 })
 
+const safeImageSrc = computed(() => sanitizeImageUrl(props.image))
+
 const rootClasses = computed(() => [
   'snc-avatar',
   {
     'snc-avatar-circle': props.shape === 'circle',
     'snc-avatar-lg': props.size === 'large',
     'snc-avatar-xl': props.size === 'xlarge',
-    'snc-avatar-image': Boolean(props.image)
+    'snc-avatar-image': Boolean(safeImageSrc.value)
   }
 ])
 </script>
@@ -41,8 +44,8 @@ const rootClasses = computed(() => [
   >
     <slot>
       <img
-        v-if="image"
-        :src="image"
+        v-if="safeImageSrc"
+        :src="safeImageSrc"
         :alt="ariaLabel ?? label ?? ''"
         v-bind="pt('image', { class: 'snc-avatar-img' })"
         @error="emit('error', $event)"

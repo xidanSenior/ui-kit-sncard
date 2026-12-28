@@ -103,7 +103,7 @@ function stopDrag(): void {
 }
 
 function onHeaderMouseDown(event: MouseEvent): void {
-  if (!props.draggable || maximized.value) return
+  if (event.button !== 0 || !props.draggable || maximized.value) return
   const target = event.target as HTMLElement | null
   if (target?.closest('button, a, input, select, textarea')) return
 

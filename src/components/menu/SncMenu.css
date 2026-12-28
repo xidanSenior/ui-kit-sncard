@@ -1,0 +1,117 @@
+@layer snc-ui {
+  .snc-menu {
+    --snc-menu-background: var(--snc-content-background);
+    --snc-menu-border-color: var(--snc-content-border-color);
+    --snc-menu-color: var(--snc-text-color);
+    --snc-menu-border-radius: var(--snc-content-border-radius);
+    --snc-menu-shadow: var(--snc-overlay-shadow);
+    --snc-menu-list-padding: var(--snc-list-padding);
+    --snc-menu-list-gap: var(--snc-list-gap);
+    --snc-menu-item-color: var(--snc-text-color);
+    --snc-menu-item-focus-background: var(--snc-content-hover-background);
+    --snc-menu-item-focus-color: var(--snc-text-hover-color);
+    --snc-menu-item-padding: var(--snc-list-option-padding);
+    --snc-menu-item-border-radius: var(--snc-list-option-border-radius);
+    --snc-menu-item-gap: 0.5rem;
+    --snc-menu-item-icon-color: var(--snc-text-muted-color);
+    --snc-menu-submenu-label-padding: 0.5rem 0.75rem;
+    --snc-menu-submenu-label-color: var(--snc-text-muted-color);
+    --snc-menu-submenu-label-font-weight: 600;
+    --snc-menu-separator-border-color: var(--snc-content-border-color);
+
+    box-sizing: border-box;
+    min-width: 12.5rem;
+    background: var(--snc-menu-background);
+    color: var(--snc-menu-color);
+    border: 1px solid var(--snc-menu-border-color);
+    border-radius: var(--snc-menu-border-radius);
+  }
+
+  .snc-menu-overlay {
+    background: var(--snc-overlay-background);
+    border-color: var(--snc-overlay-border-color);
+    box-shadow: var(--snc-menu-shadow);
+  }
+
+  .snc-menu-list {
+    list-style: none;
+    margin: 0;
+    padding: var(--snc-menu-list-padding);
+    display: flex;
+    flex-direction: column;
+    gap: var(--snc-menu-list-gap);
+    outline: 0;
+  }
+
+  .snc-menu-submenu-label {
+    padding: var(--snc-menu-submenu-label-padding);
+    color: var(--snc-menu-submenu-label-color);
+    font-size: 0.875rem;
+    font-weight: var(--snc-menu-submenu-label-font-weight);
+  }
+
+  .snc-menu-separator {
+    border-top: 1px solid var(--snc-menu-separator-border-color);
+    margin: 0.25rem 0;
+  }
+
+  .snc-menu-item-content {
+    border-radius: var(--snc-menu-item-border-radius);
+    transition: background-color var(--snc-transition-duration);
+  }
+
+  .snc-menu-item-link {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--snc-menu-item-gap);
+    width: 100%;
+    padding: var(--snc-menu-item-padding);
+    border: 0;
+    border-radius: var(--snc-menu-item-border-radius);
+    background: transparent;
+    color: var(--snc-menu-item-color);
+    font-family: inherit;
+    font-size: 1rem;
+    line-height: 1.25;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--snc-transition-duration),
+      color var(--snc-transition-duration);
+  }
+
+  .snc-menu-item:not(.snc-disabled) .snc-menu-item-link:hover,
+  .snc-menu-item:not(.snc-disabled) .snc-menu-item-link:focus-visible {
+    background: var(--snc-menu-item-focus-background);
+    color: var(--snc-menu-item-focus-color);
+    outline: 0;
+  }
+
+  .snc-menu-item.snc-disabled .snc-menu-item-link {
+    opacity: var(--snc-disabled-opacity);
+    cursor: default;
+    pointer-events: none;
+  }
+
+  .snc-menu-item-icon {
+    color: var(--snc-menu-item-icon-color);
+    flex-shrink: 0;
+  }
+
+  .snc-menu-item-label {
+    flex: 1 1 auto;
+  }
+
+  .snc-menu-start {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--snc-menu-border-color);
+  }
+
+  .snc-menu-end {
+    padding: 0.5rem 0.75rem;
+    border-top: 1px solid var(--snc-menu-border-color);
+  }
+}

@@ -665,6 +665,46 @@ function onInput(event: Event): void {
     if (parsed && !isDateDisabled(parsed)) {
       emit('update:modelValue', parsed)
     }
+    return
+  }
+
+  if (props.selectionMode === 'range') {
+    const parts = text.split(/\s+-\s+/)
+    if (parts.length > 2) return
+    const startRaw = parts[0]?.trim() ?? ''
+    const endRaw = parts[1]?.trim() ?? ''
+    const startDate = parseSingleDate(startRaw)
+    if (!startDate || isDateDisabled(startDate)) return
+
+    if (!endRaw) {
+      emit('update:modelValue', [startDate, null])
+      return
+    }
+
+    const endDate = parseSingleDate(endRaw)
+    if (!endDate || isDateDisabled(endDate)) return
+
+    const range: [Date, Date] = isBefore(endDate, startDate)
+      ? [endDate, startDate]
+      : [startDate, endDate]
+    emit('update:modelValue', range)
+    return
+  }
+
+  if (props.selectionMode === 'multiple') {
+    const parts = text
+      .split(',')
+      .map((part) => part.trim())
+      .filter((part) => part.length > 0)
+    if (parts.length === 0) return
+
+    const parsedDates: Date[] = []
+    for (const part of parts) {
+      const parsed = parseSingleDate(part)
+      if (!parsed || isDateDisabled(parsed)) return
+      parsedDates.push(parsed)
+    }
+    emit('update:modelValue', parsedDates)
   }
 }
 

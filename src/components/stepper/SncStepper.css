@@ -1,0 +1,146 @@
+@layer snc-ui {
+  .snc-stepper {
+    --snc-stepper-transition-duration: var(--snc-transition-duration);
+    --snc-stepper-separator-background: var(--snc-content-border-color);
+    --snc-stepper-separator-active-background: var(--snc-primary-color);
+    --snc-stepper-separator-size: 2px;
+    --snc-stepper-step-header-padding: 0.5rem;
+    --snc-stepper-step-header-gap: 0.5rem;
+    --snc-stepper-step-header-border-radius: var(--snc-content-border-radius);
+    --snc-stepper-step-title-color: var(--snc-text-muted-color);
+    --snc-stepper-step-title-active-color: var(--snc-primary-color);
+    --snc-stepper-step-title-font-weight: 500;
+    --snc-stepper-step-number-background: var(--snc-content-background);
+    --snc-stepper-step-number-active-background: var(--snc-primary-color);
+    --snc-stepper-step-number-border-color: var(--snc-content-border-color);
+    --snc-stepper-step-number-active-border-color: var(--snc-primary-color);
+    --snc-stepper-step-number-color: var(--snc-text-muted-color);
+    --snc-stepper-step-number-active-color: var(--snc-primary-contrast-color);
+    --snc-stepper-step-number-size: 2rem;
+    --snc-stepper-steppanels-padding: 0.875rem 0.5rem 1.125rem;
+
+    display: flex;
+    flex-direction: column;
+  }
+
+  .snc-steplist {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+  }
+
+  .snc-step {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem;
+  }
+
+  .snc-step:last-of-type {
+    flex: 0 0 auto;
+  }
+
+  .snc-step-header {
+    border: 0;
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    cursor: pointer;
+    background: transparent;
+    padding: var(--snc-stepper-step-header-padding);
+    gap: var(--snc-stepper-step-header-gap);
+    border-radius: var(--snc-stepper-step-header-border-radius);
+    font-family: inherit;
+    font-size: 1rem;
+    transition: color var(--snc-stepper-transition-duration);
+  }
+
+  .snc-step-header:disabled {
+    cursor: default;
+  }
+
+  .snc-step.snc-disabled .snc-step-header {
+    opacity: var(--snc-disabled-opacity);
+  }
+
+  .snc-step-header:focus-visible {
+    outline: var(--snc-focus-ring-width) solid var(--snc-focus-ring-color);
+    outline-offset: var(--snc-focus-ring-offset);
+  }
+
+  .snc-step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--snc-stepper-step-number-size);
+    height: var(--snc-stepper-step-number-size);
+    border-radius: var(--snc-radius-full);
+    border: 2px solid var(--snc-stepper-step-number-border-color);
+    background: var(--snc-stepper-step-number-background);
+    color: var(--snc-stepper-step-number-color);
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition:
+      background-color var(--snc-stepper-transition-duration),
+      border-color var(--snc-stepper-transition-duration),
+      color var(--snc-stepper-transition-duration);
+  }
+
+  .snc-step-active .snc-step-number,
+  .snc-step-completed .snc-step-number {
+    background: var(--snc-stepper-step-number-active-background);
+    border-color: var(--snc-stepper-step-number-active-border-color);
+    color: var(--snc-stepper-step-number-active-color);
+  }
+
+  .snc-step-title {
+    display: block;
+    white-space: nowrap;
+    color: var(--snc-stepper-step-title-color);
+    font-weight: var(--snc-stepper-step-title-font-weight);
+    transition: color var(--snc-stepper-transition-duration);
+  }
+
+  .snc-step-active .snc-step-title {
+    color: var(--snc-stepper-step-title-active-color);
+    font-weight: 600;
+  }
+
+  .snc-step:not(.snc-disabled):not(.snc-step-active)
+    .snc-step-header:not(:disabled):hover
+    .snc-step-title {
+    color: var(--snc-text-color);
+  }
+
+  .snc-stepper-separator {
+    flex: 1 1 0;
+    min-width: 1.5rem;
+    height: var(--snc-stepper-separator-size);
+    background: var(--snc-stepper-separator-background);
+    transition: background-color var(--snc-stepper-transition-duration);
+  }
+
+  .snc-step-completed .snc-stepper-separator {
+    background: var(--snc-stepper-separator-active-background);
+  }
+
+  .snc-step:last-of-type .snc-stepper-separator {
+    display: none;
+  }
+
+  .snc-steppanels {
+    padding: var(--snc-stepper-steppanels-padding);
+  }
+
+  .snc-steppanel {
+    background: var(--snc-content-background);
+    color: var(--snc-text-color);
+  }
+}

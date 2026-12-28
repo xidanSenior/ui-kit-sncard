@@ -68,4 +68,33 @@ describe('SncSelect', () => {
     await wrapper.find('input').setValue('Свой текст')
     expect(wrapper.emitted('update:modelValue')?.[0]).toEqual(['Свой текст'])
   })
+
+  it('корректно задаёт высоту optionGroup при включённом virtualScrollerOptions', async () => {
+    const grouped = Array.from({ length: 15 }, (_, g) => ({
+      label: `Группа ${g + 1}`,
+      items: Array.from({ length: 10 }, (_, i) => ({
+        name: `Элемент ${g + 1}-${i + 1}`,
+        code: `${g}-${i}`
+      }))
+    }))
+
+    const wrapper = mount(SncSelect, {
+      props: {
+        modelValue: null,
+        options: grouped,
+        optionLabel: 'name',
+        optionValue: 'code',
+        optionGroupLabel: 'label',
+        optionGroupChildren: 'items',
+        appendTo: 'self',
+        virtualScrollerOptions: { itemSize: 38, numToleratedItems: 2 }
+      }
+    })
+
+    await wrapper.trigger('click')
+    const groups = wrapper.findAll('.snc-select-option-group')
+    expect(groups.length).toBeGreaterThan(0)
+    expect(groups[0]?.attributes('style')).toContain('height: 38px')
+    expect(wrapper.findAll('[role="option"]').length).toBeLessThan(30)
+  })
 })

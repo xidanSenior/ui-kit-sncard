@@ -68,6 +68,7 @@ function discoverEntries(): Record<string, string> {
 function sncCssBundlePlugin(): Plugin {
   return {
     name: 'snc-css-bundle',
+    enforce: 'post',
     generateBundle(_options, bundle) {
       const tokensCss = inlineCssImports(resolve(srcDir, 'styles/tokens.css')).trim() + '\n'
       const visitedStyleFiles = new Set<string>()
@@ -145,7 +146,7 @@ export default defineConfig({
       formats: ['es']
     },
     rollupOptions: {
-      external: ['vue', 'chart.js', '@floating-ui/dom', /^date-fns(\/.*)?$/],
+      external: ['vue', /^chart\.js(\/.*)?$/, '@floating-ui/dom', /^date-fns(\/.*)?$/],
       output: {
         format: 'es',
         preserveModules: true,

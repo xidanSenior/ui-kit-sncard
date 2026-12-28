@@ -1,0 +1,85 @@
+@layer snc-ui {
+  .snc-tabmenu {
+    --snc-tabmenu-tablist-background: var(--snc-content-background);
+    --snc-tabmenu-tablist-border-color: var(--snc-content-border-color);
+    --snc-tabmenu-item-color: var(--snc-text-muted-color);
+    --snc-tabmenu-item-hover-color: var(--snc-text-color);
+    --snc-tabmenu-item-active-color: var(--snc-primary-color);
+    --snc-tabmenu-item-padding: 0.875rem 1.125rem;
+    --snc-tabmenu-item-gap: 0.5rem;
+    --snc-tabmenu-item-font-weight: 600;
+    --snc-tabmenu-active-bar-background: var(--snc-primary-color);
+    --snc-tabmenu-active-bar-height: 2px;
+
+    overflow-x: auto;
+  }
+
+  .snc-tabmenu-tablist {
+    position: relative;
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    background: var(--snc-tabmenu-tablist-background);
+    border-bottom: 1px solid var(--snc-tabmenu-tablist-border-color);
+  }
+
+  .snc-tabmenu-item {
+    flex-shrink: 0;
+  }
+
+  .snc-tabmenu-item-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--snc-tabmenu-item-gap);
+    padding: var(--snc-tabmenu-item-padding);
+    border: 0;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    background: transparent;
+    color: var(--snc-tabmenu-item-color);
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: var(--snc-tabmenu-item-font-weight);
+    line-height: 1.25;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+    transition:
+      color var(--snc-transition-duration),
+      border-color var(--snc-transition-duration);
+  }
+
+  .snc-tabmenu-item:not(.snc-tabmenu-item-active):not(.snc-disabled) .snc-tabmenu-item-link:hover {
+    color: var(--snc-tabmenu-item-hover-color);
+  }
+
+  .snc-tabmenu-item-active .snc-tabmenu-item-link {
+    color: var(--snc-tabmenu-item-active-color);
+    border-bottom-color: var(--snc-tabmenu-active-bar-background);
+  }
+
+  .snc-tabmenu-item.snc-disabled .snc-tabmenu-item-link {
+    opacity: var(--snc-disabled-opacity);
+    cursor: default;
+    pointer-events: none;
+  }
+
+  .snc-tabmenu-item-link:focus-visible {
+    outline: var(--snc-focus-ring-width) solid var(--snc-focus-ring-color);
+    outline-offset: -2px;
+    border-radius: var(--snc-radius-sm);
+  }
+
+  .snc-tabmenu-active-bar {
+    position: absolute;
+    bottom: -1px;
+    height: var(--snc-tabmenu-active-bar-height);
+    background: var(--snc-tabmenu-active-bar-background);
+    transition:
+      left var(--snc-transition-duration) cubic-bezier(0.35, 0, 0.25, 1),
+      width var(--snc-transition-duration) cubic-bezier(0.35, 0, 0.25, 1);
+    pointer-events: none;
+  }
+}

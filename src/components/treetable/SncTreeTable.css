@@ -1,0 +1,202 @@
+@layer snc-ui {
+  .snc-treetable {
+    --snc-treetable-border-color: var(--snc-content-border-color);
+    --snc-treetable-header-background: var(--snc-content-background);
+    --snc-treetable-header-cell-background: var(--snc-content-background);
+    --snc-treetable-header-cell-hover-background: var(--snc-content-hover-background);
+    --snc-treetable-header-cell-selected-background: var(--snc-highlight-background);
+    --snc-treetable-header-cell-selected-color: var(--snc-highlight-color);
+    --snc-treetable-header-cell-padding: 0.75rem 1rem;
+    --snc-treetable-body-cell-padding: 0.625rem 1rem;
+    --snc-treetable-row-background: var(--snc-content-background);
+    --snc-treetable-row-hover-background: var(--snc-content-hover-background);
+    --snc-treetable-row-selected-background: var(--snc-highlight-background);
+    --snc-treetable-row-selected-color: var(--snc-highlight-color);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    color: var(--snc-text-color);
+  }
+
+  .snc-treetable-mask {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--snc-mask-background);
+    color: var(--snc-primary-contrast-color);
+  }
+
+  .snc-treetable-header,
+  .snc-treetable-footer {
+    padding: 0.75rem 1rem;
+    background: var(--snc-treetable-header-background);
+    border-bottom: 1px solid var(--snc-treetable-border-color);
+  }
+
+  .snc-treetable-footer {
+    border-bottom: 0;
+    border-top: 1px solid var(--snc-treetable-border-color);
+  }
+
+  .snc-treetable-table-container {
+    overflow-x: auto;
+  }
+
+  .snc-treetable-scrollable .snc-treetable-table-container {
+    overflow: auto;
+  }
+
+  .snc-treetable-table {
+    width: 100%;
+    border-spacing: 0;
+    border-collapse: collapse;
+  }
+
+  .snc-treetable-scrollable .snc-treetable-thead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+
+  .snc-treetable-header-cell {
+    text-align: start;
+    padding: var(--snc-treetable-header-cell-padding);
+    background: var(--snc-treetable-header-cell-background);
+    border-bottom: 1px solid var(--snc-treetable-border-color);
+    font-weight: 600;
+  }
+
+  .snc-treetable-sortable-column {
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .snc-treetable-sortable-column:hover {
+    background: var(--snc-treetable-header-cell-hover-background);
+  }
+
+  .snc-treetable-column-sorted {
+    background: var(--snc-treetable-header-cell-selected-background);
+    color: var(--snc-treetable-header-cell-selected-color);
+  }
+
+  .snc-treetable-column-header-content {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .snc-treetable-sort-icon {
+    display: inline-flex;
+    color: var(--snc-text-muted-color);
+  }
+
+  .snc-treetable-column-sorted .snc-treetable-sort-icon {
+    color: var(--snc-treetable-header-cell-selected-color);
+  }
+
+  .snc-treetable-body-row {
+    background: var(--snc-treetable-row-background);
+    transition:
+      background-color var(--snc-transition-duration),
+      color var(--snc-transition-duration);
+  }
+
+  .snc-treetable-hoverable .snc-treetable-body-row:not(.snc-treetable-row-selected):hover {
+    background: var(--snc-treetable-row-hover-background);
+    cursor: pointer;
+  }
+
+  .snc-treetable-body-row.snc-treetable-row-selected {
+    background: var(--snc-treetable-row-selected-background);
+    color: var(--snc-treetable-row-selected-color);
+  }
+
+  .snc-treetable-body-cell {
+    text-align: start;
+    padding: var(--snc-treetable-body-cell-padding);
+    border-bottom: 1px solid var(--snc-treetable-border-color);
+    vertical-align: middle;
+  }
+
+  .snc-treetable-body-cell-content {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .snc-treetable-node-toggle-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--snc-radius-full);
+    background: transparent;
+    color: var(--snc-text-muted-color);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .snc-treetable-node-toggle-button:not(:disabled):hover {
+    background: var(--snc-content-hover-background);
+    color: var(--snc-text-color);
+  }
+
+  .snc-treetable-node-toggle-hidden {
+    visibility: hidden;
+    cursor: default;
+  }
+
+  .snc-treetable-node-checkbox {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.125rem;
+    height: 1.125rem;
+    border: 1px solid var(--snc-form-field-border-color);
+    border-radius: var(--snc-radius-sm);
+    background: var(--snc-form-field-background);
+    color: var(--snc-primary-contrast-color);
+    flex-shrink: 0;
+  }
+
+  .snc-treetable-node-checkbox-checked {
+    background: var(--snc-primary-color);
+    border-color: var(--snc-primary-color);
+  }
+
+  .snc-treetable-gridlines .snc-treetable-header-cell,
+  .snc-treetable-gridlines .snc-treetable-body-cell {
+    border: 1px solid var(--snc-treetable-border-color);
+  }
+
+  .snc-treetable-sm .snc-treetable-header-cell,
+  .snc-treetable-sm .snc-treetable-body-cell {
+    padding: 0.375rem 0.625rem;
+    font-size: 0.875rem;
+  }
+
+  .snc-treetable-lg .snc-treetable-header-cell,
+  .snc-treetable-lg .snc-treetable-body-cell {
+    padding: 1rem 1.25rem;
+    font-size: 1.0625rem;
+  }
+
+  .snc-treetable-empty-message > td {
+    padding: 1rem;
+    text-align: center;
+    color: var(--snc-text-muted-color);
+    border-bottom: 1px solid var(--snc-treetable-border-color);
+  }
+
+  .snc-treetable-paginator {
+    border-top: 1px solid var(--snc-treetable-border-color);
+  }
+}

@@ -1,0 +1,35 @@
+@layer snc-ui {
+  .snc-splitbutton {
+    --snc-splitbutton-border-radius: var(--snc-form-field-border-radius);
+    --snc-splitbutton-raised-shadow: var(--snc-shadow-md);
+
+    display: inline-flex;
+    position: relative;
+    border-radius: var(--snc-splitbutton-border-radius);
+  }
+
+  .snc-splitbutton-raised {
+    box-shadow: var(--snc-splitbutton-raised-shadow);
+  }
+
+  .snc-splitbutton-rounded {
+    border-radius: var(--snc-radius-full);
+  }
+
+  .snc-splitbutton-button {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+    border-inline-end: 0;
+  }
+
+  .snc-splitbutton-dropdown {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    padding-inline: 0.625rem;
+  }
+
+  .snc-splitbutton .snc-button:focus-visible {
+    position: relative;
+    z-index: 1;
+  }
+}

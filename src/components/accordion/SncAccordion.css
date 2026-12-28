@@ -1,0 +1,103 @@
+@layer snc-ui {
+  .snc-accordion {
+    --snc-accordion-transition-duration: var(--snc-transition-duration);
+    --snc-accordion-panel-border-color: var(--snc-content-border-color);
+    --snc-accordion-header-color: var(--snc-text-muted-color);
+    --snc-accordion-header-hover-color: var(--snc-text-color);
+    --snc-accordion-header-active-color: var(--snc-text-color);
+    --snc-accordion-header-background: var(--snc-content-background);
+    --snc-accordion-header-hover-background: var(--snc-content-background);
+    --snc-accordion-header-active-background: var(--snc-content-background);
+    --snc-accordion-header-padding: 1rem 1.125rem;
+    --snc-accordion-header-font-weight: 600;
+    --snc-accordion-content-background: var(--snc-content-background);
+    --snc-accordion-content-color: var(--snc-text-color);
+    --snc-accordion-content-padding: 0 1.125rem 1.125rem;
+
+    display: flex;
+    flex-direction: column;
+  }
+
+  .snc-accordionpanel {
+    display: flex;
+    flex-direction: column;
+    border-style: solid;
+    border-width: 0 0 1px 0;
+    border-color: var(--snc-accordion-panel-border-color);
+  }
+
+  .snc-accordionheader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    border: 0;
+    margin: 0;
+    padding: var(--snc-accordion-header-padding);
+    background: var(--snc-accordion-header-background);
+    color: var(--snc-accordion-header-color);
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: var(--snc-accordion-header-font-weight);
+    line-height: 1.25;
+    text-align: start;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--snc-accordion-transition-duration),
+      color var(--snc-accordion-transition-duration);
+  }
+
+  .snc-accordionpanel:not(.snc-disabled) .snc-accordionheader:hover {
+    background: var(--snc-accordion-header-hover-background);
+    color: var(--snc-accordion-header-hover-color);
+  }
+
+  .snc-accordionpanel-active > .snc-accordionheader {
+    background: var(--snc-accordion-header-active-background);
+    color: var(--snc-accordion-header-active-color);
+  }
+
+  .snc-accordionpanel.snc-disabled > .snc-accordionheader {
+    opacity: var(--snc-disabled-opacity);
+    cursor: default;
+  }
+
+  .snc-accordionheader:focus-visible {
+    outline: var(--snc-focus-ring-width) solid var(--snc-focus-ring-color);
+    outline-offset: -2px;
+    border-radius: var(--snc-radius-sm);
+  }
+
+  .snc-accordionheader-toggle-icon {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    transition: transform var(--snc-accordion-transition-duration);
+  }
+
+  .snc-accordionpanel-active .snc-accordionheader-toggle-icon-rotatable {
+    transform: rotate(180deg);
+  }
+
+  .snc-accordioncontent {
+    display: grid;
+    grid-template-rows: 0fr;
+    background: var(--snc-accordion-content-background);
+    color: var(--snc-accordion-content-color);
+    transition: grid-template-rows var(--snc-accordion-transition-duration) ease;
+  }
+
+  .snc-accordioncontent-active {
+    grid-template-rows: 1fr;
+  }
+
+  .snc-accordioncontent-wrapper {
+    overflow: hidden;
+  }
+
+  .snc-accordioncontent-content {
+    padding: var(--snc-accordion-content-padding);
+  }
+}

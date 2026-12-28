@@ -1,0 +1,11 @@
+@layer snc-ui {
+  .snc-chart {
+    position: relative;
+    display: block;
+  }
+
+  .snc-chart-canvas {
+    display: block;
+    max-width: 100%;
+  }
+}

@@ -1,20 +1,9 @@
 import { FilterMatchMode } from '../types/common'
+import { resolveFieldData } from './object'
+
+export { resolveFieldData }
 
 export type OptionFieldAccessor<R = unknown> = string | ((option: unknown) => R)
-
-/** Извлекает значение поля из объекта по пути через точку (например, 'user.name'). */
-export function resolveFieldData(obj: unknown, path?: string): unknown {
-  if (!obj || !path || typeof obj !== 'object') return undefined
-  if (path in obj) {
-    return (obj as Record<string, unknown>)[path]
-  }
-  return path.split('.').reduce<unknown>((acc, key) => {
-    if (acc && typeof acc === 'object' && key in acc) {
-      return (acc as Record<string, unknown>)[key]
-    }
-    return undefined
-  }, obj)
-}
 
 /** Возвращает отображаемый текст опции. */
 export function getOptionLabel(option: unknown, optionLabel?: OptionFieldAccessor<string>): string {

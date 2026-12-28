@@ -1,0 +1,158 @@
+@layer snc-ui {
+  .snc-tabs {
+    --snc-tabs-transition-duration: var(--snc-transition-duration);
+    --snc-tabs-tablist-border-width: 0 0 1px 0;
+    --snc-tabs-tablist-background: var(--snc-content-background);
+    --snc-tabs-tablist-border-color: var(--snc-content-border-color);
+    --snc-tabs-tab-background: transparent;
+    --snc-tabs-tab-hover-background: transparent;
+    --snc-tabs-tab-active-background: transparent;
+    --snc-tabs-tab-border-color: transparent;
+    --snc-tabs-tab-hover-border-color: transparent;
+    --snc-tabs-tab-active-border-color: var(--snc-primary-color);
+    --snc-tabs-tab-color: var(--snc-text-muted-color);
+    --snc-tabs-tab-hover-color: var(--snc-text-color);
+    --snc-tabs-tab-active-color: var(--snc-primary-color);
+    --snc-tabs-tab-padding: 0.875rem 1.125rem;
+    --snc-tabs-tab-font-weight: 600;
+    --snc-tabs-tab-gap: 0.5rem;
+    --snc-tabs-tabpanel-background: var(--snc-content-background);
+    --snc-tabs-tabpanel-color: var(--snc-text-color);
+    --snc-tabs-tabpanel-padding: 0.875rem 1.125rem 1.125rem;
+    --snc-tabs-nav-button-width: 2.5rem;
+    --snc-tabs-nav-button-background: var(--snc-content-background);
+    --snc-tabs-nav-button-color: var(--snc-text-muted-color);
+    --snc-tabs-nav-button-hover-color: var(--snc-text-color);
+    --snc-tabs-active-bar-height: 2px;
+    --snc-tabs-active-bar-background: var(--snc-primary-color);
+
+    display: flex;
+    flex-direction: column;
+  }
+
+  .snc-tablist {
+    display: flex;
+    position: relative;
+    align-items: stretch;
+  }
+
+  .snc-tablist-content {
+    flex: 1 1 auto;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+  }
+
+  .snc-tablist-content::-webkit-scrollbar {
+    display: none;
+  }
+
+  .snc-tablist-tab-list {
+    position: relative;
+    display: flex;
+    background: var(--snc-tabs-tablist-background);
+    border-style: solid;
+    border-color: var(--snc-tabs-tablist-border-color);
+    border-width: var(--snc-tabs-tablist-border-width);
+  }
+
+  .snc-tablist-active-bar {
+    position: absolute;
+    display: block;
+    bottom: -1px;
+    height: var(--snc-tabs-active-bar-height);
+    background: var(--snc-tabs-active-bar-background);
+    transition:
+      left var(--snc-tabs-transition-duration) cubic-bezier(0.35, 0, 0.25, 1),
+      width var(--snc-tabs-transition-duration) cubic-bezier(0.35, 0, 0.25, 1);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .snc-tablist-nav-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--snc-tabs-nav-button-width);
+    border: 0;
+    border-bottom: 1px solid var(--snc-tabs-tablist-border-color);
+    background: var(--snc-tabs-nav-button-background);
+    color: var(--snc-tabs-nav-button-color);
+    cursor: pointer;
+    padding: 0;
+    transition: color var(--snc-tabs-transition-duration);
+  }
+
+  .snc-tablist-nav-button:hover:not(:disabled) {
+    color: var(--snc-tabs-nav-button-hover-color);
+  }
+
+  .snc-tablist-nav-button:disabled {
+    opacity: var(--snc-disabled-opacity);
+    cursor: default;
+  }
+
+  .snc-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--snc-tabs-tab-gap);
+    flex-shrink: 0;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+    background: var(--snc-tabs-tab-background);
+    border: 0;
+    border-bottom: 2px solid var(--snc-tabs-tab-border-color);
+    margin-bottom: -1px;
+    padding: var(--snc-tabs-tab-padding);
+    color: var(--snc-tabs-tab-color);
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: var(--snc-tabs-tab-font-weight);
+    line-height: 1.25;
+    text-decoration: none;
+    transition:
+      background-color var(--snc-tabs-transition-duration),
+      border-color var(--snc-tabs-transition-duration),
+      color var(--snc-tabs-transition-duration);
+  }
+
+  .snc-tab:not(.snc-tab-active):not(.snc-disabled):hover {
+    background: var(--snc-tabs-tab-hover-background);
+    border-color: var(--snc-tabs-tab-hover-border-color);
+    color: var(--snc-tabs-tab-hover-color);
+  }
+
+  .snc-tab-active {
+    background: var(--snc-tabs-tab-active-background);
+    border-color: var(--snc-tabs-tab-active-border-color);
+    color: var(--snc-tabs-tab-active-color);
+  }
+
+  .snc-tab.snc-disabled {
+    opacity: var(--snc-disabled-opacity);
+    cursor: default;
+    pointer-events: none;
+  }
+
+  .snc-tab:focus-visible {
+    outline: var(--snc-focus-ring-width) solid var(--snc-focus-ring-color);
+    outline-offset: -2px;
+    border-radius: var(--snc-radius-sm);
+  }
+
+  .snc-tabpanels {
+    background: var(--snc-tabs-tabpanel-background);
+    color: var(--snc-tabs-tabpanel-color);
+    padding: var(--snc-tabs-tabpanel-padding);
+  }
+
+  .snc-tabpanel:focus-visible {
+    outline: var(--snc-focus-ring-width) solid var(--snc-focus-ring-color);
+    outline-offset: var(--snc-focus-ring-offset);
+  }
+}

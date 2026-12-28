@@ -1,6 +1,31 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import SncFileUpload from './SncFileUpload.vue'
+
+interface MockXhrInstance {
+  method: string
+  url: string
+  async: boolean
+  withCredentials: boolean
+  readyState: number
+  status: number
+  sentData: FormData | null
+  onreadystatechange: (() => void) | null
+  upload: {
+    listeners: Record<string, Array<(event: ProgressEvent) => void>>
+    addEventListener: (type: string, cb: (event: ProgressEvent) => void) => void
+  }
+  open: (method: string, url: string, async?: boolean) => void
+  send: (data: FormData) => void
+  emitProgress: (loaded: number, total: number) => void
+  finish: (status: number) => void
+}
+
+const originalXhr = globalThis.XMLHttpRequest
+
+afterEach(() => {
+  globalThis.XMLHttpRequest = originalXhr
+})
 
 function selectFiles(input: HTMLInputElement, list: File[]): void {
   Object.defineProperty(input, 'files', {
@@ -61,5 +86,100 @@ describe('SncFileUpload', () => {
 
     expect(wrapper.text()).toContain('report.pdf')
     expect(wrapper.emitted('uploader')).toHaveLength(1)
+  })
+
+  it('выполняет загрузку через XMLHttpRequest (before-upload, progress, upload и error)', async () => {
+    const instances: MockXhrInstance[] = []
+
+    class FakeXMLHttpRequest implements MockXhrInstance {
+      method = ''
+      url = ''
+      async = true
+      withCredentials = false
+      readyState = 0
+      status = 0
+      sentData: FormData | null = null
+      onreadystatechange: (() => void) | null = null
+      upload = {
+        listeners: {} as Record<string, Array<(event: ProgressEvent) => void>>,
+        addEventListener: (type: string, cb: (event: ProgressEvent) => void) => {
+          const list = this.upload.listeners[type] ?? []
+          list.push(cb)
+          this.upload.listeners[type] = list
+        }
+      }
+
+      constructor() {
+        instances.push(this)
+      }
+
+      open(method: string, url: string, async = true): void {
+        this.method = method
+        this.url = url
+        this.async = async
+      }
+
+      send(data: FormData): void {
+        this.sentData = data
+      }
+
+      emitProgress(loaded: number, total: number): void {
+        const evt = { lengthComputable: true, loaded, total } as ProgressEvent
+        for (const cb of this.upload.listeners.progress ?? []) {
+          cb(evt)
+        }
+      }
+
+      finish(status: number): void {
+        this.status = status
+        this.readyState = 4
+        this.onreadystatechange?.()
+      }
+    }
+
+    globalThis.XMLHttpRequest = FakeXMLHttpRequest as unknown as typeof XMLHttpRequest
+
+    const wrapper = mount(SncFileUpload, {
+      props: {
+        url: '/api/upload',
+        name: 'docs',
+        withCredentials: true
+      }
+    })
+
+    const input = wrapper.find('input[type="file"]').element as HTMLInputElement
+    const file = new File(['content'], 'invoice.pdf', { type: 'application/pdf' })
+    selectFiles(input, [file])
+    await wrapper.vm.$nextTick()
+
+    const uploadBtn = wrapper.findAll('.snc-fileupload-header button')[1]
+    await uploadBtn?.trigger('click')
+
+    expect(instances).toHaveLength(1)
+    const xhr1 = instances[0]
+    expect(xhr1?.method).toBe('POST')
+    expect(xhr1?.url).toBe('/api/upload')
+    expect(xhr1?.withCredentials).toBe(true)
+    expect(wrapper.emitted('before-upload')).toHaveLength(1)
+
+    xhr1?.emitProgress(50, 100)
+    await wrapper.vm.$nextTick()
+    expect(wrapper.emitted('progress')?.[0]?.[0]).toMatchObject({ progress: 50 })
+
+    // Сценарий ошибки 500: файл остаётся в очереди, эмитится error
+    xhr1?.finish(500)
+    await wrapper.vm.$nextTick()
+    expect(wrapper.emitted('error')).toHaveLength(1)
+    expect(wrapper.findAll('.snc-fileupload-file')).toHaveLength(1)
+
+    // Повторная отправка: успех 200, файл переходит в uploadedFiles со статусом Завершено
+    await uploadBtn?.trigger('click')
+    const xhr2 = instances[1]
+    xhr2?.finish(200)
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.emitted('upload')).toHaveLength(1)
+    expect(wrapper.text()).toContain('Завершено')
+    expect(wrapper.find('.snc-tag-success').exists()).toBe(true)
   })
 })
