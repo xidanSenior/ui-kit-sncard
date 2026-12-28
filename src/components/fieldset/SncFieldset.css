@@ -1,0 +1,73 @@
+/* Стили SncFieldset (PrimeVue Aura 1-в-1 + Dark Mode) */
+@layer snc-ui {
+  :root {
+    --snc-fieldset-background: var(--snc-content-background);
+    --snc-fieldset-border-color: var(--snc-content-border-color);
+    --snc-fieldset-border-radius: var(--snc-content-border-radius);
+    --snc-fieldset-color: var(--snc-content-color);
+    --snc-fieldset-padding: 0 1.125rem 1.125rem 1.125rem;
+    --snc-fieldset-legend-background: var(--snc-content-background);
+    --snc-fieldset-legend-hover-background: var(--snc-content-hover-background);
+    --snc-fieldset-legend-color: var(--snc-content-color);
+    --snc-fieldset-legend-border-radius: var(--snc-content-border-radius);
+    --snc-fieldset-legend-font-weight: 600;
+    --snc-fieldset-legend-padding: 0.5rem 0.75rem;
+    --snc-fieldset-legend-gap: 0.5rem;
+    --snc-fieldset-toggle-icon-color: var(--snc-text-muted-color);
+  }
+
+  .snc-fieldset {
+    border: 1px solid var(--snc-fieldset-border-color);
+    border-radius: var(--snc-fieldset-border-radius);
+    background: var(--snc-fieldset-background);
+    color: var(--snc-fieldset-color);
+    padding: var(--snc-fieldset-padding);
+    margin: 0;
+  }
+
+  .snc-fieldset-legend {
+    background: var(--snc-fieldset-legend-background);
+    color: var(--snc-fieldset-legend-color);
+    border-radius: var(--snc-fieldset-legend-border-radius);
+    font-weight: var(--snc-fieldset-legend-font-weight);
+    padding: var(--snc-fieldset-legend-padding);
+    transition: background-color var(--snc-transition-duration);
+  }
+
+  .snc-fieldset-toggleable .snc-fieldset-legend {
+    padding: 0;
+  }
+
+  .snc-fieldset-toggle-button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--snc-fieldset-legend-gap);
+    padding: var(--snc-fieldset-legend-padding);
+    border: 0;
+    border-radius: var(--snc-fieldset-legend-border-radius);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition: background-color var(--snc-transition-duration);
+  }
+
+  .snc-fieldset-toggle-button:hover {
+    background: var(--snc-fieldset-legend-hover-background);
+  }
+
+  .snc-fieldset-toggle-button:focus-visible {
+    outline: var(--snc-focus-ring-width) var(--snc-focus-ring-style) var(--snc-focus-ring-color);
+    outline-offset: var(--snc-focus-ring-offset);
+  }
+
+  .snc-fieldset-toggle-icon {
+    display: inline-flex;
+    align-items: center;
+    color: var(--snc-fieldset-toggle-icon-color);
+  }
+
+  .snc-fieldset-content {
+    padding-top: 0.25rem;
+  }
+}

@@ -1,0 +1,7 @@
+dist
+node_modules
+bun.lock
+docs/.vitepress/cache
+docs/.vitepress/dist
+docs/.vitepress/generated
+ui-kit-sncard-spec.md

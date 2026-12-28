@@ -1,0 +1,98 @@
+/* Стили SncTag (PrimeVue Aura 1-в-1 + Dark Mode) */
+@layer snc-ui {
+  :root {
+    --snc-tag-font-size: 0.875rem;
+    --snc-tag-font-weight: 700;
+    --snc-tag-padding: 0.25rem 0.5rem;
+    --snc-tag-gap: 0.25rem;
+    --snc-tag-border-radius: var(--snc-content-border-radius);
+    --snc-tag-rounded-border-radius: var(--snc-radius-full);
+
+    --snc-tag-primary-background: var(--snc-primary-100);
+    --snc-tag-primary-color: var(--snc-primary-700);
+    --snc-tag-secondary-background: var(--snc-surface-100);
+    --snc-tag-secondary-color: var(--snc-surface-600);
+    --snc-tag-success-background: var(--snc-green-100);
+    --snc-tag-success-color: var(--snc-green-700);
+    --snc-tag-info-background: var(--snc-sky-100);
+    --snc-tag-info-color: var(--snc-sky-700);
+    --snc-tag-warn-background: var(--snc-orange-100);
+    --snc-tag-warn-color: var(--snc-orange-700);
+    --snc-tag-danger-background: var(--snc-red-100);
+    --snc-tag-danger-color: var(--snc-red-700);
+    --snc-tag-contrast-background: var(--snc-surface-950);
+    --snc-tag-contrast-color: var(--snc-surface-0);
+  }
+
+  [data-snc-theme='dark'],
+  .snc-dark {
+    --snc-tag-primary-background: color-mix(in srgb, var(--snc-primary-500), transparent 84%);
+    --snc-tag-primary-color: var(--snc-primary-300);
+    --snc-tag-secondary-background: var(--snc-surface-800);
+    --snc-tag-secondary-color: var(--snc-surface-300);
+    --snc-tag-success-background: color-mix(in srgb, var(--snc-green-500), transparent 84%);
+    --snc-tag-success-color: var(--snc-green-300);
+    --snc-tag-info-background: color-mix(in srgb, var(--snc-sky-500), transparent 84%);
+    --snc-tag-info-color: var(--snc-sky-300);
+    --snc-tag-warn-background: color-mix(in srgb, var(--snc-orange-500), transparent 84%);
+    --snc-tag-warn-color: var(--snc-orange-300);
+    --snc-tag-danger-background: color-mix(in srgb, var(--snc-red-500), transparent 84%);
+    --snc-tag-danger-color: var(--snc-red-300);
+    --snc-tag-contrast-background: var(--snc-surface-0);
+    --snc-tag-contrast-color: var(--snc-surface-950);
+  }
+
+  .snc-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--snc-tag-gap);
+    font-size: var(--snc-tag-font-size);
+    font-weight: var(--snc-tag-font-weight);
+    line-height: 1.25;
+    padding: var(--snc-tag-padding);
+    border-radius: var(--snc-tag-border-radius);
+    background: var(--snc-tag-primary-background);
+    color: var(--snc-tag-primary-color);
+  }
+
+  .snc-tag-rounded {
+    border-radius: var(--snc-tag-rounded-border-radius);
+  }
+
+  .snc-tag-secondary {
+    background: var(--snc-tag-secondary-background);
+    color: var(--snc-tag-secondary-color);
+  }
+
+  .snc-tag-success {
+    background: var(--snc-tag-success-background);
+    color: var(--snc-tag-success-color);
+  }
+
+  .snc-tag-info {
+    background: var(--snc-tag-info-background);
+    color: var(--snc-tag-info-color);
+  }
+
+  .snc-tag-warn {
+    background: var(--snc-tag-warn-background);
+    color: var(--snc-tag-warn-color);
+  }
+
+  .snc-tag-danger {
+    background: var(--snc-tag-danger-background);
+    color: var(--snc-tag-danger-color);
+  }
+
+  .snc-tag-contrast {
+    background: var(--snc-tag-contrast-background);
+    color: var(--snc-tag-contrast-color);
+  }
+
+  .snc-tag-icon {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.75rem;
+  }
+}

@@ -1,0 +1,31 @@
+@layer snc-ui {
+  .snc-iconfield {
+    --snc-iconfield-icon-color: var(--snc-form-field-placeholder-color);
+
+    position: relative;
+    display: inline-block;
+  }
+
+  .snc-iconfield:has(.snc-fluid) {
+    display: block;
+    width: 100%;
+  }
+
+  .snc-iconfield .snc-inputicon:first-child {
+    inset-inline-start: var(--snc-form-field-padding-x);
+  }
+
+  .snc-iconfield .snc-inputicon:last-child {
+    inset-inline-end: var(--snc-form-field-padding-x);
+  }
+
+  .snc-iconfield-left .snc-inputtext,
+  .snc-iconfield:has(.snc-inputicon:first-child) .snc-inputtext {
+    padding-inline-start: calc((var(--snc-form-field-padding-x) * 2) + var(--snc-icon-size));
+  }
+
+  .snc-iconfield-right .snc-inputtext,
+  .snc-iconfield:has(.snc-inputicon:last-child) .snc-inputtext {
+    padding-inline-end: calc((var(--snc-form-field-padding-x) * 2) + var(--snc-icon-size));
+  }
+}

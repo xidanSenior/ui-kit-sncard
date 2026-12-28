@@ -1,0 +1,98 @@
+{
+  "name": "ui-kit-sncard",
+  "version": "0.1.0",
+  "description": "Vue 3 UI component library with Aura design tokens, dark mode support, and Lucide SVG icons",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "bun@1.4.4",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xidanSenior/ui-kit-sncard.git"
+  },
+  "homepage": "https://xidansenior.github.io/ui-kit-sncard/",
+  "bugs": {
+    "url": "https://github.com/xidanSenior/ui-kit-sncard/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./style.css": "./dist/style.css",
+    "./tokens.css": "./dist/tokens.css",
+    "./icons": {
+      "types": "./dist/icons/index.d.ts",
+      "import": "./dist/icons/index.js"
+    },
+    "./*": {
+      "types": "./dist/components/*/index.d.ts",
+      "import": "./dist/components/*/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "vite build",
+    "type-check": "bun run docs:gen-api && vue-tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "icons:generate": "bun run scripts/generate-icons.ts",
+    "docs:gen-api": "bun run docs/.vitepress/scripts/generate-api.ts",
+    "docs:dev": "bun run docs:gen-api && vitepress dev docs",
+    "docs:build": "bun run docs:gen-api && vitepress build docs",
+    "docs:preview": "vitepress preview docs"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0",
+    "chart.js": "^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "chart.js": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@floating-ui/dom": "^1.7.4",
+    "date-fns": "^4.1.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.19.0",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "@vitest/eslint-plugin": "^1.6.28",
+    "@vue/eslint-config-typescript": "^14.9.0",
+    "@vue/test-utils": "^2.6.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-vue": "^10.14.0",
+    "globals": "^16.5.0",
+    "jsdom": "^27.4.0",
+    "lucide-static": "^0.553.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.5",
+    "vite-plugin-dts": "^5.1.2",
+    "vitepress": "2.0.0-alpha.21",
+    "vitest": "^4.1.12",
+    "vue": "^3.5.48",
+    "vue-component-meta": "^3.4.4",
+    "vue-tsc": "^3.4.4"
+  }
+}

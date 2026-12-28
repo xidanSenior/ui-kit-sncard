@@ -1,0 +1,133 @@
+@layer snc-ui {
+  .snc-fileupload {
+    --snc-fileupload-background: var(--snc-content-background);
+    --snc-fileupload-border-color: var(--snc-content-border-color);
+    --snc-fileupload-border-radius: var(--snc-content-border-radius);
+    --snc-fileupload-color: var(--snc-text-color);
+    --snc-fileupload-header-padding: 1rem;
+    --snc-fileupload-content-padding: 1.25rem;
+    --snc-fileupload-highlight-border-color: var(--snc-primary-color);
+  }
+
+  .snc-fileupload-input {
+    display: none;
+  }
+
+  .snc-fileupload-basic {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .snc-fileupload-basic-label {
+    font-size: 0.875rem;
+    color: var(--snc-text-color);
+  }
+
+  .snc-fileupload-basic-empty {
+    color: var(--snc-text-muted-color);
+  }
+
+  .snc-fileupload-advanced {
+    background: var(--snc-fileupload-background);
+    color: var(--snc-fileupload-color);
+    border: 1px solid var(--snc-fileupload-border-color);
+    border-radius: var(--snc-fileupload-border-radius);
+    overflow: hidden;
+  }
+
+  .snc-fileupload-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: var(--snc-fileupload-header-padding);
+    border-bottom: 1px solid var(--snc-fileupload-border-color);
+  }
+
+  .snc-fileupload-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: var(--snc-fileupload-content-padding);
+    border: 2px dashed transparent;
+    transition:
+      border-color var(--snc-transition-duration),
+      background-color var(--snc-transition-duration);
+  }
+
+  .snc-fileupload-highlight {
+    border-color: var(--snc-fileupload-highlight-border-color);
+    background: var(--snc-highlight-background);
+  }
+
+  .snc-fileupload-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .snc-fileupload-file-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .snc-fileupload-file {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid var(--snc-content-border-color);
+    border-radius: var(--snc-radius-md);
+  }
+
+  .snc-fileupload-file-thumbnail {
+    width: 3rem;
+    height: 3rem;
+    object-fit: cover;
+    border-radius: var(--snc-radius-sm);
+    flex-shrink: 0;
+  }
+
+  .snc-fileupload-file-info {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  .snc-fileupload-file-name {
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .snc-fileupload-file-size {
+    font-size: 0.875rem;
+    color: var(--snc-text-muted-color);
+  }
+
+  .snc-fileupload-file-actions {
+    flex-shrink: 0;
+  }
+
+  .snc-fileupload-empty-default {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1.5rem 1rem;
+    color: var(--snc-text-muted-color);
+    text-align: center;
+  }
+
+  .snc-fileupload-empty-icon {
+    width: 2rem;
+    height: 2rem;
+    opacity: 0.7;
+  }
+}

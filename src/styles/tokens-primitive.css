@@ -1,0 +1,194 @@
+/* Примитивные дизайн-токены палитры Aura (PrimeVue Aura 1-в-1) */
+@layer snc-ui-tokens {
+  :root {
+    /* Emerald (дефолтный primary в Aura) */
+    --snc-emerald-50: #ecfdf5;
+    --snc-emerald-100: #d1fae5;
+    --snc-emerald-200: #a7f3d0;
+    --snc-emerald-300: #6ee7b7;
+    --snc-emerald-400: #34d399;
+    --snc-emerald-500: #10b981;
+    --snc-emerald-600: #059669;
+    --snc-emerald-700: #047857;
+    --snc-emerald-800: #065f46;
+    --snc-emerald-900: #064e3b;
+    --snc-emerald-950: #022c22;
+
+    /* Green */
+    --snc-green-50: #f0fdf4;
+    --snc-green-100: #dcfce7;
+    --snc-green-200: #bbf7d0;
+    --snc-green-300: #86efac;
+    --snc-green-400: #4ade80;
+    --snc-green-500: #22c55e;
+    --snc-green-600: #16a34a;
+    --snc-green-700: #15803d;
+    --snc-green-800: #166534;
+    --snc-green-900: #14532d;
+    --snc-green-950: #052e16;
+
+    /* Slate (дефолтный surface для светлой темы Aura) */
+    --snc-slate-50: #f8fafc;
+    --snc-slate-100: #f1f5f9;
+    --snc-slate-200: #e2e8f0;
+    --snc-slate-300: #cbd5e1;
+    --snc-slate-400: #94a3b8;
+    --snc-slate-500: #64748b;
+    --snc-slate-600: #475569;
+    --snc-slate-700: #334155;
+    --snc-slate-800: #1e293b;
+    --snc-slate-900: #0f172a;
+    --snc-slate-950: #020617;
+
+    /* Bluegray (совместимость с --p-bluegray-*) */
+    --snc-bluegray-50: #f8fafc;
+    --snc-bluegray-100: #f1f5f9;
+    --snc-bluegray-200: #e2e8f0;
+    --snc-bluegray-300: #cbd5e1;
+    --snc-bluegray-400: #94a3b8;
+    --snc-bluegray-500: #64748b;
+    --snc-bluegray-600: #475569;
+    --snc-bluegray-700: #334155;
+    --snc-bluegray-800: #1e293b;
+    --snc-bluegray-900: #0f172a;
+    --snc-bluegray-950: #020617;
+
+    /* Zinc (surface для тёмной темы Aura) */
+    --snc-zinc-50: #fafafa;
+    --snc-zinc-100: #f4f4f5;
+    --snc-zinc-200: #e4e4e7;
+    --snc-zinc-300: #d4d4d8;
+    --snc-zinc-400: #a1a1aa;
+    --snc-zinc-500: #71717a;
+    --snc-zinc-600: #52525b;
+    --snc-zinc-700: #3f3f46;
+    --snc-zinc-800: #27272a;
+    --snc-zinc-900: #18181b;
+    --snc-zinc-950: #09090b;
+
+    /* Red */
+    --snc-red-50: #fef2f2;
+    --snc-red-100: #fee2e2;
+    --snc-red-200: #fecaca;
+    --snc-red-300: #fca5a5;
+    --snc-red-400: #f87171;
+    --snc-red-500: #ef4444;
+    --snc-red-600: #dc2626;
+    --snc-red-700: #b91c1c;
+    --snc-red-800: #991b1b;
+    --snc-red-900: #7f1d1d;
+    --snc-red-950: #450a0a;
+
+    /* Blue */
+    --snc-blue-50: #eff6ff;
+    --snc-blue-100: #dbeafe;
+    --snc-blue-200: #bfdbfe;
+    --snc-blue-300: #93c5fd;
+    --snc-blue-400: #60a5fa;
+    --snc-blue-500: #3b82f6;
+    --snc-blue-600: #2563eb;
+    --snc-blue-700: #1d4ed8;
+    --snc-blue-800: #1e40af;
+    --snc-blue-900: #1e3a8a;
+    --snc-blue-950: #172554;
+
+    /* Sky */
+    --snc-sky-50: #f0f9ff;
+    --snc-sky-100: #e0f2fe;
+    --snc-sky-200: #bae6fd;
+    --snc-sky-300: #7dd3fc;
+    --snc-sky-400: #38bdf8;
+    --snc-sky-500: #0ea5e9;
+    --snc-sky-600: #0284c7;
+    --snc-sky-700: #0369a1;
+    --snc-sky-800: #075985;
+    --snc-sky-900: #0c4a6e;
+    --snc-sky-950: #082f49;
+
+    /* Amber */
+    --snc-amber-50: #fffbeb;
+    --snc-amber-100: #fef3c7;
+    --snc-amber-200: #fde68a;
+    --snc-amber-300: #fcd34d;
+    --snc-amber-400: #fbbf24;
+    --snc-amber-500: #f59e0b;
+    --snc-amber-600: #d97706;
+    --snc-amber-700: #b45309;
+    --snc-amber-800: #92400e;
+    --snc-amber-900: #78350f;
+    --snc-amber-950: #451a03;
+
+    /* Yellow */
+    --snc-yellow-50: #fefce8;
+    --snc-yellow-100: #fef9c3;
+    --snc-yellow-200: #fef08a;
+    --snc-yellow-300: #fde047;
+    --snc-yellow-400: #facc15;
+    --snc-yellow-500: #eab308;
+    --snc-yellow-600: #ca8a04;
+    --snc-yellow-700: #a16207;
+    --snc-yellow-800: #854d0e;
+    --snc-yellow-900: #713f12;
+    --snc-yellow-950: #422006;
+
+    /* Orange */
+    --snc-orange-50: #fff7ed;
+    --snc-orange-100: #ffedd5;
+    --snc-orange-200: #fed7aa;
+    --snc-orange-300: #fdba74;
+    --snc-orange-400: #fb923c;
+    --snc-orange-500: #f97316;
+    --snc-orange-600: #ea580c;
+    --snc-orange-700: #c2410c;
+    --snc-orange-800: #9a3412;
+    --snc-orange-900: #7c2d12;
+    --snc-orange-950: #431407;
+
+    /* Purple */
+    --snc-purple-50: #faf5ff;
+    --snc-purple-100: #f3e8ff;
+    --snc-purple-200: #e9d5ff;
+    --snc-purple-300: #d8b4fe;
+    --snc-purple-400: #c084fc;
+    --snc-purple-500: #a855f7;
+    --snc-purple-600: #9333ea;
+    --snc-purple-700: #7e22ce;
+    --snc-purple-800: #6b21a8;
+    --snc-purple-900: #581c87;
+    --snc-purple-950: #3b0764;
+
+    /* Скругления */
+    --snc-radius-none: 0px;
+    --snc-radius-xs: 2px;
+    --snc-radius-sm: 4px;
+    --snc-radius-md: 6px;
+    --snc-radius-lg: 8px;
+    --snc-radius-xl: 12px;
+    --snc-radius-full: 9999px;
+
+    /* Тени */
+    --snc-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --snc-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+    --snc-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+    --snc-shadow-overlay: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+
+    /* Типографика */
+    --snc-font-family:
+      'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --snc-font-size-xs: 0.75rem;
+    --snc-font-size-sm: 0.875rem;
+    --snc-font-size-md: 1rem;
+    --snc-font-size-lg: 1.125rem;
+    --snc-font-size-xl: 1.25rem;
+    --snc-font-size-2xl: 1.5rem;
+    --snc-line-height-tight: 1.25;
+    --snc-line-height-normal: 1.5;
+    --snc-line-height-relaxed: 1.625;
+
+    /* Переходы */
+    --snc-transition-fast: 150ms;
+    --snc-transition-normal: 200ms;
+    --snc-transition-slow: 300ms;
+    --snc-transition-duration: 0.2s;
+  }
+}

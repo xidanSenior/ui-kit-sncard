@@ -1,0 +1,70 @@
+/* Стили SncAvatar (PrimeVue Aura 1-в-1 + Dark Mode) */
+@layer snc-ui {
+  :root {
+    --snc-avatar-width: 2rem;
+    --snc-avatar-height: 2rem;
+    --snc-avatar-font-size: 1rem;
+    --snc-avatar-background: var(--snc-surface-200);
+    --snc-avatar-color: var(--snc-text-color);
+    --snc-avatar-border-radius: var(--snc-content-border-radius);
+    --snc-avatar-lg-width: 3rem;
+    --snc-avatar-lg-height: 3rem;
+    --snc-avatar-lg-font-size: 1.5rem;
+    --snc-avatar-xl-width: 4rem;
+    --snc-avatar-xl-height: 4rem;
+    --snc-avatar-xl-font-size: 2rem;
+  }
+
+  [data-snc-theme='dark'],
+  .snc-dark {
+    --snc-avatar-background: var(--snc-surface-700);
+    --snc-avatar-color: var(--snc-text-color);
+  }
+
+  .snc-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--snc-avatar-width);
+    height: var(--snc-avatar-height);
+    font-size: var(--snc-avatar-font-size);
+    font-weight: 500;
+    background: var(--snc-avatar-background);
+    color: var(--snc-avatar-color);
+    border-radius: var(--snc-avatar-border-radius);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .snc-avatar-circle {
+    border-radius: var(--snc-radius-full);
+  }
+
+  .snc-avatar-lg {
+    width: var(--snc-avatar-lg-width);
+    height: var(--snc-avatar-lg-height);
+    font-size: var(--snc-avatar-lg-font-size);
+  }
+
+  .snc-avatar-xl {
+    width: var(--snc-avatar-xl-width);
+    height: var(--snc-avatar-xl-height);
+    font-size: var(--snc-avatar-xl-font-size);
+  }
+
+  .snc-avatar-image {
+    background: transparent;
+  }
+
+  .snc-avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .snc-avatar-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}

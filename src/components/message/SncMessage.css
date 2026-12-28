@@ -1,0 +1,196 @@
+/* Стили SncMessage / SncInlineMessage (PrimeVue Aura 1-в-1 + Dark Mode) */
+@layer snc-ui {
+  :root {
+    --snc-message-border-radius: var(--snc-content-border-radius);
+    --snc-message-content-padding: 0.5rem 0.75rem;
+    --snc-message-content-gap: 0.5rem;
+    --snc-message-content-sm-padding: 0.375rem 0.625rem;
+    --snc-message-content-lg-padding: 0.625rem 0.875rem;
+    --snc-message-text-font-size: 1rem;
+    --snc-message-text-font-weight: 500;
+    --snc-message-text-sm-font-size: 0.875rem;
+    --snc-message-text-lg-font-size: 1.125rem;
+
+    /* Info */
+    --snc-message-info-background: color-mix(in srgb, var(--snc-blue-50) 95%, transparent);
+    --snc-message-info-border-color: var(--snc-blue-200);
+    --snc-message-info-color: var(--snc-blue-600);
+
+    /* Success */
+    --snc-message-success-background: color-mix(in srgb, var(--snc-green-50) 95%, transparent);
+    --snc-message-success-border-color: var(--snc-green-200);
+    --snc-message-success-color: var(--snc-green-600);
+
+    /* Warn */
+    --snc-message-warn-background: color-mix(in srgb, var(--snc-yellow-50) 95%, transparent);
+    --snc-message-warn-border-color: var(--snc-yellow-200);
+    --snc-message-warn-color: var(--snc-yellow-600);
+
+    /* Danger (error) */
+    --snc-message-danger-background: color-mix(in srgb, var(--snc-red-50) 95%, transparent);
+    --snc-message-danger-border-color: var(--snc-red-200);
+    --snc-message-danger-color: var(--snc-red-600);
+
+    /* Secondary */
+    --snc-message-secondary-background: var(--snc-surface-100);
+    --snc-message-secondary-border-color: var(--snc-surface-200);
+    --snc-message-secondary-color: var(--snc-surface-600);
+
+    /* Contrast */
+    --snc-message-contrast-background: var(--snc-surface-950);
+    --snc-message-contrast-border-color: var(--snc-surface-950);
+    --snc-message-contrast-color: var(--snc-surface-50);
+  }
+
+  [data-snc-theme='dark'],
+  .snc-dark {
+    --snc-message-info-background: color-mix(in srgb, var(--snc-blue-500), transparent 84%);
+    --snc-message-info-border-color: color-mix(in srgb, var(--snc-blue-700), transparent 64%);
+    --snc-message-info-color: var(--snc-blue-400);
+
+    --snc-message-success-background: color-mix(in srgb, var(--snc-green-500), transparent 84%);
+    --snc-message-success-border-color: color-mix(in srgb, var(--snc-green-700), transparent 64%);
+    --snc-message-success-color: var(--snc-green-400);
+
+    --snc-message-warn-background: color-mix(in srgb, var(--snc-yellow-500), transparent 84%);
+    --snc-message-warn-border-color: color-mix(in srgb, var(--snc-yellow-700), transparent 64%);
+    --snc-message-warn-color: var(--snc-yellow-400);
+
+    --snc-message-danger-background: color-mix(in srgb, var(--snc-red-500), transparent 84%);
+    --snc-message-danger-border-color: color-mix(in srgb, var(--snc-red-700), transparent 64%);
+    --snc-message-danger-color: var(--snc-red-400);
+
+    --snc-message-secondary-background: var(--snc-surface-800);
+    --snc-message-secondary-border-color: var(--snc-surface-700);
+    --snc-message-secondary-color: var(--snc-surface-300);
+
+    --snc-message-contrast-background: var(--snc-surface-0);
+    --snc-message-contrast-border-color: var(--snc-surface-100);
+    --snc-message-contrast-color: var(--snc-surface-950);
+  }
+
+  .snc-message {
+    --_msg-bg: var(--snc-message-info-background);
+    --_msg-border: var(--snc-message-info-border-color);
+    --_msg-color: var(--snc-message-info-color);
+
+    border-radius: var(--snc-message-border-radius);
+    outline: 1px solid var(--_msg-border);
+    background: var(--_msg-bg);
+    color: var(--_msg-color);
+  }
+
+  .snc-message-info {
+    --_msg-bg: var(--snc-message-info-background);
+    --_msg-border: var(--snc-message-info-border-color);
+    --_msg-color: var(--snc-message-info-color);
+  }
+
+  .snc-message-success {
+    --_msg-bg: var(--snc-message-success-background);
+    --_msg-border: var(--snc-message-success-border-color);
+    --_msg-color: var(--snc-message-success-color);
+  }
+
+  .snc-message-warn {
+    --_msg-bg: var(--snc-message-warn-background);
+    --_msg-border: var(--snc-message-warn-border-color);
+    --_msg-color: var(--snc-message-warn-color);
+  }
+
+  .snc-message-danger {
+    --_msg-bg: var(--snc-message-danger-background);
+    --_msg-border: var(--snc-message-danger-border-color);
+    --_msg-color: var(--snc-message-danger-color);
+  }
+
+  .snc-message-secondary {
+    --_msg-bg: var(--snc-message-secondary-background);
+    --_msg-border: var(--snc-message-secondary-border-color);
+    --_msg-color: var(--snc-message-secondary-color);
+  }
+
+  .snc-message-contrast {
+    --_msg-bg: var(--snc-message-contrast-background);
+    --_msg-border: var(--snc-message-contrast-border-color);
+    --_msg-color: var(--snc-message-contrast-color);
+  }
+
+  .snc-message-outlined {
+    background: transparent;
+    outline-color: var(--_msg-color);
+  }
+
+  .snc-message-simple {
+    background: transparent;
+    outline-color: transparent;
+  }
+
+  .snc-message-simple .snc-message-content {
+    padding: 0;
+  }
+
+  .snc-message-content {
+    display: flex;
+    align-items: center;
+    gap: var(--snc-message-content-gap);
+    padding: var(--snc-message-content-padding);
+  }
+
+  .snc-message-sm .snc-message-content {
+    padding: var(--snc-message-content-sm-padding);
+  }
+
+  .snc-message-lg .snc-message-content {
+    padding: var(--snc-message-content-lg-padding);
+  }
+
+  .snc-message-icon {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .snc-message-text {
+    font-size: var(--snc-message-text-font-size);
+    font-weight: var(--snc-message-text-font-weight);
+    line-height: 1.4;
+  }
+
+  .snc-message-sm .snc-message-text {
+    font-size: var(--snc-message-text-sm-font-size);
+  }
+
+  .snc-message-lg .snc-message-text {
+    font-size: var(--snc-message-text-lg-font-size);
+  }
+
+  .snc-message-close-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 0;
+    border-radius: var(--snc-radius-full);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color var(--snc-transition-duration);
+  }
+
+  .snc-message-close-button:hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+  }
+
+  .snc-message-close-button:focus-visible {
+    outline: var(--snc-focus-ring-width) var(--snc-focus-ring-style) var(--snc-focus-ring-color);
+    outline-offset: var(--snc-focus-ring-offset);
+  }
+
+  .snc-inline-message {
+    display: inline-flex;
+  }
+}

@@ -1,0 +1,265 @@
+@layer snc-ui {
+  .snc-multiselect {
+    --snc-multiselect-background: var(--snc-form-field-background);
+    --snc-multiselect-disabled-background: var(--snc-form-field-disabled-background);
+    --snc-multiselect-filled-background: var(--snc-form-field-filled-background);
+    --snc-multiselect-border-color: var(--snc-form-field-border-color);
+    --snc-multiselect-hover-border-color: var(--snc-form-field-hover-border-color);
+    --snc-multiselect-focus-border-color: var(--snc-form-field-focus-border-color);
+    --snc-multiselect-invalid-border-color: var(--snc-form-field-invalid-border-color);
+    --snc-multiselect-color: var(--snc-form-field-color);
+    --snc-multiselect-disabled-color: var(--snc-form-field-disabled-color);
+    --snc-multiselect-placeholder-color: var(--snc-form-field-placeholder-color);
+    --snc-multiselect-border-radius: var(--snc-form-field-border-radius);
+    --snc-multiselect-padding-x: var(--snc-form-field-padding-x);
+    --snc-multiselect-padding-y: var(--snc-form-field-padding-y);
+    --snc-multiselect-shadow: var(--snc-form-field-shadow);
+    --snc-multiselect-dropdown-width: 2.5rem;
+    --snc-multiselect-chip-background: var(--snc-surface-100);
+    --snc-multiselect-chip-color: var(--snc-text-color);
+
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+    position: relative;
+    user-select: none;
+    background: var(--snc-multiselect-background);
+    border: 1px solid var(--snc-multiselect-border-color);
+    border-radius: var(--snc-multiselect-border-radius);
+    box-shadow: var(--snc-multiselect-shadow);
+    min-width: 12rem;
+    transition:
+      background-color var(--snc-form-field-transition-duration),
+      border-color var(--snc-form-field-transition-duration);
+  }
+
+  .snc-multiselect:not(.snc-disabled):hover {
+    border-color: var(--snc-multiselect-hover-border-color);
+  }
+
+  .snc-multiselect.snc-inputwrapper-focus {
+    border-color: var(--snc-multiselect-focus-border-color);
+  }
+
+  .snc-multiselect.snc-variant-filled {
+    background: var(--snc-multiselect-filled-background);
+  }
+
+  .snc-multiselect.snc-invalid {
+    border-color: var(--snc-multiselect-invalid-border-color);
+  }
+
+  .snc-multiselect.snc-disabled {
+    cursor: default;
+    background: var(--snc-multiselect-disabled-background);
+    color: var(--snc-multiselect-disabled-color);
+  }
+
+  .snc-multiselect-fluid {
+    display: flex;
+    width: 100%;
+  }
+
+  .snc-multiselect-label-container {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .snc-multiselect-label {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: var(--snc-multiselect-padding-y) var(--snc-multiselect-padding-x);
+    color: var(--snc-multiselect-color);
+    font-size: 1rem;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    outline: 0;
+  }
+
+  .snc-multiselect-label-chips {
+    padding: 0.25rem 0.5rem;
+  }
+
+  .snc-multiselect-label.snc-placeholder {
+    color: var(--snc-multiselect-placeholder-color);
+  }
+
+  .snc-multiselect-token {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.1875rem 0.5rem;
+    border-radius: var(--snc-radius-sm);
+    background: var(--snc-multiselect-chip-background);
+    color: var(--snc-multiselect-chip-color);
+    font-size: 0.875rem;
+    line-height: 1.25;
+  }
+
+  .snc-multiselect-token-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--snc-text-muted-color);
+    cursor: pointer;
+    font-size: 0.875rem;
+  }
+
+  .snc-multiselect-token-remove:hover {
+    color: var(--snc-text-color);
+  }
+
+  .snc-multiselect-clear-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--snc-form-field-placeholder-color);
+    cursor: pointer;
+    flex-shrink: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .snc-multiselect-clear-button:hover {
+    color: var(--snc-text-color);
+  }
+
+  .snc-multiselect-dropdown {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--snc-multiselect-dropdown-width);
+    color: var(--snc-form-field-placeholder-color);
+  }
+
+  .snc-multiselect-dropdown-icon {
+    transition: transform var(--snc-transition-duration);
+  }
+
+  .snc-multiselect-open .snc-multiselect-dropdown-icon {
+    transform: rotate(180deg);
+  }
+
+  .snc-multiselect-sm .snc-multiselect-label {
+    font-size: 0.875rem;
+    padding: 0.375rem 0.625rem;
+  }
+
+  .snc-multiselect-lg .snc-multiselect-label {
+    font-size: 1.125rem;
+    padding: 0.625rem 0.875rem;
+  }
+
+  .snc-multiselect-overlay {
+    box-sizing: border-box;
+    background: var(--snc-overlay-background);
+    color: var(--snc-text-color);
+    border: 1px solid var(--snc-overlay-border-color);
+    border-radius: var(--snc-overlay-border-radius);
+    box-shadow: var(--snc-overlay-shadow);
+    overflow: hidden;
+  }
+
+  .snc-multiselect-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem 0.25rem;
+  }
+
+  .snc-multiselect-filter-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1 1 auto;
+  }
+
+  .snc-multiselect-filter {
+    width: 100%;
+    padding-inline-end: 2.25rem;
+  }
+
+  .snc-multiselect-filter-icon {
+    position: absolute;
+    inset-inline-end: 0.75rem;
+    display: inline-flex;
+    color: var(--snc-form-field-placeholder-color);
+    pointer-events: none;
+  }
+
+  .snc-multiselect-list-container {
+    overflow: auto;
+  }
+
+  .snc-multiselect-list {
+    list-style: none;
+    margin: 0;
+    padding: var(--snc-list-padding);
+    display: flex;
+    flex-direction: column;
+    gap: var(--snc-list-gap);
+  }
+
+  .snc-multiselect-option-group {
+    padding: var(--snc-list-option-padding);
+    font-weight: 600;
+    font-size: 0.875rem;
+    color: var(--snc-text-muted-color);
+  }
+
+  .snc-multiselect-option {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: var(--snc-list-option-padding);
+    border-radius: var(--snc-list-option-border-radius);
+    user-select: none;
+    transition:
+      background-color var(--snc-transition-duration),
+      color var(--snc-transition-duration);
+  }
+
+  .snc-multiselect-option:not(.snc-multiselect-option-selected):not(.snc-disabled):hover,
+  .snc-multiselect-option-focus:not(.snc-multiselect-option-selected):not(.snc-disabled) {
+    background: var(--snc-content-hover-background);
+  }
+
+  .snc-multiselect-option-selected {
+    background: var(--snc-highlight-background);
+    color: var(--snc-highlight-color);
+  }
+
+  .snc-multiselect-option.snc-disabled {
+    cursor: default;
+    opacity: var(--snc-disabled-opacity);
+  }
+
+  .snc-multiselect-empty-message {
+    padding: var(--snc-list-option-padding);
+    color: var(--snc-text-muted-color);
+  }
+
+  .snc-multiselect-footer {
+    padding: 0.5rem 0.75rem;
+    border-top: 1px solid var(--snc-content-border-color);
+  }
+
+  [data-snc-theme='dark'] .snc-multiselect,
+  .snc-dark .snc-multiselect {
+    --snc-multiselect-chip-background: var(--snc-surface-800);
+  }
+}

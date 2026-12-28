@@ -1,0 +1,14 @@
+@layer snc-ui {
+  .snc-inputicon {
+    position: absolute;
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--snc-iconfield-icon-color, var(--snc-form-field-placeholder-color));
+    line-height: 1;
+    pointer-events: none;
+    z-index: 1;
+  }
+}

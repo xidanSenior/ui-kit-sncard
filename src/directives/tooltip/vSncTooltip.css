@@ -1,0 +1,42 @@
+/* Стили директивы v-snc-tooltip (PrimeVue Aura 1-в-1 + Dark Mode) */
+@layer snc-ui {
+  :root {
+    --snc-tooltip-background: var(--snc-surface-700);
+    --snc-tooltip-color: var(--snc-surface-0);
+    --snc-tooltip-border-radius: var(--snc-content-border-radius);
+    --snc-tooltip-padding: 0.5rem 0.75rem;
+    --snc-tooltip-max-width: 16rem;
+    --snc-tooltip-shadow: var(--snc-shadow-md);
+    --snc-tooltip-font-size: var(--snc-font-size-sm);
+  }
+
+  [data-snc-theme='dark'],
+  .snc-dark {
+    --snc-tooltip-background: var(--snc-surface-800);
+    --snc-tooltip-color: var(--snc-surface-0);
+  }
+
+  .snc-tooltip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    max-width: var(--snc-tooltip-max-width);
+    padding: var(--snc-tooltip-padding);
+    border-radius: var(--snc-tooltip-border-radius);
+    background: var(--snc-tooltip-background);
+    color: var(--snc-tooltip-color);
+    box-shadow: var(--snc-tooltip-shadow);
+    font-size: var(--snc-tooltip-font-size);
+    line-height: 1.4;
+    pointer-events: none;
+    word-break: break-word;
+  }
+
+  .snc-tooltip-arrow {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: var(--snc-tooltip-background);
+    transform: rotate(45deg);
+  }
+}

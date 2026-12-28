@@ -1,0 +1,23 @@
+@layer snc-ui {
+  .snc-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    flex-shrink: 0;
+    line-height: 1;
+    width: var(--snc-icon-current-size, var(--snc-icon-size, 1em));
+    height: var(--snc-icon-current-size, var(--snc-icon-size, 1em));
+  }
+
+  .snc-icon-svg {
+    display: inline-block;
+    vertical-align: middle;
+    flex-shrink: 0;
+  }
+
+  .snc-icon > svg {
+    width: 100%;
+    height: 100%;
+  }
+}

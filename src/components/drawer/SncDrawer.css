@@ -1,0 +1,180 @@
+/* Стили SncDrawer (PrimeVue Aura 1-в-1 + Dark Mode) */
+@layer snc-ui {
+  :root {
+    --snc-drawer-background: var(--snc-overlay-background);
+    --snc-drawer-border-color: var(--snc-overlay-border-color);
+    --snc-drawer-color: var(--snc-text-color);
+    --snc-drawer-shadow: var(--snc-shadow-overlay);
+    --snc-drawer-header-padding: 1.25rem;
+    --snc-drawer-title-font-size: 1.25rem;
+    --snc-drawer-title-font-weight: 600;
+    --snc-drawer-content-padding: 0 1.25rem 1.25rem 1.25rem;
+    --snc-drawer-footer-padding: 1.25rem;
+  }
+
+  .snc-drawer-mask {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    pointer-events: none;
+  }
+
+  .snc-drawer-mask.snc-overlay-mask {
+    background: var(--snc-mask-background);
+    pointer-events: auto;
+  }
+
+  .snc-drawer-mask-left {
+    justify-content: flex-start;
+  }
+
+  .snc-drawer-mask-right {
+    justify-content: flex-end;
+  }
+
+  .snc-drawer-mask-top {
+    align-items: flex-start;
+  }
+
+  .snc-drawer-mask-bottom {
+    align-items: flex-end;
+  }
+
+  .snc-drawer {
+    display: flex;
+    flex-direction: column;
+    pointer-events: auto;
+    background: var(--snc-drawer-background);
+    color: var(--snc-drawer-color);
+    box-shadow: var(--snc-drawer-shadow);
+    outline: 0;
+  }
+
+  .snc-drawer-left,
+  .snc-drawer-right {
+    width: 20rem;
+    max-width: 100vw;
+    height: 100%;
+  }
+
+  .snc-drawer-left {
+    border-right: 1px solid var(--snc-drawer-border-color);
+  }
+
+  .snc-drawer-right {
+    border-left: 1px solid var(--snc-drawer-border-color);
+  }
+
+  .snc-drawer-top,
+  .snc-drawer-bottom {
+    width: 100%;
+    height: 20rem;
+    max-height: 100vh;
+  }
+
+  .snc-drawer-top {
+    border-bottom: 1px solid var(--snc-drawer-border-color);
+  }
+
+  .snc-drawer-bottom {
+    border-top: 1px solid var(--snc-drawer-border-color);
+  }
+
+  .snc-drawer-full {
+    width: 100vw;
+    height: 100vh;
+  }
+
+  .snc-drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--snc-drawer-header-padding);
+    flex-shrink: 0;
+  }
+
+  .snc-drawer-title {
+    font-size: var(--snc-drawer-title-font-size);
+    font-weight: var(--snc-drawer-title-font-weight);
+  }
+
+  .snc-drawer-close-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: var(--snc-radius-full);
+    background: transparent;
+    color: var(--snc-text-muted-color);
+    cursor: pointer;
+    margin-left: auto;
+    transition:
+      background-color var(--snc-transition-duration),
+      color var(--snc-transition-duration);
+  }
+
+  .snc-drawer-close-button:hover {
+    background: var(--snc-content-hover-background);
+    color: var(--snc-text-hover-color);
+  }
+
+  .snc-drawer-close-button:focus-visible {
+    outline: var(--snc-focus-ring-width) var(--snc-focus-ring-style) var(--snc-focus-ring-color);
+    outline-offset: var(--snc-focus-ring-offset);
+  }
+
+  .snc-drawer-content {
+    overflow-y: auto;
+    flex: 1 1 auto;
+    padding: var(--snc-drawer-content-padding);
+  }
+
+  .snc-drawer-footer {
+    padding: var(--snc-drawer-footer-padding);
+    border-top: 1px solid var(--snc-drawer-border-color);
+    flex-shrink: 0;
+  }
+
+  /* Анимации выезда SncDrawer */
+  .snc-drawer-slide-left-enter-active,
+  .snc-drawer-slide-left-leave-active,
+  .snc-drawer-slide-right-enter-active,
+  .snc-drawer-slide-right-leave-active,
+  .snc-drawer-slide-top-enter-active,
+  .snc-drawer-slide-top-leave-active,
+  .snc-drawer-slide-bottom-enter-active,
+  .snc-drawer-slide-bottom-leave-active,
+  .snc-drawer-slide-full-enter-active,
+  .snc-drawer-slide-full-leave-active {
+    transition:
+      transform var(--snc-transition-normal) cubic-bezier(0, 0, 0.2, 1),
+      opacity var(--snc-transition-normal) ease;
+  }
+
+  .snc-drawer-slide-left-enter-from,
+  .snc-drawer-slide-left-leave-to {
+    transform: translateX(-100%);
+  }
+
+  .snc-drawer-slide-right-enter-from,
+  .snc-drawer-slide-right-leave-to {
+    transform: translateX(100%);
+  }
+
+  .snc-drawer-slide-top-enter-from,
+  .snc-drawer-slide-top-leave-to {
+    transform: translateY(-100%);
+  }
+
+  .snc-drawer-slide-bottom-enter-from,
+  .snc-drawer-slide-bottom-leave-to {
+    transform: translateY(100%);
+  }
+
+  .snc-drawer-slide-full-enter-from,
+  .snc-drawer-slide-full-leave-to {
+    opacity: 0;
+  }
+}

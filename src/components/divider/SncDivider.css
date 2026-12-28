@@ -1,0 +1,118 @@
+/* Стили SncDivider (PrimeVue Aura 1-в-1 + Dark Mode) */
+@layer snc-ui {
+  :root {
+    --snc-divider-border-color: var(--snc-content-border-color);
+    --snc-divider-content-background: var(--snc-content-background);
+    --snc-divider-content-color: var(--snc-text-color);
+    --snc-divider-horizontal-margin: 1rem 0;
+    --snc-divider-horizontal-padding: 0 1rem;
+    --snc-divider-horizontal-content-padding: 0 0.5rem;
+    --snc-divider-vertical-margin: 0 1rem;
+    --snc-divider-vertical-padding: 0.5rem 0;
+    --snc-divider-vertical-content-padding: 0.5rem 0;
+  }
+
+  .snc-divider {
+    display: flex;
+    position: relative;
+  }
+
+  .snc-divider-horizontal {
+    width: 100%;
+    align-items: center;
+    margin: var(--snc-divider-horizontal-margin);
+    padding: var(--snc-divider-horizontal-padding);
+  }
+
+  .snc-divider-horizontal::before {
+    content: '';
+    position: absolute;
+    display: block;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    border-top-width: 1px;
+    border-top-color: var(--snc-divider-border-color);
+  }
+
+  .snc-divider-vertical {
+    min-height: 100%;
+    justify-content: center;
+    margin: var(--snc-divider-vertical-margin);
+    padding: var(--snc-divider-vertical-padding);
+  }
+
+  .snc-divider-vertical::before {
+    content: '';
+    position: absolute;
+    display: block;
+    top: 0;
+    left: 50%;
+    height: 100%;
+    border-left-width: 1px;
+    border-left-color: var(--snc-divider-border-color);
+  }
+
+  .snc-divider-solid.snc-divider-horizontal::before {
+    border-top-style: solid;
+  }
+
+  .snc-divider-dashed.snc-divider-horizontal::before {
+    border-top-style: dashed;
+  }
+
+  .snc-divider-dotted.snc-divider-horizontal::before {
+    border-top-style: dotted;
+  }
+
+  .snc-divider-solid.snc-divider-vertical::before {
+    border-left-style: solid;
+  }
+
+  .snc-divider-dashed.snc-divider-vertical::before {
+    border-left-style: dashed;
+  }
+
+  .snc-divider-dotted.snc-divider-vertical::before {
+    border-left-style: dotted;
+  }
+
+  .snc-divider-left {
+    justify-content: flex-start;
+  }
+
+  .snc-divider-center {
+    justify-content: center;
+  }
+
+  .snc-divider-right {
+    justify-content: flex-end;
+  }
+
+  .snc-divider-top {
+    align-items: flex-start;
+  }
+
+  .snc-divider-vertical.snc-divider-center {
+    align-items: center;
+  }
+
+  .snc-divider-bottom {
+    align-items: flex-end;
+  }
+
+  .snc-divider-content {
+    position: relative;
+    z-index: 1;
+    background: var(--snc-divider-content-background);
+    color: var(--snc-divider-content-color);
+  }
+
+  .snc-divider-horizontal .snc-divider-content {
+    padding: var(--snc-divider-horizontal-content-padding);
+  }
+
+  .snc-divider-vertical .snc-divider-content {
+    padding: var(--snc-divider-vertical-content-padding);
+  }
+}

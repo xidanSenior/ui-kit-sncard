@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+docs/.vitepress/cache/
+docs/.vitepress/dist/
+docs/.vitepress/generated/
+.idea/
+.vscode/
+*.log
+.DS_Store
+Thumbs.db

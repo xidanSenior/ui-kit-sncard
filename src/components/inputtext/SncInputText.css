@@ -1,0 +1,94 @@
+@layer snc-ui {
+  .snc-inputtext {
+    --snc-inputtext-hover-border-color: var(--snc-form-field-hover-border-color);
+    --snc-inputtext-filled-background: var(--snc-form-field-filled-background);
+    --snc-inputtext-filled-hover-background: var(--snc-form-field-filled-hover-background);
+    --snc-inputtext-filled-focus-background: var(--snc-form-field-filled-focus-background);
+    --snc-inputtext-disabled-background: var(--snc-form-field-disabled-background);
+    --snc-inputtext-disabled-color: var(--snc-form-field-disabled-color);
+    --snc-inputtext-placeholder-color: var(--snc-form-field-placeholder-color);
+    --snc-inputtext-invalid-placeholder-color: var(--snc-form-field-invalid-placeholder-color);
+    --snc-inputtext-shadow: var(--snc-form-field-shadow);
+    --snc-inputtext-sm-font-size: 0.875rem;
+    --snc-inputtext-sm-padding-x: 0.625rem;
+    --snc-inputtext-sm-padding-y: 0.375rem;
+    --snc-inputtext-lg-font-size: 1.125rem;
+    --snc-inputtext-lg-padding-x: 0.875rem;
+    --snc-inputtext-lg-padding-y: 0.625rem;
+
+    box-sizing: border-box;
+    font-family: inherit;
+    font-feature-settings: inherit;
+    font-size: 1rem;
+    line-height: 1.25;
+    color: var(--snc-inputtext-color);
+    background: var(--snc-inputtext-background);
+    padding: var(--snc-inputtext-padding-y) var(--snc-inputtext-padding-x);
+    border: 1px solid var(--snc-inputtext-border-color);
+    border-radius: var(--snc-inputtext-border-radius);
+    outline-color: transparent;
+    box-shadow: var(--snc-inputtext-shadow);
+    appearance: none;
+    transition:
+      background-color var(--snc-form-field-transition-duration),
+      color var(--snc-form-field-transition-duration),
+      border-color var(--snc-form-field-transition-duration),
+      outline-color var(--snc-form-field-transition-duration),
+      box-shadow var(--snc-form-field-transition-duration);
+  }
+
+  .snc-inputtext::placeholder {
+    color: var(--snc-inputtext-placeholder-color);
+  }
+
+  .snc-inputtext:enabled:hover {
+    border-color: var(--snc-inputtext-hover-border-color);
+  }
+
+  .snc-inputtext:enabled:focus {
+    border-color: var(--snc-inputtext-focus-border-color);
+    box-shadow: var(--snc-focus-ring-shadow);
+    outline: var(--snc-focus-ring-width) var(--snc-focus-ring-style) transparent;
+  }
+
+  .snc-inputtext.snc-variant-filled {
+    background: var(--snc-inputtext-filled-background);
+  }
+
+  .snc-inputtext.snc-variant-filled:enabled:hover {
+    background: var(--snc-inputtext-filled-hover-background);
+  }
+
+  .snc-inputtext.snc-variant-filled:enabled:focus {
+    background: var(--snc-inputtext-filled-focus-background);
+  }
+
+  .snc-inputtext.snc-invalid {
+    border-color: var(--snc-inputtext-invalid-border-color);
+  }
+
+  .snc-inputtext.snc-invalid::placeholder {
+    color: var(--snc-inputtext-invalid-placeholder-color);
+  }
+
+  .snc-inputtext:disabled {
+    opacity: 1;
+    background: var(--snc-inputtext-disabled-background);
+    color: var(--snc-inputtext-disabled-color);
+    cursor: default;
+  }
+
+  .snc-inputtext-sm {
+    font-size: var(--snc-inputtext-sm-font-size);
+    padding: var(--snc-inputtext-sm-padding-y) var(--snc-inputtext-sm-padding-x);
+  }
+
+  .snc-inputtext-lg {
+    font-size: var(--snc-inputtext-lg-font-size);
+    padding: var(--snc-inputtext-lg-padding-y) var(--snc-inputtext-lg-padding-x);
+  }
+
+  .snc-inputtext-fluid {
+    width: 100%;
+  }
+}

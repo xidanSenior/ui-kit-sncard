@@ -1,0 +1,32 @@
+/* Стили SncToolbar (PrimeVue Aura 1-в-1 + Dark Mode) */
+@layer snc-ui {
+  :root {
+    --snc-toolbar-background: var(--snc-content-background);
+    --snc-toolbar-border-color: var(--snc-content-border-color);
+    --snc-toolbar-border-radius: var(--snc-content-border-radius);
+    --snc-toolbar-color: var(--snc-content-color);
+    --snc-toolbar-gap: 0.5rem;
+    --snc-toolbar-padding: 0.75rem;
+  }
+
+  .snc-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--snc-toolbar-gap);
+    padding: var(--snc-toolbar-padding);
+    background: var(--snc-toolbar-background);
+    border: 1px solid var(--snc-toolbar-border-color);
+    border-radius: var(--snc-toolbar-border-radius);
+    color: var(--snc-toolbar-color);
+  }
+
+  .snc-toolbar-start,
+  .snc-toolbar-center,
+  .snc-toolbar-end {
+    display: flex;
+    align-items: center;
+    gap: var(--snc-toolbar-gap);
+  }
+}

@@ -1,0 +1,168 @@
+/* Стили SncDialog (PrimeVue Aura 1-в-1 + Dark Mode) */
+@layer snc-ui {
+  :root {
+    --snc-dialog-background: var(--snc-overlay-background);
+    --snc-dialog-border-color: var(--snc-overlay-border-color);
+    --snc-dialog-color: var(--snc-text-color);
+    --snc-dialog-border-radius: var(--snc-radius-xl);
+    --snc-dialog-shadow: var(--snc-shadow-overlay);
+    --snc-dialog-header-padding: 1.25rem;
+    --snc-dialog-header-gap: 0.5rem;
+    --snc-dialog-title-font-size: 1.25rem;
+    --snc-dialog-title-font-weight: 600;
+    --snc-dialog-content-padding: 0 1.25rem 1.25rem 1.25rem;
+    --snc-dialog-footer-padding: 0 1.25rem 1.25rem 1.25rem;
+    --snc-dialog-footer-gap: 0.5rem;
+  }
+
+  .snc-dialog-mask {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    pointer-events: none;
+  }
+
+  .snc-dialog-mask.snc-overlay-mask {
+    background: var(--snc-mask-background);
+    pointer-events: auto;
+  }
+
+  /* Позиционирование диалога внутри маски */
+  .snc-dialog-mask-top {
+    align-items: flex-start;
+  }
+
+  .snc-dialog-mask-bottom {
+    align-items: flex-end;
+  }
+
+  .snc-dialog-mask-left {
+    justify-content: flex-start;
+  }
+
+  .snc-dialog-mask-right {
+    justify-content: flex-end;
+  }
+
+  .snc-dialog-mask-topleft {
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+
+  .snc-dialog-mask-topright {
+    align-items: flex-start;
+    justify-content: flex-end;
+  }
+
+  .snc-dialog-mask-bottomleft {
+    align-items: flex-end;
+    justify-content: flex-start;
+  }
+
+  .snc-dialog-mask-bottomright {
+    align-items: flex-end;
+    justify-content: flex-end;
+  }
+
+  .snc-dialog {
+    display: flex;
+    flex-direction: column;
+    max-height: 90vh;
+    max-width: calc(100vw - 2rem);
+    pointer-events: auto;
+    background: var(--snc-dialog-background);
+    color: var(--snc-dialog-color);
+    border: 1px solid var(--snc-dialog-border-color);
+    border-radius: var(--snc-dialog-border-radius);
+    box-shadow: var(--snc-dialog-shadow);
+    outline: 0;
+  }
+
+  .snc-dialog-maximized {
+    width: 100vw !important;
+    height: 100vh !important;
+    max-width: 100vw;
+    max-height: 100vh;
+    border-radius: 0;
+    transform: none !important;
+  }
+
+  .snc-dialog-mask:has(.snc-dialog-maximized) {
+    padding: 0;
+  }
+
+  .snc-dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--snc-dialog-header-gap);
+    padding: var(--snc-dialog-header-padding);
+    flex-shrink: 0;
+  }
+
+  .snc-dialog-draggable .snc-dialog-header {
+    cursor: move;
+    user-select: none;
+  }
+
+  .snc-dialog-maximized .snc-dialog-header {
+    cursor: default;
+  }
+
+  .snc-dialog-title {
+    font-size: var(--snc-dialog-title-font-size);
+    font-weight: var(--snc-dialog-title-font-weight);
+    line-height: 1.25;
+  }
+
+  .snc-dialog-header-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-left: auto;
+  }
+
+  .snc-dialog-header-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: var(--snc-radius-full);
+    background: transparent;
+    color: var(--snc-text-muted-color);
+    cursor: pointer;
+    transition:
+      background-color var(--snc-transition-duration),
+      color var(--snc-transition-duration);
+  }
+
+  .snc-dialog-header-button:hover {
+    background: var(--snc-content-hover-background);
+    color: var(--snc-text-hover-color);
+  }
+
+  .snc-dialog-header-button:focus-visible {
+    outline: var(--snc-focus-ring-width) var(--snc-focus-ring-style) var(--snc-focus-ring-color);
+    outline-offset: var(--snc-focus-ring-offset);
+  }
+
+  .snc-dialog-content {
+    overflow-y: auto;
+    flex: 1 1 auto;
+    padding: var(--snc-dialog-content-padding);
+  }
+
+  .snc-dialog-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--snc-dialog-footer-gap);
+    padding: var(--snc-dialog-footer-padding);
+    flex-shrink: 0;
+  }
+}

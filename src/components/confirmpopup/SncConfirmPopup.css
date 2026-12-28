@@ -1,0 +1,81 @@
+/* Стили SncConfirmPopup (PrimeVue Aura 1-в-1 + Dark Mode) */
+@layer snc-ui {
+  :root {
+    --snc-confirmpopup-background: var(--snc-overlay-background);
+    --snc-confirmpopup-border-color: var(--snc-overlay-border-color);
+    --snc-confirmpopup-color: var(--snc-text-color);
+    --snc-confirmpopup-border-radius: var(--snc-overlay-border-radius);
+    --snc-confirmpopup-shadow: var(--snc-overlay-shadow);
+    --snc-confirmpopup-gutter: 10px;
+    --snc-confirmpopup-arrow-left: 1.25rem;
+    --snc-confirmpopup-arrow-offset: 1.25rem;
+    --snc-confirmpopup-content-padding: 0.75rem 1rem;
+    --snc-confirmpopup-content-gap: 0.625rem;
+    --snc-confirmpopup-footer-padding: 0 1rem 0.75rem 1rem;
+    --snc-confirmpopup-footer-gap: 0.5rem;
+  }
+
+  .snc-confirmpopup {
+    background: var(--snc-confirmpopup-background);
+    color: var(--snc-confirmpopup-color);
+    border: 1px solid var(--snc-confirmpopup-border-color);
+    border-radius: var(--snc-confirmpopup-border-radius);
+    box-shadow: var(--snc-confirmpopup-shadow);
+    max-width: min(24rem, calc(100vw - 1rem));
+  }
+
+  .snc-confirmpopup-content {
+    display: flex;
+    align-items: center;
+    gap: var(--snc-confirmpopup-content-gap);
+    padding: var(--snc-confirmpopup-content-padding);
+  }
+
+  .snc-confirmpopup-icon {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .snc-confirmpopup-message {
+    line-height: 1.45;
+  }
+
+  .snc-confirmpopup-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--snc-confirmpopup-footer-gap);
+    padding: var(--snc-confirmpopup-footer-padding);
+  }
+
+  .snc-confirmpopup-arrow {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: var(--snc-confirmpopup-background);
+    border-top: 1px solid var(--snc-confirmpopup-border-color);
+    border-left: 1px solid var(--snc-confirmpopup-border-color);
+    transform: rotate(45deg);
+    pointer-events: none;
+  }
+
+  .snc-confirmpopup[data-placement^='bottom'] .snc-confirmpopup-arrow {
+    top: -6px;
+  }
+
+  .snc-confirmpopup[data-placement^='top'] .snc-confirmpopup-arrow {
+    bottom: -6px;
+    transform: rotate(225deg);
+  }
+
+  .snc-confirmpopup[data-placement^='left'] .snc-confirmpopup-arrow {
+    right: -6px;
+    transform: rotate(135deg);
+  }
+
+  .snc-confirmpopup[data-placement^='right'] .snc-confirmpopup-arrow {
+    left: -6px;
+    transform: rotate(315deg);
+  }
+}

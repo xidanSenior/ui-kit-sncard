@@ -1,0 +1,147 @@
+@layer snc-ui {
+  .snc-listbox {
+    --snc-listbox-background: var(--snc-form-field-background);
+    --snc-listbox-disabled-background: var(--snc-form-field-disabled-background);
+    --snc-listbox-border-color: var(--snc-form-field-border-color);
+    --snc-listbox-invalid-border-color: var(--snc-form-field-invalid-border-color);
+    --snc-listbox-color: var(--snc-form-field-color);
+    --snc-listbox-disabled-color: var(--snc-form-field-disabled-color);
+    --snc-listbox-border-radius: var(--snc-form-field-border-radius);
+    --snc-listbox-shadow: var(--snc-form-field-shadow);
+    --snc-listbox-list-padding: var(--snc-list-padding);
+    --snc-listbox-list-gap: var(--snc-list-gap);
+    --snc-listbox-option-padding: var(--snc-list-option-padding);
+    --snc-listbox-option-border-radius: var(--snc-list-option-border-radius);
+    --snc-listbox-option-focus-background: var(--snc-content-hover-background);
+    --snc-listbox-option-selected-background: var(--snc-highlight-background);
+    --snc-listbox-option-selected-focus-background: var(--snc-highlight-focus-background);
+    --snc-listbox-option-selected-color: var(--snc-highlight-color);
+    --snc-listbox-option-striped-background: var(--snc-surface-50);
+    --snc-listbox-option-group-color: var(--snc-text-muted-color);
+
+    background: var(--snc-listbox-background);
+    color: var(--snc-listbox-color);
+    border: 1px solid var(--snc-listbox-border-color);
+    border-radius: var(--snc-listbox-border-radius);
+    box-shadow: var(--snc-listbox-shadow);
+    transition: border-color var(--snc-form-field-transition-duration);
+  }
+
+  .snc-listbox.snc-invalid {
+    border-color: var(--snc-listbox-invalid-border-color);
+  }
+
+  .snc-listbox.snc-disabled {
+    background: var(--snc-listbox-disabled-background);
+    color: var(--snc-listbox-disabled-color);
+  }
+
+  .snc-listbox-header {
+    padding: 0.5rem 0.5rem 0.25rem;
+  }
+
+  .snc-listbox-filter-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .snc-listbox-filter {
+    width: 100%;
+    padding-inline-end: 2.25rem;
+  }
+
+  .snc-listbox-filter-icon {
+    position: absolute;
+    inset-inline-end: 0.75rem;
+    display: inline-flex;
+    color: var(--snc-form-field-placeholder-color);
+    pointer-events: none;
+  }
+
+  .snc-listbox-list-container {
+    overflow: auto;
+  }
+
+  .snc-listbox-list {
+    list-style: none;
+    margin: 0;
+    padding: var(--snc-listbox-list-padding);
+    display: flex;
+    flex-direction: column;
+    gap: var(--snc-listbox-list-gap);
+    outline: 0;
+  }
+
+  .snc-listbox-option-group {
+    padding: var(--snc-listbox-option-padding);
+    font-weight: 600;
+    color: var(--snc-listbox-option-group-color);
+    font-size: 0.875rem;
+  }
+
+  .snc-listbox-option {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: var(--snc-listbox-option-padding);
+    border-radius: var(--snc-listbox-option-border-radius);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    user-select: none;
+    transition:
+      background-color var(--snc-transition-duration),
+      color var(--snc-transition-duration);
+  }
+
+  .snc-listbox-striped .snc-listbox-option:nth-child(even):not(.snc-listbox-option-selected) {
+    background: var(--snc-listbox-option-striped-background);
+  }
+
+  .snc-listbox-option:not(.snc-listbox-option-selected):not(.snc-disabled):hover,
+  .snc-listbox-option-focus:not(.snc-listbox-option-selected):not(.snc-disabled) {
+    background: var(--snc-listbox-option-focus-background);
+    color: var(--snc-text-hover-color);
+  }
+
+  .snc-listbox-option-selected {
+    background: var(--snc-listbox-option-selected-background);
+    color: var(--snc-listbox-option-selected-color);
+  }
+
+  .snc-listbox-option-selected.snc-listbox-option-focus,
+  .snc-listbox-option-selected:not(.snc-disabled):hover {
+    background: var(--snc-listbox-option-selected-focus-background);
+  }
+
+  .snc-listbox-option.snc-disabled {
+    cursor: default;
+    opacity: var(--snc-disabled-opacity);
+  }
+
+  .snc-listbox-option-check-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+  }
+
+  .snc-listbox-empty-message {
+    padding: var(--snc-listbox-option-padding);
+    color: var(--snc-text-muted-color);
+  }
+
+  .snc-listbox-footer {
+    padding: 0.5rem 0.75rem;
+    border-top: 1px solid var(--snc-content-border-color);
+  }
+
+  [data-snc-theme='dark'] .snc-listbox,
+  .snc-dark .snc-listbox {
+    --snc-listbox-option-striped-background: var(--snc-surface-800);
+  }
+}

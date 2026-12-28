@@ -1,0 +1,53 @@
+/* Стили SncSkeleton (PrimeVue Aura 1-в-1 + Dark Mode) */
+@layer snc-ui {
+  :root {
+    --snc-skeleton-background: var(--snc-surface-200);
+    --snc-skeleton-animation-background: rgba(255, 255, 255, 0.4);
+    --snc-skeleton-border-radius: var(--snc-content-border-radius);
+  }
+
+  [data-snc-theme='dark'],
+  .snc-dark {
+    --snc-skeleton-background: rgba(255, 255, 255, 0.08);
+    --snc-skeleton-animation-background: rgba(255, 255, 255, 0.06);
+  }
+
+  .snc-skeleton {
+    position: relative;
+    overflow: hidden;
+    background: var(--snc-skeleton-background);
+    border-radius: var(--snc-skeleton-border-radius);
+  }
+
+  .snc-skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0),
+      var(--snc-skeleton-animation-background),
+      rgba(255, 255, 255, 0)
+    );
+    animation: snc-skeleton-wave 1.2s infinite;
+  }
+
+  .snc-skeleton-circle {
+    border-radius: var(--snc-radius-full);
+  }
+
+  .snc-skeleton-none::after {
+    animation: none;
+    display: none;
+  }
+
+  @keyframes snc-skeleton-wave {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+}

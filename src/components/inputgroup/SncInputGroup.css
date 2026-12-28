@@ -1,0 +1,70 @@
+@layer snc-ui {
+  .snc-inputgroup {
+    --snc-inputgroup-addon-border-radius: var(--snc-form-field-border-radius);
+
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .snc-inputgroup > .snc-inputtext,
+  .snc-inputgroup > .snc-inputwrapper,
+  .snc-inputgroup > .snc-floatlabel,
+  .snc-inputgroup > .snc-iconfield {
+    flex: 1 1 auto;
+    width: 1%;
+    min-width: 0;
+  }
+
+  .snc-inputgroup > .snc-floatlabel > .snc-inputtext,
+  .snc-inputgroup > .snc-floatlabel > .snc-inputwrapper,
+  .snc-inputgroup > .snc-iconfield > .snc-inputtext {
+    width: 100%;
+  }
+
+  /* Сбрасываем скругления и склеиваем смежные границы */
+  .snc-inputgroup > .snc-inputtext,
+  .snc-inputgroup > .snc-button,
+  .snc-inputgroup > .snc-inputgroupaddon,
+  .snc-inputgroup > .snc-inputwrapper > .snc-inputtext,
+  .snc-inputgroup > .snc-floatlabel > .snc-inputtext,
+  .snc-inputgroup > .snc-floatlabel > .snc-inputwrapper > .snc-inputtext,
+  .snc-inputgroup > .snc-iconfield > .snc-inputtext {
+    border-radius: 0;
+  }
+
+  .snc-inputgroup > *:not(:first-child) {
+    margin-inline-start: -1px;
+  }
+
+  /* Поднимаем активный элемент при фокусе, чтобы рамка была видна целиком */
+  .snc-inputgroup > *:focus,
+  .snc-inputgroup > *:focus-within {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Скругление для первого элемента */
+  .snc-inputgroup > .snc-inputtext:first-child,
+  .snc-inputgroup > .snc-button:first-child,
+  .snc-inputgroup > .snc-inputgroupaddon:first-child,
+  .snc-inputgroup > .snc-inputwrapper:first-child > .snc-inputtext,
+  .snc-inputgroup > .snc-floatlabel:first-child > .snc-inputtext,
+  .snc-inputgroup > .snc-floatlabel:first-child > .snc-inputwrapper > .snc-inputtext,
+  .snc-inputgroup > .snc-iconfield:first-child > .snc-inputtext {
+    border-start-start-radius: var(--snc-inputgroup-addon-border-radius);
+    border-end-start-radius: var(--snc-inputgroup-addon-border-radius);
+  }
+
+  /* Скругление для последнего элемента */
+  .snc-inputgroup > .snc-inputtext:last-child,
+  .snc-inputgroup > .snc-button:last-child,
+  .snc-inputgroup > .snc-inputgroupaddon:last-child,
+  .snc-inputgroup > .snc-inputwrapper:last-child > .snc-inputtext,
+  .snc-inputgroup > .snc-floatlabel:last-child > .snc-inputtext,
+  .snc-inputgroup > .snc-floatlabel:last-child > .snc-inputwrapper > .snc-inputtext,
+  .snc-inputgroup > .snc-iconfield:last-child > .snc-inputtext {
+    border-start-end-radius: var(--snc-inputgroup-addon-border-radius);
+    border-end-end-radius: var(--snc-inputgroup-addon-border-radius);
+  }
+}

@@ -1,0 +1,134 @@
+@layer snc-ui {
+  .snc-checkbox {
+    --snc-checkbox-width: 1.25rem;
+    --snc-checkbox-height: 1.25rem;
+    --snc-checkbox-sm-width: 1rem;
+    --snc-checkbox-sm-height: 1rem;
+    --snc-checkbox-lg-width: 1.5rem;
+    --snc-checkbox-lg-height: 1.5rem;
+    --snc-checkbox-border-radius: var(--snc-radius-sm);
+    --snc-checkbox-background: var(--snc-form-field-background);
+    --snc-checkbox-filled-background: var(--snc-form-field-filled-background);
+    --snc-checkbox-checked-background: var(--snc-primary-color);
+    --snc-checkbox-checked-hover-background: var(--snc-primary-hover-color);
+    --snc-checkbox-disabled-background: var(--snc-form-field-disabled-background);
+    --snc-checkbox-border-color: var(--snc-form-field-border-color);
+    --snc-checkbox-hover-border-color: var(--snc-form-field-hover-border-color);
+    --snc-checkbox-focus-border-color: var(--snc-form-field-border-color);
+    --snc-checkbox-checked-border-color: var(--snc-primary-color);
+    --snc-checkbox-checked-hover-border-color: var(--snc-primary-hover-color);
+    --snc-checkbox-invalid-border-color: var(--snc-form-field-invalid-border-color);
+    --snc-checkbox-icon-color: var(--snc-primary-contrast-color);
+    --snc-checkbox-icon-disabled-color: var(--snc-form-field-disabled-color);
+    --snc-checkbox-icon-size: 0.875rem;
+    --snc-checkbox-shadow: var(--snc-form-field-shadow);
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    vertical-align: bottom;
+    width: var(--snc-checkbox-width);
+    height: var(--snc-checkbox-height);
+  }
+
+  .snc-checkbox-input {
+    cursor: pointer;
+    appearance: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    margin: 0;
+    opacity: 0;
+    z-index: 1;
+    outline: 0;
+    border: 1px solid transparent;
+    border-radius: var(--snc-checkbox-border-radius);
+  }
+
+  .snc-checkbox-box {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--snc-checkbox-border-radius);
+    border: 1px solid var(--snc-checkbox-border-color);
+    background: var(--snc-checkbox-background);
+    box-shadow: var(--snc-checkbox-shadow);
+    transition:
+      background-color var(--snc-form-field-transition-duration),
+      color var(--snc-form-field-transition-duration),
+      border-color var(--snc-form-field-transition-duration),
+      box-shadow var(--snc-form-field-transition-duration);
+  }
+
+  .snc-checkbox.snc-variant-filled .snc-checkbox-box {
+    background: var(--snc-checkbox-filled-background);
+  }
+
+  .snc-checkbox:not(.snc-disabled):has(.snc-checkbox-input:hover) .snc-checkbox-box {
+    border-color: var(--snc-checkbox-hover-border-color);
+  }
+
+  .snc-checkbox-checked .snc-checkbox-box,
+  .snc-checkbox-indeterminate .snc-checkbox-box {
+    border-color: var(--snc-checkbox-checked-border-color);
+    background: var(--snc-checkbox-checked-background);
+  }
+
+  .snc-checkbox-checked:not(.snc-disabled):has(.snc-checkbox-input:hover) .snc-checkbox-box,
+  .snc-checkbox-indeterminate:not(.snc-disabled):has(.snc-checkbox-input:hover) .snc-checkbox-box {
+    border-color: var(--snc-checkbox-checked-hover-border-color);
+    background: var(--snc-checkbox-checked-hover-background);
+  }
+
+  .snc-checkbox:not(.snc-disabled):has(.snc-checkbox-input:focus-visible) .snc-checkbox-box {
+    outline: var(--snc-focus-ring-width) var(--snc-focus-ring-style) var(--snc-focus-ring-color);
+    outline-offset: var(--snc-focus-ring-offset);
+  }
+
+  .snc-checkbox.snc-invalid .snc-checkbox-box {
+    border-color: var(--snc-checkbox-invalid-border-color);
+  }
+
+  .snc-checkbox.snc-disabled .snc-checkbox-input {
+    cursor: default;
+  }
+
+  .snc-checkbox.snc-disabled .snc-checkbox-box {
+    background: var(--snc-checkbox-disabled-background);
+    border-color: var(--snc-checkbox-border-color);
+  }
+
+  .snc-checkbox-icon {
+    font-size: var(--snc-checkbox-icon-size);
+    color: var(--snc-checkbox-icon-color);
+  }
+
+  .snc-checkbox.snc-disabled .snc-checkbox-icon {
+    color: var(--snc-checkbox-icon-disabled-color);
+  }
+
+  .snc-checkbox-sm {
+    width: var(--snc-checkbox-sm-width);
+    height: var(--snc-checkbox-sm-height);
+  }
+
+  .snc-checkbox-sm .snc-checkbox-icon {
+    font-size: 0.75rem;
+  }
+
+  .snc-checkbox-lg {
+    width: var(--snc-checkbox-lg-width);
+    height: var(--snc-checkbox-lg-height);
+  }
+
+  .snc-checkbox-lg .snc-checkbox-icon {
+    font-size: 1rem;
+  }
+}

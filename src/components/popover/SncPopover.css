@@ -1,0 +1,55 @@
+/* Стили SncPopover (PrimeVue Aura 1-в-1 + Dark Mode) */
+@layer snc-ui {
+  :root {
+    --snc-popover-background: var(--snc-overlay-background);
+    --snc-popover-border-color: var(--snc-overlay-border-color);
+    --snc-popover-color: var(--snc-text-color);
+    --snc-popover-border-radius: var(--snc-overlay-border-radius);
+    --snc-popover-shadow: var(--snc-overlay-shadow);
+    --snc-popover-gutter: 10px;
+    --snc-popover-content-padding: 0.75rem;
+  }
+
+  .snc-popover {
+    background: var(--snc-popover-background);
+    color: var(--snc-popover-color);
+    border: 1px solid var(--snc-popover-border-color);
+    border-radius: var(--snc-popover-border-radius);
+    box-shadow: var(--snc-popover-shadow);
+    max-width: calc(100vw - 1rem);
+  }
+
+  .snc-popover-content {
+    padding: var(--snc-popover-content-padding);
+  }
+
+  .snc-popover-arrow {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: var(--snc-popover-background);
+    border-top: 1px solid var(--snc-popover-border-color);
+    border-left: 1px solid var(--snc-popover-border-color);
+    transform: rotate(45deg);
+    pointer-events: none;
+  }
+
+  .snc-popover[data-placement^='bottom'] .snc-popover-arrow {
+    top: -6px;
+  }
+
+  .snc-popover[data-placement^='top'] .snc-popover-arrow {
+    bottom: -6px;
+    transform: rotate(225deg);
+  }
+
+  .snc-popover[data-placement^='left'] .snc-popover-arrow {
+    right: -6px;
+    transform: rotate(135deg);
+  }
+
+  .snc-popover[data-placement^='right'] .snc-popover-arrow {
+    left: -6px;
+    transform: rotate(315deg);
+  }
+}

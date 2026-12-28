@@ -1,0 +1,126 @@
+@layer snc-ui {
+  .snc-togglebutton {
+    --snc-togglebutton-padding: 0.25rem;
+    --snc-togglebutton-border-radius: var(--snc-form-field-border-radius);
+    --snc-togglebutton-background: var(--snc-surface-100);
+    --snc-togglebutton-checked-background: var(--snc-surface-100);
+    --snc-togglebutton-hover-background: var(--snc-surface-100);
+    --snc-togglebutton-border-color: var(--snc-surface-100);
+    --snc-togglebutton-checked-border-color: var(--snc-surface-100);
+    --snc-togglebutton-invalid-border-color: var(--snc-form-field-invalid-border-color);
+    --snc-togglebutton-color: var(--snc-surface-600);
+    --snc-togglebutton-hover-color: var(--snc-surface-800);
+    --snc-togglebutton-checked-color: var(--snc-surface-900);
+    --snc-togglebutton-content-padding: 0.25rem 0.75rem;
+    --snc-togglebutton-content-border-radius: var(--snc-radius-sm);
+    --snc-togglebutton-content-checked-background: var(--snc-surface-0);
+    --snc-togglebutton-content-checked-shadow:
+      0 1px 2px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    --snc-togglebutton-gap: 0.5rem;
+    --snc-togglebutton-font-weight: 500;
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    overflow: hidden;
+    user-select: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: var(--snc-togglebutton-font-weight);
+    line-height: 1.25;
+    padding: var(--snc-togglebutton-padding);
+    border: 1px solid var(--snc-togglebutton-border-color);
+    border-radius: var(--snc-togglebutton-border-radius);
+    background: var(--snc-togglebutton-background);
+    color: var(--snc-togglebutton-color);
+    transition:
+      background-color var(--snc-transition-duration),
+      color var(--snc-transition-duration),
+      border-color var(--snc-transition-duration),
+      box-shadow var(--snc-transition-duration);
+  }
+
+  .snc-togglebutton-content {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 auto;
+    gap: var(--snc-togglebutton-gap);
+    padding: var(--snc-togglebutton-content-padding);
+    border-radius: var(--snc-togglebutton-content-border-radius);
+    background: transparent;
+    transition:
+      background-color var(--snc-transition-duration),
+      box-shadow var(--snc-transition-duration);
+  }
+
+  .snc-togglebutton-icon-right {
+    flex-direction: row-reverse;
+  }
+
+  .snc-togglebutton:not(:disabled):not(.snc-togglebutton-checked):hover {
+    background: var(--snc-togglebutton-hover-background);
+    color: var(--snc-togglebutton-hover-color);
+  }
+
+  .snc-togglebutton-checked {
+    background: var(--snc-togglebutton-checked-background);
+    border-color: var(--snc-togglebutton-checked-border-color);
+    color: var(--snc-togglebutton-checked-color);
+  }
+
+  .snc-togglebutton-checked .snc-togglebutton-content {
+    background: var(--snc-togglebutton-content-checked-background);
+    box-shadow: var(--snc-togglebutton-content-checked-shadow);
+  }
+
+  .snc-togglebutton:focus-visible {
+    outline: var(--snc-focus-ring-width) var(--snc-focus-ring-style) var(--snc-focus-ring-color);
+    outline-offset: var(--snc-focus-ring-offset);
+  }
+
+  .snc-togglebutton.snc-invalid {
+    border-color: var(--snc-togglebutton-invalid-border-color);
+  }
+
+  .snc-togglebutton:disabled {
+    cursor: default;
+    opacity: var(--snc-disabled-opacity);
+  }
+
+  .snc-togglebutton-sm {
+    font-size: 0.875rem;
+  }
+
+  .snc-togglebutton-sm .snc-togglebutton-content {
+    padding: 0.1875rem 0.625rem;
+  }
+
+  .snc-togglebutton-lg {
+    font-size: 1.125rem;
+  }
+
+  .snc-togglebutton-lg .snc-togglebutton-content {
+    padding: 0.375rem 0.875rem;
+  }
+
+  .snc-togglebutton-fluid {
+    width: 100%;
+  }
+
+  [data-snc-theme='dark'] .snc-togglebutton,
+  .snc-dark .snc-togglebutton {
+    --snc-togglebutton-background: var(--snc-surface-950);
+    --snc-togglebutton-checked-background: var(--snc-surface-950);
+    --snc-togglebutton-hover-background: var(--snc-surface-950);
+    --snc-togglebutton-border-color: var(--snc-surface-950);
+    --snc-togglebutton-checked-border-color: var(--snc-surface-950);
+    --snc-togglebutton-color: var(--snc-surface-400);
+    --snc-togglebutton-hover-color: var(--snc-surface-200);
+    --snc-togglebutton-checked-color: var(--snc-surface-0);
+    --snc-togglebutton-content-checked-background: var(--snc-surface-800);
+  }
+}

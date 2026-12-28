@@ -1,0 +1,113 @@
+@layer snc-ui {
+  .snc-selectbutton {
+    --snc-selectbutton-border-radius: var(--snc-form-field-border-radius);
+    --snc-selectbutton-invalid-border-color: var(--snc-form-field-invalid-border-color);
+    --snc-selectbutton-background: var(--snc-surface-100);
+    --snc-selectbutton-color: var(--snc-surface-600);
+    --snc-selectbutton-hover-color: var(--snc-surface-800);
+    --snc-selectbutton-selected-color: var(--snc-surface-900);
+    --snc-selectbutton-selected-background: var(--snc-surface-0);
+    --snc-selectbutton-selected-shadow:
+      0 1px 2px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+
+    display: inline-flex;
+    user-select: none;
+    vertical-align: bottom;
+    border-radius: var(--snc-selectbutton-border-radius);
+    border: 1px solid var(--snc-selectbutton-background);
+    background: var(--snc-selectbutton-background);
+    padding: 0.1875rem;
+    gap: 0.125rem;
+  }
+
+  .snc-selectbutton-fluid {
+    display: flex;
+    width: 100%;
+  }
+
+  .snc-selectbutton-fluid .snc-selectbutton-option {
+    flex: 1 1 0;
+  }
+
+  .snc-selectbutton.snc-invalid {
+    border-color: var(--snc-selectbutton-invalid-border-color);
+  }
+
+  .snc-selectbutton-option {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.25;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-radius: var(--snc-radius-sm);
+    background: transparent;
+    color: var(--snc-selectbutton-color);
+    transition:
+      background-color var(--snc-transition-duration),
+      color var(--snc-transition-duration),
+      box-shadow var(--snc-transition-duration);
+  }
+
+  .snc-selectbutton-option-content {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 0.3125rem 0.75rem;
+    gap: 0.5rem;
+  }
+
+  .snc-selectbutton-option:not(:disabled):not(.snc-selectbutton-option-selected):hover {
+    color: var(--snc-selectbutton-hover-color);
+  }
+
+  .snc-selectbutton-option-selected {
+    background: var(--snc-selectbutton-selected-background);
+    color: var(--snc-selectbutton-selected-color);
+    box-shadow: var(--snc-selectbutton-selected-shadow);
+  }
+
+  .snc-selectbutton-option:focus-visible {
+    outline: var(--snc-focus-ring-width) var(--snc-focus-ring-style) var(--snc-focus-ring-color);
+    outline-offset: 1px;
+    z-index: 1;
+  }
+
+  .snc-selectbutton-option:disabled {
+    cursor: default;
+    opacity: var(--snc-disabled-opacity);
+  }
+
+  .snc-selectbutton-sm .snc-selectbutton-option {
+    font-size: 0.875rem;
+  }
+
+  .snc-selectbutton-sm .snc-selectbutton-option-content {
+    padding: 0.1875rem 0.625rem;
+  }
+
+  .snc-selectbutton-lg .snc-selectbutton-option {
+    font-size: 1.125rem;
+  }
+
+  .snc-selectbutton-lg .snc-selectbutton-option-content {
+    padding: 0.4375rem 0.875rem;
+  }
+
+  [data-snc-theme='dark'] .snc-selectbutton,
+  .snc-dark .snc-selectbutton {
+    --snc-selectbutton-background: var(--snc-surface-950);
+    --snc-selectbutton-color: var(--snc-surface-400);
+    --snc-selectbutton-hover-color: var(--snc-surface-200);
+    --snc-selectbutton-selected-color: var(--snc-surface-0);
+    --snc-selectbutton-selected-background: var(--snc-surface-800);
+  }
+}

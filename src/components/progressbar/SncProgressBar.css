@@ -1,0 +1,70 @@
+/* Стили SncProgressBar (PrimeVue Aura 1-в-1 + Dark Mode) */
+@layer snc-ui {
+  :root {
+    --snc-progressbar-background: var(--snc-surface-200);
+    --snc-progressbar-border-radius: var(--snc-content-border-radius);
+    --snc-progressbar-height: 1.25rem;
+    --snc-progressbar-value-background: var(--snc-primary-color);
+    --snc-progressbar-label-color: var(--snc-primary-contrast-color);
+    --snc-progressbar-label-font-size: 0.75rem;
+    --snc-progressbar-label-font-weight: 600;
+  }
+
+  [data-snc-theme='dark'],
+  .snc-dark {
+    --snc-progressbar-background: var(--snc-surface-700);
+  }
+
+  .snc-progressbar {
+    position: relative;
+    overflow: hidden;
+    height: var(--snc-progressbar-height);
+    background: var(--snc-progressbar-background);
+    border-radius: var(--snc-progressbar-border-radius);
+  }
+
+  .snc-progressbar-value {
+    height: 100%;
+    background: var(--snc-progressbar-value-background);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .snc-progressbar-determinate .snc-progressbar-value {
+    transition: width 0.3s ease-in-out;
+  }
+
+  .snc-progressbar-indeterminate .snc-progressbar-value {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 40%;
+    animation: snc-progressbar-indeterminate 1.6s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite;
+  }
+
+  .snc-progressbar-label {
+    color: var(--snc-progressbar-label-color);
+    font-size: var(--snc-progressbar-label-font-size);
+    font-weight: var(--snc-progressbar-label-font-weight);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  @keyframes snc-progressbar-indeterminate {
+    0% {
+      left: -40%;
+      width: 40%;
+    }
+    60% {
+      left: 55%;
+      width: 55%;
+    }
+    100% {
+      left: 100%;
+      width: 30%;
+    }
+  }
+}

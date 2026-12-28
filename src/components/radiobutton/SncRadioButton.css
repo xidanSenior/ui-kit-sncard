@@ -1,0 +1,143 @@
+@layer snc-ui {
+  .snc-radiobutton {
+    --snc-radiobutton-width: 1.25rem;
+    --snc-radiobutton-height: 1.25rem;
+    --snc-radiobutton-sm-width: 1rem;
+    --snc-radiobutton-sm-height: 1rem;
+    --snc-radiobutton-lg-width: 1.5rem;
+    --snc-radiobutton-lg-height: 1.5rem;
+    --snc-radiobutton-background: var(--snc-form-field-background);
+    --snc-radiobutton-filled-background: var(--snc-form-field-filled-background);
+    --snc-radiobutton-checked-background: var(--snc-primary-color);
+    --snc-radiobutton-checked-hover-background: var(--snc-primary-hover-color);
+    --snc-radiobutton-disabled-background: var(--snc-form-field-disabled-background);
+    --snc-radiobutton-border-color: var(--snc-form-field-border-color);
+    --snc-radiobutton-hover-border-color: var(--snc-form-field-hover-border-color);
+    --snc-radiobutton-checked-border-color: var(--snc-primary-color);
+    --snc-radiobutton-checked-hover-border-color: var(--snc-primary-hover-color);
+    --snc-radiobutton-invalid-border-color: var(--snc-form-field-invalid-border-color);
+    --snc-radiobutton-icon-size: 0.5rem;
+    --snc-radiobutton-icon-checked-color: var(--snc-primary-contrast-color);
+    --snc-radiobutton-icon-disabled-color: var(--snc-form-field-disabled-color);
+    --snc-radiobutton-shadow: var(--snc-form-field-shadow);
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    vertical-align: bottom;
+    width: var(--snc-radiobutton-width);
+    height: var(--snc-radiobutton-height);
+  }
+
+  .snc-radiobutton-input {
+    cursor: pointer;
+    appearance: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    margin: 0;
+    opacity: 0;
+    z-index: 1;
+    outline: 0;
+    border-radius: 50%;
+  }
+
+  .snc-radiobutton-box {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 1px solid var(--snc-radiobutton-border-color);
+    background: var(--snc-radiobutton-background);
+    box-shadow: var(--snc-radiobutton-shadow);
+    transition:
+      background-color var(--snc-form-field-transition-duration),
+      border-color var(--snc-form-field-transition-duration),
+      box-shadow var(--snc-form-field-transition-duration);
+  }
+
+  .snc-radiobutton.snc-variant-filled .snc-radiobutton-box {
+    background: var(--snc-radiobutton-filled-background);
+  }
+
+  .snc-radiobutton:not(.snc-disabled):has(.snc-radiobutton-input:hover) .snc-radiobutton-box {
+    border-color: var(--snc-radiobutton-hover-border-color);
+  }
+
+  .snc-radiobutton-checked .snc-radiobutton-box {
+    border-color: var(--snc-radiobutton-checked-border-color);
+    background: var(--snc-radiobutton-checked-background);
+  }
+
+  .snc-radiobutton-checked:not(.snc-disabled):has(.snc-radiobutton-input:hover)
+    .snc-radiobutton-box {
+    border-color: var(--snc-radiobutton-checked-hover-border-color);
+    background: var(--snc-radiobutton-checked-hover-background);
+  }
+
+  .snc-radiobutton:not(.snc-disabled):has(.snc-radiobutton-input:focus-visible)
+    .snc-radiobutton-box {
+    outline: var(--snc-focus-ring-width) var(--snc-focus-ring-style) var(--snc-focus-ring-color);
+    outline-offset: var(--snc-focus-ring-offset);
+  }
+
+  .snc-radiobutton.snc-invalid .snc-radiobutton-box {
+    border-color: var(--snc-radiobutton-invalid-border-color);
+  }
+
+  .snc-radiobutton.snc-disabled .snc-radiobutton-input {
+    cursor: default;
+  }
+
+  .snc-radiobutton.snc-disabled .snc-radiobutton-box {
+    background: var(--snc-radiobutton-disabled-background);
+    border-color: var(--snc-radiobutton-border-color);
+  }
+
+  .snc-radiobutton-icon {
+    width: var(--snc-radiobutton-icon-size);
+    height: var(--snc-radiobutton-icon-size);
+    border-radius: 50%;
+    background: transparent;
+    transform: scale(0.1);
+    transition:
+      transform var(--snc-form-field-transition-duration),
+      background-color var(--snc-form-field-transition-duration);
+  }
+
+  .snc-radiobutton-checked .snc-radiobutton-icon {
+    background: var(--snc-radiobutton-icon-checked-color);
+    transform: scale(1);
+  }
+
+  .snc-radiobutton-checked.snc-disabled .snc-radiobutton-icon {
+    background: var(--snc-radiobutton-icon-disabled-color);
+  }
+
+  .snc-radiobutton-sm {
+    width: var(--snc-radiobutton-sm-width);
+    height: var(--snc-radiobutton-sm-height);
+  }
+
+  .snc-radiobutton-sm .snc-radiobutton-icon {
+    width: 0.375rem;
+    height: 0.375rem;
+  }
+
+  .snc-radiobutton-lg {
+    width: var(--snc-radiobutton-lg-width);
+    height: var(--snc-radiobutton-lg-height);
+  }
+
+  .snc-radiobutton-lg .snc-radiobutton-icon {
+    width: 0.625rem;
+    height: 0.625rem;
+  }
+}

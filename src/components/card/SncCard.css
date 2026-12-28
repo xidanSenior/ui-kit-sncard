@@ -1,0 +1,47 @@
+/* Стили SncCard (PrimeVue Aura 1-в-1 + Dark Mode) */
+@layer snc-ui {
+  :root {
+    --snc-card-background: var(--snc-content-background);
+    --snc-card-border-radius: var(--snc-radius-xl);
+    --snc-card-color: var(--snc-content-color);
+    --snc-card-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+    --snc-card-body-padding: 1.25rem;
+    --snc-card-body-gap: 0.5rem;
+    --snc-card-caption-gap: 0.5rem;
+    --snc-card-title-font-size: 1.25rem;
+    --snc-card-title-font-weight: 500;
+    --snc-card-subtitle-color: var(--snc-text-muted-color);
+  }
+
+  .snc-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--snc-card-background);
+    color: var(--snc-card-color);
+    border-radius: var(--snc-card-border-radius);
+    box-shadow: var(--snc-card-shadow);
+    overflow: hidden;
+  }
+
+  .snc-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--snc-card-body-gap);
+    padding: var(--snc-card-body-padding);
+  }
+
+  .snc-card-caption {
+    display: flex;
+    flex-direction: column;
+    gap: var(--snc-card-caption-gap);
+  }
+
+  .snc-card-title {
+    font-size: var(--snc-card-title-font-size);
+    font-weight: var(--snc-card-title-font-weight);
+  }
+
+  .snc-card-subtitle {
+    color: var(--snc-card-subtitle-color);
+  }
+}

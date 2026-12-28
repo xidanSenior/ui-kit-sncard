@@ -1,0 +1,339 @@
+@layer snc-ui {
+  .snc-datepicker {
+    --snc-datepicker-panel-background: var(--snc-overlay-background);
+    --snc-datepicker-panel-border-color: var(--snc-overlay-border-color);
+    --snc-datepicker-panel-border-radius: var(--snc-overlay-border-radius);
+    --snc-datepicker-panel-color: var(--snc-text-color);
+    --snc-datepicker-panel-shadow: var(--snc-overlay-shadow);
+    --snc-datepicker-panel-padding: 0.75rem;
+    --snc-datepicker-dropdown-width: 2.5rem;
+    --snc-datepicker-dropdown-background: var(--snc-surface-100);
+    --snc-datepicker-dropdown-hover-background: var(--snc-surface-200);
+    --snc-datepicker-dropdown-color: var(--snc-surface-600);
+    --snc-datepicker-today-background: var(--snc-surface-200);
+    --snc-datepicker-today-color: var(--snc-surface-900);
+    --snc-datepicker-date-selected-background: var(--snc-primary-color);
+    --snc-datepicker-date-selected-color: var(--snc-primary-contrast-color);
+    --snc-datepicker-date-range-selected-background: var(--snc-highlight-background);
+    --snc-datepicker-date-range-selected-color: var(--snc-highlight-color);
+
+    display: inline-flex;
+    position: relative;
+    max-width: 100%;
+  }
+
+  .snc-datepicker-fluid {
+    display: flex;
+    width: 100%;
+  }
+
+  .snc-datepicker-input {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .snc-datepicker-has-icon-button .snc-datepicker-input {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  .snc-datepicker-has-icon-input .snc-datepicker-input {
+    padding-inline-end: 2.5rem;
+  }
+
+  .snc-datepicker-dropdown {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: var(--snc-datepicker-dropdown-width);
+    border: 1px solid var(--snc-datepicker-dropdown-border-color);
+    border-inline-start: 0;
+    border-start-end-radius: var(--snc-form-field-border-radius);
+    border-end-end-radius: var(--snc-form-field-border-radius);
+    background: var(--snc-datepicker-dropdown-background);
+    color: var(--snc-datepicker-dropdown-color);
+    cursor: pointer;
+    transition: background-color var(--snc-transition-duration);
+  }
+
+  .snc-datepicker-dropdown:enabled:hover {
+    background: var(--snc-datepicker-dropdown-hover-background);
+  }
+
+  .snc-datepicker-dropdown:disabled {
+    cursor: default;
+    opacity: var(--snc-disabled-opacity);
+  }
+
+  .snc-datepicker-input-icon-button,
+  .snc-datepicker-clear-button {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 0.625rem;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--snc-form-field-placeholder-color);
+    cursor: pointer;
+  }
+
+  .snc-datepicker-has-icon-button .snc-datepicker-clear-button {
+    inset-inline-end: calc(var(--snc-datepicker-dropdown-width) + 0.5rem);
+  }
+
+  .snc-datepicker-has-icon-input .snc-datepicker-clear-button {
+    inset-inline-end: 2.25rem;
+  }
+
+  .snc-datepicker-panel {
+    box-sizing: border-box;
+    background: var(--snc-datepicker-panel-background);
+    color: var(--snc-datepicker-panel-color);
+    border: 1px solid var(--snc-datepicker-panel-border-color);
+    border-radius: var(--snc-datepicker-panel-border-radius);
+    box-shadow: var(--snc-datepicker-panel-shadow);
+    padding: var(--snc-datepicker-panel-padding);
+    width: auto;
+    min-width: 18rem;
+  }
+
+  .snc-datepicker-panel-inline {
+    box-shadow: none;
+    position: static;
+  }
+
+  .snc-datepicker-calendar-container {
+    display: flex;
+    gap: 1rem;
+  }
+
+  .snc-datepicker-calendar {
+    flex: 1 1 auto;
+  }
+
+  .snc-datepicker-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.5rem;
+    border-bottom: 1px solid var(--snc-content-border-color);
+  }
+
+  .snc-datepicker-title {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-weight: 600;
+  }
+
+  .snc-datepicker-select-month,
+  .snc-datepicker-select-year,
+  .snc-datepicker-nav-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: var(--snc-radius-sm);
+    transition: background-color var(--snc-transition-duration);
+  }
+
+  .snc-datepicker-select-month,
+  .snc-datepicker-select-year {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.9375rem;
+  }
+
+  .snc-datepicker-nav-button {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    color: var(--snc-text-muted-color);
+  }
+
+  .snc-datepicker-nav-spacer {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .snc-datepicker-select-month:hover,
+  .snc-datepicker-select-year:hover,
+  .snc-datepicker-nav-button:hover {
+    background: var(--snc-content-hover-background);
+    color: var(--snc-text-hover-color);
+  }
+
+  .snc-datepicker-day-view {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+
+  .snc-datepicker-weekday-cell,
+  .snc-datepicker-weekheader {
+    padding: 0.25rem;
+    text-align: center;
+    font-weight: 500;
+    color: var(--snc-text-muted-color);
+  }
+
+  .snc-datepicker-weeknumber {
+    padding: 0.25rem;
+    text-align: center;
+    color: var(--snc-text-muted-color);
+    font-size: 0.75rem;
+  }
+
+  .snc-datepicker-day-cell {
+    padding: 0.125rem;
+    text-align: center;
+  }
+
+  .snc-datepicker-day {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    cursor: pointer;
+    transition:
+      background-color var(--snc-transition-duration),
+      color var(--snc-transition-duration);
+  }
+
+  .snc-datepicker-day:enabled:hover {
+    background: var(--snc-content-hover-background);
+  }
+
+  .snc-datepicker-day-other-month {
+    color: var(--snc-text-muted-color);
+    opacity: 0.55;
+  }
+
+  .snc-datepicker-day-today {
+    background: var(--snc-datepicker-today-background);
+    color: var(--snc-datepicker-today-color);
+    font-weight: 600;
+  }
+
+  .snc-datepicker-day-in-range {
+    background: var(--snc-datepicker-date-range-selected-background);
+    color: var(--snc-datepicker-date-range-selected-color);
+  }
+
+  .snc-datepicker-day-selected,
+  .snc-datepicker-day-selected:enabled:hover {
+    background: var(--snc-datepicker-date-selected-background);
+    color: var(--snc-datepicker-date-selected-color);
+    font-weight: 600;
+  }
+
+  .snc-datepicker-day:disabled {
+    cursor: default;
+    opacity: 0.4;
+  }
+
+  .snc-datepicker-month-view,
+  .snc-datepicker-year-view {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.25rem;
+    padding-top: 0.25rem;
+  }
+
+  .snc-datepicker-year-view {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .snc-datepicker-month,
+  .snc-datepicker-year {
+    padding: 0.5rem;
+    border: 0;
+    border-radius: var(--snc-radius-md);
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color var(--snc-transition-duration);
+  }
+
+  .snc-datepicker-month:hover,
+  .snc-datepicker-year:hover {
+    background: var(--snc-content-hover-background);
+  }
+
+  .snc-datepicker-month-selected,
+  .snc-datepicker-year-selected {
+    background: var(--snc-datepicker-date-selected-background);
+    color: var(--snc-datepicker-date-selected-color);
+  }
+
+  .snc-datepicker-time-picker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding-top: 0.5rem;
+    margin-top: 0.5rem;
+    border-top: 1px solid var(--snc-content-border-color);
+  }
+
+  .snc-datepicker-time-unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.125rem;
+  }
+
+  .snc-datepicker-time-value {
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    min-width: 1.75rem;
+    text-align: center;
+  }
+
+  .snc-datepicker-ampm-button {
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--snc-content-border-color);
+    border-radius: var(--snc-radius-sm);
+    background: transparent;
+    color: inherit;
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+
+  .snc-datepicker-buttonbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 0.5rem;
+    margin-top: 0.5rem;
+    border-top: 1px solid var(--snc-content-border-color);
+  }
+
+  [data-snc-theme='dark'] .snc-datepicker,
+  .snc-dark .snc-datepicker {
+    --snc-datepicker-dropdown-background: var(--snc-surface-800);
+    --snc-datepicker-dropdown-hover-background: var(--snc-surface-700);
+    --snc-datepicker-dropdown-color: var(--snc-surface-300);
+    --snc-datepicker-today-background: var(--snc-surface-700);
+    --snc-datepicker-today-color: var(--snc-surface-0);
+  }
+}

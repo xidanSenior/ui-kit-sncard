@@ -1,0 +1,129 @@
+/* Стили SncBadge (PrimeVue Aura 1-в-1 + Dark Mode) */
+@layer snc-ui {
+  :root {
+    --snc-badge-border-radius: var(--snc-radius-md);
+    --snc-badge-padding: 0 0.5rem;
+    --snc-badge-font-size: 0.75rem;
+    --snc-badge-font-weight: 700;
+    --snc-badge-min-width: 1.5rem;
+    --snc-badge-height: 1.5rem;
+    --snc-badge-dot-size: 0.5rem;
+
+    --snc-badge-sm-font-size: 0.625rem;
+    --snc-badge-sm-min-width: 1.25rem;
+    --snc-badge-sm-height: 1.25rem;
+    --snc-badge-lg-font-size: 0.875rem;
+    --snc-badge-lg-min-width: 1.75rem;
+    --snc-badge-lg-height: 1.75rem;
+    --snc-badge-xl-font-size: 1rem;
+    --snc-badge-xl-min-width: 2rem;
+    --snc-badge-xl-height: 2rem;
+
+    --snc-badge-primary-background: var(--snc-primary-color);
+    --snc-badge-primary-color: var(--snc-primary-contrast-color);
+    --snc-badge-secondary-background: var(--snc-surface-100);
+    --snc-badge-secondary-color: var(--snc-surface-600);
+    --snc-badge-success-background: var(--snc-green-500);
+    --snc-badge-success-color: #ffffff;
+    --snc-badge-info-background: var(--snc-sky-500);
+    --snc-badge-info-color: #ffffff;
+    --snc-badge-warn-background: var(--snc-orange-500);
+    --snc-badge-warn-color: #ffffff;
+    --snc-badge-danger-background: var(--snc-red-500);
+    --snc-badge-danger-color: #ffffff;
+    --snc-badge-contrast-background: var(--snc-surface-950);
+    --snc-badge-contrast-color: var(--snc-surface-0);
+  }
+
+  [data-snc-theme='dark'],
+  .snc-dark {
+    --snc-badge-secondary-background: var(--snc-surface-800);
+    --snc-badge-secondary-color: var(--snc-surface-300);
+    --snc-badge-success-background: var(--snc-green-400);
+    --snc-badge-success-color: var(--snc-green-950);
+    --snc-badge-info-background: var(--snc-sky-400);
+    --snc-badge-info-color: var(--snc-sky-950);
+    --snc-badge-warn-background: var(--snc-orange-400);
+    --snc-badge-warn-color: var(--snc-orange-950);
+    --snc-badge-danger-background: var(--snc-red-400);
+    --snc-badge-danger-color: var(--snc-red-950);
+    --snc-badge-contrast-background: var(--snc-surface-0);
+    --snc-badge-contrast-color: var(--snc-surface-950);
+  }
+
+  .snc-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--snc-badge-border-radius);
+    padding: var(--snc-badge-padding);
+    font-size: var(--snc-badge-font-size);
+    font-weight: var(--snc-badge-font-weight);
+    min-width: var(--snc-badge-min-width);
+    height: var(--snc-badge-height);
+    line-height: 1;
+    background: var(--snc-badge-primary-background);
+    color: var(--snc-badge-primary-color);
+  }
+
+  .snc-badge-dot {
+    width: var(--snc-badge-dot-size);
+    min-width: var(--snc-badge-dot-size);
+    height: var(--snc-badge-dot-size);
+    border-radius: var(--snc-radius-full);
+    padding: 0;
+  }
+
+  .snc-badge-circle {
+    padding: 0;
+    border-radius: var(--snc-radius-full);
+  }
+
+  .snc-badge-sm {
+    font-size: var(--snc-badge-sm-font-size);
+    min-width: var(--snc-badge-sm-min-width);
+    height: var(--snc-badge-sm-height);
+  }
+
+  .snc-badge-lg {
+    font-size: var(--snc-badge-lg-font-size);
+    min-width: var(--snc-badge-lg-min-width);
+    height: var(--snc-badge-lg-height);
+  }
+
+  .snc-badge-xl {
+    font-size: var(--snc-badge-xl-font-size);
+    min-width: var(--snc-badge-xl-min-width);
+    height: var(--snc-badge-xl-height);
+  }
+
+  .snc-badge-secondary {
+    background: var(--snc-badge-secondary-background);
+    color: var(--snc-badge-secondary-color);
+  }
+
+  .snc-badge-success {
+    background: var(--snc-badge-success-background);
+    color: var(--snc-badge-success-color);
+  }
+
+  .snc-badge-info {
+    background: var(--snc-badge-info-background);
+    color: var(--snc-badge-info-color);
+  }
+
+  .snc-badge-warn {
+    background: var(--snc-badge-warn-background);
+    color: var(--snc-badge-warn-color);
+  }
+
+  .snc-badge-danger {
+    background: var(--snc-badge-danger-background);
+    color: var(--snc-badge-danger-color);
+  }
+
+  .snc-badge-contrast {
+    background: var(--snc-badge-contrast-background);
+    color: var(--snc-badge-contrast-color);
+  }
+}

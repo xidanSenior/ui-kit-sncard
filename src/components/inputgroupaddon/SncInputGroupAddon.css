@@ -1,0 +1,27 @@
+@layer snc-ui {
+  .snc-inputgroupaddon {
+    --snc-inputgroup-addon-background: var(--snc-form-field-background);
+    --snc-inputgroup-addon-border-color: var(--snc-form-field-border-color);
+    --snc-inputgroup-addon-color: var(--snc-text-muted-color);
+    --snc-inputgroup-addon-padding: 0.5rem;
+    --snc-inputgroup-addon-min-width: 2.5rem;
+
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    min-width: var(--snc-inputgroup-addon-min-width);
+    padding: var(--snc-inputgroup-addon-padding);
+    background: var(--snc-inputgroup-addon-background);
+    color: var(--snc-inputgroup-addon-color);
+    border: 1px solid var(--snc-inputgroup-addon-border-color);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .snc-inputgroupaddon:has(.snc-checkbox),
+  .snc-inputgroupaddon:has(.snc-radiobutton) {
+    padding: 0 0.625rem;
+  }
+}

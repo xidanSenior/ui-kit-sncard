@@ -1,0 +1,193 @@
+/* Семантические токены Aura (светлая тема по умолчанию + закладка под dark mode) */
+@layer snc-ui-tokens {
+  :root {
+    /* Primary (по умолчанию — Emerald из Aura) */
+    --snc-primary-50: var(--snc-emerald-50);
+    --snc-primary-100: var(--snc-emerald-100);
+    --snc-primary-200: var(--snc-emerald-200);
+    --snc-primary-300: var(--snc-emerald-300);
+    --snc-primary-400: var(--snc-emerald-400);
+    --snc-primary-500: var(--snc-emerald-500);
+    --snc-primary-600: var(--snc-emerald-600);
+    --snc-primary-700: var(--snc-emerald-700);
+    --snc-primary-800: var(--snc-emerald-800);
+    --snc-primary-900: var(--snc-emerald-900);
+    --snc-primary-950: var(--snc-emerald-950);
+
+    --snc-primary-color: var(--snc-primary-500);
+    --snc-primary-contrast-color: #ffffff;
+    --snc-primary-hover-color: var(--snc-primary-600);
+    --snc-primary-active-color: var(--snc-primary-700);
+
+    /* Surface (светлая палитра Slate) */
+    --snc-surface-0: #ffffff;
+    --snc-surface-50: var(--snc-slate-50);
+    --snc-surface-100: var(--snc-slate-100);
+    --snc-surface-200: var(--snc-slate-200);
+    --snc-surface-300: var(--snc-slate-300);
+    --snc-surface-400: var(--snc-slate-400);
+    --snc-surface-500: var(--snc-slate-500);
+    --snc-surface-600: var(--snc-slate-600);
+    --snc-surface-700: var(--snc-slate-700);
+    --snc-surface-800: var(--snc-slate-800);
+    --snc-surface-900: var(--snc-slate-900);
+    --snc-surface-950: var(--snc-slate-950);
+
+    /* Контент и поверхности */
+    --snc-content-background: var(--snc-surface-0);
+    --snc-content-hover-background: var(--snc-surface-100);
+    --snc-content-border-color: var(--snc-surface-200);
+    --snc-content-border-radius: var(--snc-radius-md);
+    --snc-content-color: var(--snc-text-color);
+    --snc-content-hover-color: var(--snc-text-hover-color);
+
+    /* Текст */
+    --snc-text-color: var(--snc-surface-700);
+    --snc-text-hover-color: var(--snc-surface-800);
+    --snc-text-muted-color: var(--snc-surface-500);
+    --snc-text-hover-muted-color: var(--snc-surface-600);
+
+    /* Выделение */
+    --snc-highlight-background: var(--snc-primary-50);
+    --snc-highlight-color: var(--snc-primary-700);
+    --snc-highlight-focus-background: var(--snc-primary-100);
+    --snc-highlight-focus-color: var(--snc-primary-800);
+
+    /* Поля форм */
+    --snc-form-field-background: var(--snc-surface-0);
+    --snc-form-field-disabled-background: var(--snc-surface-200);
+    --snc-form-field-filled-background: var(--snc-surface-50);
+    --snc-form-field-filled-hover-background: var(--snc-surface-50);
+    --snc-form-field-filled-focus-background: var(--snc-surface-50);
+    --snc-form-field-border-color: var(--snc-surface-300);
+    --snc-form-field-hover-border-color: var(--snc-surface-400);
+    --snc-form-field-focus-border-color: var(--snc-primary-color);
+    --snc-form-field-invalid-border-color: var(--snc-red-400);
+    --snc-form-field-color: var(--snc-surface-700);
+    --snc-form-field-disabled-color: var(--snc-surface-500);
+    --snc-form-field-placeholder-color: var(--snc-surface-500);
+    --snc-form-field-invalid-placeholder-color: var(--snc-red-600);
+    --snc-form-field-padding-x: 0.75rem;
+    --snc-form-field-padding-y: 0.5rem;
+    --snc-form-field-border-radius: var(--snc-radius-md);
+    --snc-form-field-shadow: 0 0 #0000, 0 0 #0000, 0 1px 2px 0 rgba(18, 18, 23, 0.05);
+    --snc-form-field-transition-duration: var(--snc-transition-duration);
+
+    /* Оверлеи и маски */
+    --snc-overlay-background: var(--snc-surface-0);
+    --snc-overlay-border-color: var(--snc-surface-200);
+    --snc-overlay-border-radius: var(--snc-radius-md);
+    --snc-overlay-shadow: var(--snc-shadow-md);
+    --snc-mask-background: rgba(0, 0, 0, 0.4);
+    --snc-mask-color: var(--snc-surface-200);
+
+    /* Focus ring */
+    --snc-focus-ring-width: 1px;
+    --snc-focus-ring-style: solid;
+    --snc-focus-ring-color: var(--snc-primary-color);
+    --snc-focus-ring-offset: 2px;
+    --snc-focus-ring-shadow: none;
+
+    /* Прочие общие семантические токены */
+    --snc-disabled-opacity: 0.6;
+    --snc-icon-size: 1rem;
+    --snc-list-gap: 2px;
+    --snc-list-padding: 0.25rem;
+    --snc-list-option-padding: 0.5rem 0.75rem;
+    --snc-list-option-border-radius: var(--snc-radius-sm);
+
+    /* Базовые компонентные токены совместимости с реестром --p-* (Aura) */
+    --snc-badge-border-radius: var(--snc-radius-md);
+    --snc-button-sm-icon-only-width: 2rem;
+    --snc-card-background: var(--snc-content-background);
+    --snc-confirmpopup-arrow-left: 1.25rem;
+    --snc-confirmpopup-arrow-offset: 1.25rem;
+    --snc-datatable-border-color: var(--snc-content-border-color);
+    --snc-datatable-row-toggle-button-size: 1.75rem;
+    --snc-datepicker-dropdown-border-color: var(--snc-form-field-border-color);
+    --snc-floatlabel-active-font-size: 0.75rem;
+    --snc-floatlabel-active-font-weight: 400;
+    --snc-floatlabel-color: var(--snc-form-field-placeholder-color);
+    --snc-floatlabel-over-active-top: -1.25rem;
+    --snc-inputtext-background: var(--snc-form-field-background);
+    --snc-inputtext-border-color: var(--snc-form-field-border-color);
+    --snc-inputtext-border-radius: var(--snc-form-field-border-radius);
+    --snc-inputtext-color: var(--snc-form-field-color);
+    --snc-inputtext-focus-border-color: var(--snc-form-field-focus-border-color);
+    --snc-inputtext-invalid-border-color: var(--snc-form-field-invalid-border-color);
+    --snc-inputtext-padding-x: var(--snc-form-field-padding-x);
+    --snc-inputtext-padding-y: var(--snc-form-field-padding-y);
+    --snc-popover-background: var(--snc-overlay-background);
+    --snc-popover-border-color: var(--snc-overlay-border-color);
+    --snc-popover-gutter: 10px;
+    --snc-toolbar-border-color: var(--snc-content-border-color);
+    --snc-toolbar-border-radius: var(--snc-content-border-radius);
+  }
+
+  /* Закладка под тёмную тему Aura (Dark Mode) */
+  [data-snc-theme='dark'],
+  .snc-dark {
+    color-scheme: dark;
+
+    /* Primary акценты для тёмного фона */
+    --snc-primary-color: var(--snc-primary-400);
+    --snc-primary-contrast-color: var(--snc-surface-950);
+    --snc-primary-hover-color: var(--snc-primary-300);
+    --snc-primary-active-color: var(--snc-primary-200);
+
+    /* Surface (тёмная палитра Zinc из Aura) */
+    --snc-surface-0: #ffffff;
+    --snc-surface-50: var(--snc-zinc-50);
+    --snc-surface-100: var(--snc-zinc-100);
+    --snc-surface-200: var(--snc-zinc-200);
+    --snc-surface-300: var(--snc-zinc-300);
+    --snc-surface-400: var(--snc-zinc-400);
+    --snc-surface-500: var(--snc-zinc-500);
+    --snc-surface-600: var(--snc-zinc-600);
+    --snc-surface-700: var(--snc-zinc-700);
+    --snc-surface-800: var(--snc-zinc-800);
+    --snc-surface-900: var(--snc-zinc-900);
+    --snc-surface-950: var(--snc-zinc-950);
+
+    /* Контент и поверхности */
+    --snc-content-background: var(--snc-surface-900);
+    --snc-content-hover-background: var(--snc-surface-800);
+    --snc-content-border-color: var(--snc-surface-700);
+    --snc-content-color: var(--snc-text-color);
+    --snc-content-hover-color: var(--snc-text-hover-color);
+
+    /* Текст */
+    --snc-text-color: var(--snc-surface-0);
+    --snc-text-hover-color: var(--snc-surface-0);
+    --snc-text-muted-color: var(--snc-surface-400);
+    --snc-text-hover-muted-color: var(--snc-surface-300);
+
+    /* Выделение */
+    --snc-highlight-background: color-mix(in srgb, var(--snc-primary-400), transparent 84%);
+    --snc-highlight-color: rgba(255, 255, 255, 0.87);
+    --snc-highlight-focus-background: color-mix(in srgb, var(--snc-primary-400), transparent 76%);
+    --snc-highlight-focus-color: rgba(255, 255, 255, 0.87);
+
+    /* Поля форм */
+    --snc-form-field-background: var(--snc-surface-950);
+    --snc-form-field-disabled-background: var(--snc-surface-700);
+    --snc-form-field-filled-background: var(--snc-surface-800);
+    --snc-form-field-filled-hover-background: var(--snc-surface-800);
+    --snc-form-field-filled-focus-background: var(--snc-surface-800);
+    --snc-form-field-border-color: var(--snc-surface-600);
+    --snc-form-field-hover-border-color: var(--snc-surface-500);
+    --snc-form-field-focus-border-color: var(--snc-primary-color);
+    --snc-form-field-invalid-border-color: var(--snc-red-300);
+    --snc-form-field-color: var(--snc-surface-0);
+    --snc-form-field-disabled-color: var(--snc-surface-400);
+    --snc-form-field-placeholder-color: var(--snc-surface-400);
+    --snc-form-field-invalid-placeholder-color: var(--snc-red-400);
+
+    /* Оверлеи и маски */
+    --snc-overlay-background: var(--snc-surface-900);
+    --snc-overlay-border-color: var(--snc-surface-700);
+    --snc-overlay-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.35);
+    --snc-mask-background: rgba(0, 0, 0, 0.6);
+    --snc-mask-color: var(--snc-surface-200);
+  }
+}

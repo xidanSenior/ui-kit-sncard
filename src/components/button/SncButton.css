@@ -1,0 +1,344 @@
+/* Стили SncButton (PrimeVue Aura 1-в-1 + Dark Mode) */
+@layer snc-ui {
+  :root {
+    --snc-button-border-radius: var(--snc-form-field-border-radius);
+    --snc-button-rounded-border-radius: var(--snc-radius-full);
+    --snc-button-gap: 0.5rem;
+    --snc-button-padding-x: 0.75rem;
+    --snc-button-padding-y: 0.5rem;
+    --snc-button-icon-only-width: 2.5rem;
+    --snc-button-sm-font-size: var(--snc-font-size-sm);
+    --snc-button-sm-padding-x: 0.625rem;
+    --snc-button-sm-padding-y: 0.375rem;
+    --snc-button-sm-icon-only-width: 2rem;
+    --snc-button-lg-font-size: var(--snc-font-size-lg);
+    --snc-button-lg-padding-x: 0.875rem;
+    --snc-button-lg-padding-y: 0.625rem;
+    --snc-button-lg-icon-only-width: 3rem;
+    --snc-button-label-font-weight: 500;
+    --snc-button-raised-shadow:
+      0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14),
+      0 1px 5px 0 rgba(0, 0, 0, 0.12);
+    --snc-button-transition-duration: var(--snc-transition-duration);
+
+    /* Primary (по умолчанию) */
+    --snc-button-primary-background: var(--snc-primary-color);
+    --snc-button-primary-hover-background: var(--snc-primary-hover-color);
+    --snc-button-primary-active-background: var(--snc-primary-active-color);
+    --snc-button-primary-border-color: var(--snc-primary-color);
+    --snc-button-primary-hover-border-color: var(--snc-primary-hover-color);
+    --snc-button-primary-active-border-color: var(--snc-primary-active-color);
+    --snc-button-primary-color: var(--snc-primary-contrast-color);
+
+    /* Secondary */
+    --snc-button-secondary-background: var(--snc-surface-100);
+    --snc-button-secondary-hover-background: var(--snc-surface-200);
+    --snc-button-secondary-active-background: var(--snc-surface-300);
+    --snc-button-secondary-border-color: var(--snc-surface-100);
+    --snc-button-secondary-color: var(--snc-surface-600);
+
+    /* Info */
+    --snc-button-info-background: var(--snc-sky-500);
+    --snc-button-info-hover-background: var(--snc-sky-600);
+    --snc-button-info-active-background: var(--snc-sky-700);
+    --snc-button-info-border-color: var(--snc-sky-500);
+    --snc-button-info-color: #ffffff;
+
+    /* Success */
+    --snc-button-success-background: var(--snc-green-500);
+    --snc-button-success-hover-background: var(--snc-green-600);
+    --snc-button-success-active-background: var(--snc-green-700);
+    --snc-button-success-border-color: var(--snc-green-500);
+    --snc-button-success-color: #ffffff;
+
+    /* Warn */
+    --snc-button-warn-background: var(--snc-orange-500);
+    --snc-button-warn-hover-background: var(--snc-orange-600);
+    --snc-button-warn-active-background: var(--snc-orange-700);
+    --snc-button-warn-border-color: var(--snc-orange-500);
+    --snc-button-warn-color: #ffffff;
+
+    /* Danger */
+    --snc-button-danger-background: var(--snc-red-500);
+    --snc-button-danger-hover-background: var(--snc-red-600);
+    --snc-button-danger-active-background: var(--snc-red-700);
+    --snc-button-danger-border-color: var(--snc-red-500);
+    --snc-button-danger-color: #ffffff;
+
+    /* Contrast */
+    --snc-button-contrast-background: var(--snc-surface-950);
+    --snc-button-contrast-hover-background: var(--snc-surface-900);
+    --snc-button-contrast-active-background: var(--snc-surface-800);
+    --snc-button-contrast-border-color: var(--snc-surface-950);
+    --snc-button-contrast-color: var(--snc-surface-0);
+  }
+
+  [data-snc-theme='dark'],
+  .snc-dark {
+    --snc-button-secondary-background: var(--snc-surface-800);
+    --snc-button-secondary-hover-background: var(--snc-surface-700);
+    --snc-button-secondary-active-background: var(--snc-surface-600);
+    --snc-button-secondary-border-color: var(--snc-surface-800);
+    --snc-button-secondary-color: var(--snc-surface-300);
+
+    --snc-button-info-background: var(--snc-sky-400);
+    --snc-button-info-hover-background: var(--snc-sky-300);
+    --snc-button-info-active-background: var(--snc-sky-200);
+    --snc-button-info-border-color: var(--snc-sky-400);
+    --snc-button-info-color: var(--snc-sky-950);
+
+    --snc-button-success-background: var(--snc-green-400);
+    --snc-button-success-hover-background: var(--snc-green-300);
+    --snc-button-success-active-background: var(--snc-green-200);
+    --snc-button-success-border-color: var(--snc-green-400);
+    --snc-button-success-color: var(--snc-green-950);
+
+    --snc-button-warn-background: var(--snc-orange-400);
+    --snc-button-warn-hover-background: var(--snc-orange-300);
+    --snc-button-warn-active-background: var(--snc-orange-200);
+    --snc-button-warn-border-color: var(--snc-orange-400);
+    --snc-button-warn-color: var(--snc-orange-950);
+
+    --snc-button-danger-background: var(--snc-red-400);
+    --snc-button-danger-hover-background: var(--snc-red-300);
+    --snc-button-danger-active-background: var(--snc-red-200);
+    --snc-button-danger-border-color: var(--snc-red-400);
+    --snc-button-danger-color: var(--snc-red-950);
+
+    --snc-button-contrast-background: var(--snc-surface-0);
+    --snc-button-contrast-hover-background: var(--snc-surface-100);
+    --snc-button-contrast-active-background: var(--snc-surface-200);
+    --snc-button-contrast-border-color: var(--snc-surface-0);
+    --snc-button-contrast-color: var(--snc-surface-950);
+  }
+
+  .snc-button {
+    --_btn-bg: var(--snc-button-primary-background);
+    --_btn-hover-bg: var(--snc-button-primary-hover-background);
+    --_btn-active-bg: var(--snc-button-primary-active-background);
+    --_btn-border: var(--snc-button-primary-border-color);
+    --_btn-hover-border: var(--snc-button-primary-hover-border-color);
+    --_btn-active-border: var(--snc-button-primary-active-border-color);
+    --_btn-color: var(--snc-button-primary-color);
+    --_btn-accent: var(--snc-primary-color);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--snc-button-gap);
+    position: relative;
+    overflow: hidden;
+    user-select: none;
+    cursor: pointer;
+    text-decoration: none;
+    font-family: inherit;
+    font-size: var(--snc-font-size-md);
+    line-height: var(--snc-line-height-tight);
+    padding: var(--snc-button-padding-y) var(--snc-button-padding-x);
+    border-radius: var(--snc-button-border-radius);
+    border: 1px solid var(--_btn-border);
+    background: var(--_btn-bg);
+    color: var(--_btn-color);
+    transition:
+      background-color var(--snc-button-transition-duration),
+      color var(--snc-button-transition-duration),
+      border-color var(--snc-button-transition-duration),
+      box-shadow var(--snc-button-transition-duration),
+      outline-color var(--snc-button-transition-duration);
+  }
+
+  .snc-button:not(:disabled):not(.snc-button-disabled):hover {
+    background: var(--_btn-hover-bg);
+    border-color: var(--_btn-hover-border);
+  }
+
+  .snc-button:not(:disabled):not(.snc-button-disabled):active {
+    background: var(--_btn-active-bg);
+    border-color: var(--_btn-active-border);
+  }
+
+  .snc-button:focus-visible {
+    outline: var(--snc-focus-ring-width) var(--snc-focus-ring-style) var(--snc-focus-ring-color);
+    outline-offset: var(--snc-focus-ring-offset);
+  }
+
+  .snc-button:disabled,
+  .snc-button-disabled {
+    cursor: default;
+    opacity: var(--snc-disabled-opacity);
+    pointer-events: none;
+  }
+
+  /* Роли severity */
+  .snc-button-secondary {
+    --_btn-bg: var(--snc-button-secondary-background);
+    --_btn-hover-bg: var(--snc-button-secondary-hover-background);
+    --_btn-active-bg: var(--snc-button-secondary-active-background);
+    --_btn-border: var(--snc-button-secondary-border-color);
+    --_btn-hover-border: var(--snc-button-secondary-hover-background);
+    --_btn-active-border: var(--snc-button-secondary-active-background);
+    --_btn-color: var(--snc-button-secondary-color);
+    --_btn-accent: var(--snc-surface-500);
+  }
+
+  .snc-button-info {
+    --_btn-bg: var(--snc-button-info-background);
+    --_btn-hover-bg: var(--snc-button-info-hover-background);
+    --_btn-active-bg: var(--snc-button-info-active-background);
+    --_btn-border: var(--snc-button-info-border-color);
+    --_btn-hover-border: var(--snc-button-info-hover-background);
+    --_btn-active-border: var(--snc-button-info-active-background);
+    --_btn-color: var(--snc-button-info-color);
+    --_btn-accent: var(--snc-button-info-background);
+  }
+
+  .snc-button-success {
+    --_btn-bg: var(--snc-button-success-background);
+    --_btn-hover-bg: var(--snc-button-success-hover-background);
+    --_btn-active-bg: var(--snc-button-success-active-background);
+    --_btn-border: var(--snc-button-success-border-color);
+    --_btn-hover-border: var(--snc-button-success-hover-background);
+    --_btn-active-border: var(--snc-button-success-active-background);
+    --_btn-color: var(--snc-button-success-color);
+    --_btn-accent: var(--snc-button-success-background);
+  }
+
+  .snc-button-warn {
+    --_btn-bg: var(--snc-button-warn-background);
+    --_btn-hover-bg: var(--snc-button-warn-hover-background);
+    --_btn-active-bg: var(--snc-button-warn-active-background);
+    --_btn-border: var(--snc-button-warn-border-color);
+    --_btn-hover-border: var(--snc-button-warn-hover-background);
+    --_btn-active-border: var(--snc-button-warn-active-background);
+    --_btn-color: var(--snc-button-warn-color);
+    --_btn-accent: var(--snc-button-warn-background);
+  }
+
+  .snc-button-danger {
+    --_btn-bg: var(--snc-button-danger-background);
+    --_btn-hover-bg: var(--snc-button-danger-hover-background);
+    --_btn-active-bg: var(--snc-button-danger-active-background);
+    --_btn-border: var(--snc-button-danger-border-color);
+    --_btn-hover-border: var(--snc-button-danger-hover-background);
+    --_btn-active-border: var(--snc-button-danger-active-background);
+    --_btn-color: var(--snc-button-danger-color);
+    --_btn-accent: var(--snc-button-danger-background);
+  }
+
+  .snc-button-contrast {
+    --_btn-bg: var(--snc-button-contrast-background);
+    --_btn-hover-bg: var(--snc-button-contrast-hover-background);
+    --_btn-active-bg: var(--snc-button-contrast-active-background);
+    --_btn-border: var(--snc-button-contrast-border-color);
+    --_btn-hover-border: var(--snc-button-contrast-hover-background);
+    --_btn-active-border: var(--snc-button-contrast-active-background);
+    --_btn-color: var(--snc-button-contrast-color);
+    --_btn-accent: var(--snc-button-contrast-background);
+  }
+
+  /* Варианты: outlined, text, link, plain */
+  .snc-button-outlined {
+    background: transparent;
+    border-color: color-mix(in srgb, var(--_btn-accent) 45%, var(--snc-content-border-color));
+    color: var(--_btn-accent);
+  }
+
+  .snc-button-outlined:not(:disabled):not(.snc-button-disabled):hover {
+    background: color-mix(in srgb, var(--_btn-accent) 8%, transparent);
+    border-color: var(--_btn-accent);
+  }
+
+  .snc-button-outlined:not(:disabled):not(.snc-button-disabled):active {
+    background: color-mix(in srgb, var(--_btn-accent) 16%, transparent);
+    border-color: var(--_btn-accent);
+  }
+
+  .snc-button-text {
+    background: transparent;
+    border-color: transparent;
+    color: var(--_btn-accent);
+  }
+
+  .snc-button-text:not(:disabled):not(.snc-button-disabled):hover {
+    background: color-mix(in srgb, var(--_btn-accent) 8%, transparent);
+    border-color: transparent;
+  }
+
+  .snc-button-text:not(:disabled):not(.snc-button-disabled):active {
+    background: color-mix(in srgb, var(--_btn-accent) 16%, transparent);
+    border-color: transparent;
+  }
+
+  .snc-button-plain {
+    --_btn-accent: var(--snc-text-color);
+  }
+
+  .snc-button-link {
+    background: transparent;
+    border-color: transparent;
+    color: var(--snc-primary-color);
+  }
+
+  .snc-button-link:not(:disabled):not(.snc-button-disabled):hover {
+    background: transparent;
+    border-color: transparent;
+    text-decoration: underline;
+  }
+
+  /* Модификаторы формы и размеров */
+  .snc-button-rounded {
+    border-radius: var(--snc-button-rounded-border-radius);
+  }
+
+  .snc-button-raised {
+    box-shadow: var(--snc-button-raised-shadow);
+  }
+
+  .snc-button-fluid {
+    width: 100%;
+  }
+
+  .snc-button-sm {
+    font-size: var(--snc-button-sm-font-size);
+    padding: var(--snc-button-sm-padding-y) var(--snc-button-sm-padding-x);
+  }
+
+  .snc-button-lg {
+    font-size: var(--snc-button-lg-font-size);
+    padding: var(--snc-button-lg-padding-y) var(--snc-button-lg-padding-x);
+  }
+
+  .snc-button-icon-only {
+    width: var(--snc-button-icon-only-width);
+    padding-inline: 0;
+    gap: 0;
+  }
+
+  .snc-button-icon-only.snc-button-sm {
+    width: var(--snc-button-sm-icon-only-width);
+  }
+
+  .snc-button-icon-only.snc-button-lg {
+    width: var(--snc-button-lg-icon-only-width);
+  }
+
+  .snc-button-vertical {
+    flex-direction: column;
+  }
+
+  .snc-button-label {
+    font-weight: var(--snc-button-label-font-weight);
+  }
+
+  .snc-button-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .snc-button-icon-right,
+  .snc-button-icon-bottom {
+    order: 1;
+  }
+}

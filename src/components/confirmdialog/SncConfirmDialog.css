@@ -1,0 +1,30 @@
+/* Стили SncConfirmDialog (PrimeVue Aura 1-в-1 + Dark Mode) */
+@layer snc-ui {
+  :root {
+    --snc-confirmdialog-icon-size: 2rem;
+    --snc-confirmdialog-icon-color: var(--snc-text-color);
+    --snc-confirmdialog-content-gap: 1rem;
+  }
+
+  .snc-confirmdialog {
+    min-width: 20rem;
+  }
+
+  .snc-confirmdialog-body {
+    display: flex;
+    align-items: center;
+    gap: var(--snc-confirmdialog-content-gap);
+  }
+
+  .snc-confirmdialog-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--snc-confirmdialog-icon-color);
+  }
+
+  .snc-confirmdialog-message {
+    line-height: 1.5;
+  }
+}

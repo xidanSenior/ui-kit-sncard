@@ -1,0 +1,107 @@
+@layer snc-ui {
+  .snc-textarea {
+    --snc-textarea-background: var(--snc-form-field-background);
+    --snc-textarea-disabled-background: var(--snc-form-field-disabled-background);
+    --snc-textarea-filled-background: var(--snc-form-field-filled-background);
+    --snc-textarea-filled-hover-background: var(--snc-form-field-filled-hover-background);
+    --snc-textarea-filled-focus-background: var(--snc-form-field-filled-focus-background);
+    --snc-textarea-border-color: var(--snc-form-field-border-color);
+    --snc-textarea-hover-border-color: var(--snc-form-field-hover-border-color);
+    --snc-textarea-focus-border-color: var(--snc-form-field-focus-border-color);
+    --snc-textarea-invalid-border-color: var(--snc-form-field-invalid-border-color);
+    --snc-textarea-color: var(--snc-form-field-color);
+    --snc-textarea-disabled-color: var(--snc-form-field-disabled-color);
+    --snc-textarea-placeholder-color: var(--snc-form-field-placeholder-color);
+    --snc-textarea-invalid-placeholder-color: var(--snc-form-field-invalid-placeholder-color);
+    --snc-textarea-shadow: var(--snc-form-field-shadow);
+    --snc-textarea-padding-x: var(--snc-form-field-padding-x);
+    --snc-textarea-padding-y: var(--snc-form-field-padding-y);
+    --snc-textarea-border-radius: var(--snc-form-field-border-radius);
+    --snc-textarea-sm-font-size: 0.875rem;
+    --snc-textarea-sm-padding-x: 0.625rem;
+    --snc-textarea-sm-padding-y: 0.375rem;
+    --snc-textarea-lg-font-size: 1.125rem;
+    --snc-textarea-lg-padding-x: 0.875rem;
+    --snc-textarea-lg-padding-y: 0.625rem;
+
+    box-sizing: border-box;
+    font-family: inherit;
+    font-feature-settings: inherit;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--snc-textarea-color);
+    background: var(--snc-textarea-background);
+    padding: var(--snc-textarea-padding-y) var(--snc-textarea-padding-x);
+    border: 1px solid var(--snc-textarea-border-color);
+    border-radius: var(--snc-textarea-border-radius);
+    outline-color: transparent;
+    box-shadow: var(--snc-textarea-shadow);
+    appearance: none;
+    resize: none;
+    transition:
+      background-color var(--snc-form-field-transition-duration),
+      color var(--snc-form-field-transition-duration),
+      border-color var(--snc-form-field-transition-duration),
+      outline-color var(--snc-form-field-transition-duration),
+      box-shadow var(--snc-form-field-transition-duration);
+  }
+
+  .snc-textarea-resizable {
+    resize: both;
+  }
+
+  .snc-textarea::placeholder {
+    color: var(--snc-textarea-placeholder-color);
+  }
+
+  .snc-textarea:enabled:hover {
+    border-color: var(--snc-textarea-hover-border-color);
+  }
+
+  .snc-textarea:enabled:focus {
+    border-color: var(--snc-textarea-focus-border-color);
+    box-shadow: var(--snc-focus-ring-shadow);
+    outline: var(--snc-focus-ring-width) var(--snc-focus-ring-style) transparent;
+  }
+
+  .snc-textarea.snc-variant-filled {
+    background: var(--snc-textarea-filled-background);
+  }
+
+  .snc-textarea.snc-variant-filled:enabled:hover {
+    background: var(--snc-textarea-filled-hover-background);
+  }
+
+  .snc-textarea.snc-variant-filled:enabled:focus {
+    background: var(--snc-textarea-filled-focus-background);
+  }
+
+  .snc-textarea.snc-invalid {
+    border-color: var(--snc-textarea-invalid-border-color);
+  }
+
+  .snc-textarea.snc-invalid::placeholder {
+    color: var(--snc-textarea-invalid-placeholder-color);
+  }
+
+  .snc-textarea:disabled {
+    opacity: 1;
+    background: var(--snc-textarea-disabled-background);
+    color: var(--snc-textarea-disabled-color);
+    cursor: default;
+  }
+
+  .snc-textarea-sm {
+    font-size: var(--snc-textarea-sm-font-size);
+    padding: var(--snc-textarea-sm-padding-y) var(--snc-textarea-sm-padding-x);
+  }
+
+  .snc-textarea-lg {
+    font-size: var(--snc-textarea-lg-font-size);
+    padding: var(--snc-textarea-lg-padding-y) var(--snc-textarea-lg-padding-x);
+  }
+
+  .snc-textarea-fluid {
+    width: 100%;
+  }
+}

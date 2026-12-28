@@ -1,0 +1,80 @@
+/* Стили SncProgressSpinner (PrimeVue Aura 1-в-1 + Dark Mode) */
+@layer snc-ui {
+  :root {
+    --snc-progressspinner-color-one: var(--snc-red-500);
+    --snc-progressspinner-color-two: var(--snc-blue-500);
+    --snc-progressspinner-color-three: var(--snc-green-500);
+    --snc-progressspinner-color-four: var(--snc-amber-500);
+  }
+
+  [data-snc-theme='dark'],
+  .snc-dark {
+    --snc-progressspinner-color-one: var(--snc-red-400);
+    --snc-progressspinner-color-two: var(--snc-blue-400);
+    --snc-progressspinner-color-three: var(--snc-green-400);
+    --snc-progressspinner-color-four: var(--snc-amber-400);
+  }
+
+  .snc-progressspinner {
+    position: relative;
+    margin: 0 auto;
+    width: 6.25rem;
+    height: 6.25rem;
+    display: inline-block;
+  }
+
+  .snc-progressspinner-spin {
+    width: 100%;
+    height: 100%;
+    transform-origin: center center;
+    animation: snc-progressspinner-rotate 2s linear infinite;
+  }
+
+  .snc-progressspinner-circle {
+    stroke-dasharray: 89, 200;
+    stroke-dashoffset: 0;
+    stroke: var(--snc-progressspinner-color-one);
+    stroke-linecap: round;
+    animation:
+      snc-progressspinner-dash 1.5s ease-in-out infinite,
+      snc-progressspinner-color 6s ease-in-out infinite;
+  }
+
+  @keyframes snc-progressspinner-rotate {
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes snc-progressspinner-dash {
+    0% {
+      stroke-dasharray: 1, 200;
+      stroke-dashoffset: 0;
+    }
+    50% {
+      stroke-dasharray: 89, 200;
+      stroke-dashoffset: -35px;
+    }
+    100% {
+      stroke-dasharray: 89, 200;
+      stroke-dashoffset: -124px;
+    }
+  }
+
+  @keyframes snc-progressspinner-color {
+    0%,
+    100% {
+      stroke: var(--snc-progressspinner-color-one);
+    }
+    40% {
+      stroke: var(--snc-progressspinner-color-two);
+    }
+    66% {
+      stroke: var(--snc-progressspinner-color-three);
+    }
+    80%,
+    90% {
+      stroke: var(--snc-progressspinner-color-four);
+    }
+  }
+}

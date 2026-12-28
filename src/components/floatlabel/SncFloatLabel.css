@@ -1,0 +1,144 @@
+@layer snc-ui {
+  .snc-floatlabel {
+    --snc-floatlabel-focus-color: var(--snc-primary-color);
+    --snc-floatlabel-active-color: var(--snc-form-field-placeholder-color);
+    --snc-floatlabel-invalid-color: var(--snc-form-field-invalid-border-color);
+    --snc-floatlabel-transition-duration: var(--snc-transition-duration);
+    --snc-floatlabel-position-x: var(--snc-form-field-padding-x);
+    --snc-floatlabel-position-y: var(--snc-form-field-padding-y);
+    --snc-floatlabel-font-weight: 400;
+    --snc-floatlabel-in-input-padding-top: 1.5rem;
+    --snc-floatlabel-in-input-padding-bottom: 0.5rem;
+    --snc-floatlabel-in-active-top: 0.375rem;
+    --snc-floatlabel-on-border-radius: var(--snc-radius-xs);
+    --snc-floatlabel-on-active-background: var(--snc-form-field-background);
+    --snc-floatlabel-on-active-padding: 0 0.25rem;
+
+    display: block;
+    position: relative;
+  }
+
+  .snc-floatlabel label {
+    position: absolute;
+    pointer-events: none;
+    inset-block-start: 50%;
+    inset-inline-start: var(--snc-floatlabel-position-x);
+    transform: translateY(-50%);
+    line-height: 1;
+    color: var(--snc-floatlabel-color);
+    font-weight: var(--snc-floatlabel-font-weight);
+    z-index: 1;
+    transition:
+      inset-block-start var(--snc-floatlabel-transition-duration) ease,
+      inset-inline-start var(--snc-floatlabel-transition-duration) ease,
+      font-size var(--snc-floatlabel-transition-duration) ease,
+      color var(--snc-floatlabel-transition-duration) ease,
+      background-color var(--snc-floatlabel-transition-duration) ease,
+      transform var(--snc-floatlabel-transition-duration) ease;
+  }
+
+  .snc-floatlabel:has(textarea) label {
+    inset-block-start: calc(var(--snc-floatlabel-position-y) + 0.5rem);
+  }
+
+  .snc-floatlabel:has(.snc-iconfield .snc-inputicon:first-child) label {
+    inset-inline-start: calc((var(--snc-form-field-padding-x) * 2) + var(--snc-icon-size));
+  }
+
+  .snc-floatlabel:has(input::placeholder) label,
+  .snc-floatlabel:has(textarea::placeholder) label {
+    opacity: 1;
+  }
+
+  .snc-floatlabel:has(.snc-invalid) label {
+    color: var(--snc-floatlabel-invalid-color);
+  }
+
+  /* Вариант over (по умолчанию): всплытие над полем */
+  .snc-floatlabel-over.snc-floatlabel-focused label,
+  .snc-floatlabel-over:focus-within label,
+  .snc-floatlabel-over .snc-filled ~ label,
+  .snc-floatlabel-over .snc-inputwrapper-filled ~ label,
+  .snc-floatlabel-over .snc-inputwrapper-focus ~ label,
+  .snc-floatlabel-over:has(input:focus) label,
+  .snc-floatlabel-over:has(textarea:focus) label,
+  .snc-floatlabel-over:has(.snc-filled) label,
+  .snc-floatlabel-over:has(.snc-inputwrapper-focus) label,
+  .snc-floatlabel-over:has(.snc-inputwrapper-filled) label,
+  .snc-floatlabel-over:has(input:-webkit-autofill) label {
+    inset-block-start: var(--snc-floatlabel-over-active-top);
+    inset-inline-start: var(--snc-floatlabel-position-x);
+    transform: translateY(0);
+    font-size: var(--snc-floatlabel-active-font-size);
+    font-weight: var(--snc-floatlabel-active-font-weight);
+    color: var(--snc-floatlabel-active-color);
+  }
+
+  /* Вариант in: подпись уменьшается внутри верхней части поля */
+  .snc-floatlabel-in .snc-inputtext,
+  .snc-floatlabel-in .snc-textarea {
+    padding-block-start: var(--snc-floatlabel-in-input-padding-top);
+    padding-block-end: var(--snc-floatlabel-in-input-padding-bottom);
+  }
+
+  .snc-floatlabel-in.snc-floatlabel-focused label,
+  .snc-floatlabel-in:focus-within label,
+  .snc-floatlabel-in .snc-filled ~ label,
+  .snc-floatlabel-in .snc-inputwrapper-filled ~ label,
+  .snc-floatlabel-in .snc-inputwrapper-focus ~ label,
+  .snc-floatlabel-in:has(input:focus) label,
+  .snc-floatlabel-in:has(textarea:focus) label,
+  .snc-floatlabel-in:has(.snc-filled) label,
+  .snc-floatlabel-in:has(.snc-inputwrapper-focus) label,
+  .snc-floatlabel-in:has(.snc-inputwrapper-filled) label,
+  .snc-floatlabel-in:has(input:-webkit-autofill) label {
+    inset-block-start: var(--snc-floatlabel-in-active-top);
+    transform: translateY(0);
+    font-size: var(--snc-floatlabel-active-font-size);
+    font-weight: var(--snc-floatlabel-active-font-weight);
+    color: var(--snc-floatlabel-active-color);
+  }
+
+  /* Вариант on: подпись ложится на верхнюю границу поля */
+  .snc-floatlabel-on.snc-floatlabel-focused label,
+  .snc-floatlabel-on:focus-within label,
+  .snc-floatlabel-on .snc-filled ~ label,
+  .snc-floatlabel-on .snc-inputwrapper-filled ~ label,
+  .snc-floatlabel-on .snc-inputwrapper-focus ~ label,
+  .snc-floatlabel-on:has(input:focus) label,
+  .snc-floatlabel-on:has(textarea:focus) label,
+  .snc-floatlabel-on:has(.snc-filled) label,
+  .snc-floatlabel-on:has(.snc-inputwrapper-focus) label,
+  .snc-floatlabel-on:has(.snc-inputwrapper-filled) label,
+  .snc-floatlabel-on:has(input:-webkit-autofill) label {
+    inset-block-start: 0;
+    inset-inline-start: var(--snc-floatlabel-position-x);
+    transform: translateY(-50%);
+    font-size: var(--snc-floatlabel-active-font-size);
+    font-weight: var(--snc-floatlabel-active-font-weight);
+    color: var(--snc-floatlabel-active-color);
+    background: var(--snc-floatlabel-on-active-background);
+    border-radius: var(--snc-floatlabel-on-border-radius);
+    padding: var(--snc-floatlabel-on-active-padding);
+  }
+
+  .snc-floatlabel-on:has(.snc-variant-filled):has(input:focus) label,
+  .snc-floatlabel-on:has(.snc-variant-filled):has(.snc-filled) label {
+    background: var(--snc-form-field-filled-background);
+  }
+
+  /* Акцентный цвет подписи в фокусе */
+  .snc-floatlabel.snc-floatlabel-focused label,
+  .snc-floatlabel:focus-within label,
+  .snc-floatlabel:has(input:focus) label,
+  .snc-floatlabel:has(textarea:focus) label,
+  .snc-floatlabel:has(.snc-inputwrapper-focus) label {
+    color: var(--snc-floatlabel-focus-color);
+  }
+
+  .snc-floatlabel:has(.snc-invalid):has(input:focus) label,
+  .snc-floatlabel:has(.snc-invalid):has(textarea:focus) label,
+  .snc-floatlabel:has(.snc-invalid):has(.snc-inputwrapper-focus) label {
+    color: var(--snc-floatlabel-invalid-color);
+  }
+}

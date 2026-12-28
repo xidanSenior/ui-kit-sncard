@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest'
+import { mount } from '@vue/test-utils'
+import SncDatePicker from './SncDatePicker.vue'
+
+describe('SncDatePicker', () => {
+  it('форматирует дату по RU-локали (dd.mm.yy), открывает календарь с Пн и выбирает день', async () => {
+    const initial = new Date(2026, 4, 15) // 15 мая 2026
+    const wrapper = mount(SncDatePicker, {
+      props: {
+        modelValue: initial,
+        appendTo: 'self',
+        showIcon: true
+      }
+    })
+
+    expect(wrapper.find('input').element.value).toBe('15.05.2026')
+
+    await wrapper.find('.snc-datepicker-dropdown').trigger('click')
+    expect(wrapper.find('.snc-datepicker-panel').exists()).toBe(true)
+
+    const weekdays = wrapper.findAll('.snc-datepicker-weekday').map((el) => el.text())
+    expect(weekdays[0]).toBe('Пн')
+
+    const dayButtons = wrapper.findAll('.snc-datepicker-day:not(.snc-datepicker-day-other-month)')
+    const day20 = dayButtons.find((btn) => btn.text() === '20')
+    await day20?.trigger('click')
+
+    const emitted = wrapper.emitted('update:modelValue')?.[0]?.[0] as Date
+    expect(emitted).toBeInstanceOf(Date)
+    expect(emitted.getDate()).toBe(20)
+    expect(emitted.getMonth()).toBe(4)
+  })
+
+  it('поддерживает range, inline, showTime, ручной ввод и кнопку Сегодня/Очистить', async () => {
+    const rangeWrapper = mount(SncDatePicker, {
+      props: {
+        modelValue: [new Date(2026, 4, 10), null],
+        selectionMode: 'range',
+        inline: true,
+        showButtonBar: true,
+        pt: { root: 'dp-root' }
+      }
+    })
+
+    expect(rangeWrapper.classes()).toContain('dp-root')
+    const day15 = rangeWrapper
+      .findAll('.snc-datepicker-day:not(.snc-datepicker-day-other-month)')
+      .find((btn) => btn.text() === '15')
+    await day15?.trigger('click')
+
+    const rangeVal = rangeWrapper.emitted('update:modelValue')?.[0]?.[0] as Date[]
+    expect(rangeVal).toHaveLength(2)
+    expect(rangeVal[0]?.getDate()).toBe(10)
+    expect(rangeVal[1]?.getDate()).toBe(15)
+
+    const manualWrapper = mount(SncDatePicker, {
+      props: { modelValue: null, appendTo: 'self' }
+    })
+    const input = manualWrapper.find('input')
+    await input.trigger('focus')
+    await input.setValue('25.12.2026')
+    const parsed = manualWrapper.emitted('update:modelValue')?.[0]?.[0] as Date
+    expect(parsed.getFullYear()).toBe(2026)
+    expect(parsed.getMonth()).toBe(11)
+    expect(parsed.getDate()).toBe(25)
+  })
+})

@@ -1,0 +1,197 @@
+/* Стили SncToast (PrimeVue Aura 1-в-1 + Dark Mode) */
+@layer snc-ui {
+  :root {
+    --snc-toast-width: 25rem;
+    --snc-toast-border-radius: var(--snc-content-border-radius);
+    --snc-toast-content-padding: 0.75rem 1rem;
+    --snc-toast-content-gap: 0.625rem;
+    --snc-toast-summary-font-weight: 600;
+    --snc-toast-summary-font-size: 1rem;
+    --snc-toast-detail-font-size: 0.875rem;
+    --snc-toast-shadow: var(--snc-shadow-lg);
+    --snc-toast-blur: 4px;
+  }
+
+  .snc-toast {
+    position: fixed;
+    width: var(--snc-toast-width);
+    max-width: calc(100vw - 2rem);
+    pointer-events: none;
+  }
+
+  .snc-toast-top-right {
+    top: 1.25rem;
+    right: 1.25rem;
+  }
+
+  .snc-toast-top-left {
+    top: 1.25rem;
+    left: 1.25rem;
+  }
+
+  .snc-toast-top-center {
+    top: 1.25rem;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .snc-toast-bottom-right {
+    bottom: 1.25rem;
+    right: 1.25rem;
+  }
+
+  .snc-toast-bottom-left {
+    bottom: 1.25rem;
+    left: 1.25rem;
+  }
+
+  .snc-toast-bottom-center {
+    bottom: 1.25rem;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .snc-toast-center {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .snc-toast-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .snc-toast-message {
+    --_toast-bg: var(--snc-message-info-background);
+    --_toast-border: var(--snc-message-info-border-color);
+    --_toast-color: var(--snc-message-info-color);
+
+    pointer-events: auto;
+    border-radius: var(--snc-toast-border-radius);
+    border: 1px solid var(--_toast-border);
+    background: var(--_toast-bg);
+    color: var(--_toast-color);
+    box-shadow: var(--snc-toast-shadow);
+    backdrop-filter: blur(var(--snc-toast-blur));
+  }
+
+  .snc-toast-message-info {
+    --_toast-bg: var(--snc-message-info-background);
+    --_toast-border: var(--snc-message-info-border-color);
+    --_toast-color: var(--snc-message-info-color);
+  }
+
+  .snc-toast-message-success {
+    --_toast-bg: var(--snc-message-success-background);
+    --_toast-border: var(--snc-message-success-border-color);
+    --_toast-color: var(--snc-message-success-color);
+  }
+
+  .snc-toast-message-warn {
+    --_toast-bg: var(--snc-message-warn-background);
+    --_toast-border: var(--snc-message-warn-border-color);
+    --_toast-color: var(--snc-message-warn-color);
+  }
+
+  .snc-toast-message-danger {
+    --_toast-bg: var(--snc-message-danger-background);
+    --_toast-border: var(--snc-message-danger-border-color);
+    --_toast-color: var(--snc-message-danger-color);
+  }
+
+  .snc-toast-message-secondary {
+    --_toast-bg: var(--snc-message-secondary-background);
+    --_toast-border: var(--snc-message-secondary-border-color);
+    --_toast-color: var(--snc-message-secondary-color);
+  }
+
+  .snc-toast-message-contrast {
+    --_toast-bg: var(--snc-message-contrast-background);
+    --_toast-border: var(--snc-message-contrast-border-color);
+    --_toast-color: var(--snc-message-contrast-color);
+  }
+
+  .snc-toast-message-content {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--snc-toast-content-gap);
+    padding: var(--snc-toast-content-padding);
+  }
+
+  .snc-toast-message-icon {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    margin-top: 0.125rem;
+  }
+
+  .snc-toast-message-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .snc-toast-summary {
+    font-weight: var(--snc-toast-summary-font-weight);
+    font-size: var(--snc-toast-summary-font-size);
+    line-height: 1.3;
+  }
+
+  .snc-toast-detail {
+    font-size: var(--snc-toast-detail-font-size);
+    color: var(--snc-text-color);
+    line-height: 1.4;
+    word-break: break-word;
+  }
+
+  .snc-toast-message-contrast .snc-toast-detail {
+    color: inherit;
+  }
+
+  .snc-toast-close-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 0;
+    border-radius: var(--snc-radius-full);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    flex-shrink: 0;
+    margin: -0.25rem -0.25rem 0 0;
+    transition: background-color var(--snc-transition-duration);
+  }
+
+  .snc-toast-close-button:hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+  }
+
+  .snc-toast-close-button:focus-visible {
+    outline: var(--snc-focus-ring-width) var(--snc-focus-ring-style) var(--snc-focus-ring-color);
+    outline-offset: var(--snc-focus-ring-offset);
+  }
+
+  /* Анимация появления/исчезновения уведомлений */
+  .snc-toast-item-enter-active,
+  .snc-toast-item-leave-active {
+    transition:
+      opacity var(--snc-transition-normal) ease,
+      transform var(--snc-transition-normal) ease;
+  }
+
+  .snc-toast-item-enter-from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+
+  .snc-toast-item-leave-to {
+    opacity: 0;
+    transform: translateY(-0.5rem) scale(0.96);
+  }
+}

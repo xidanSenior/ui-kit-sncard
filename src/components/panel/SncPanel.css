@@ -1,0 +1,77 @@
+/* Стили SncPanel (PrimeVue Aura 1-в-1 + Dark Mode) */
+@layer snc-ui {
+  :root {
+    --snc-panel-background: var(--snc-content-background);
+    --snc-panel-border-color: var(--snc-content-border-color);
+    --snc-panel-color: var(--snc-content-color);
+    --snc-panel-border-radius: var(--snc-content-border-radius);
+    --snc-panel-header-padding: 1.125rem;
+    --snc-panel-toggleable-header-padding: 0.375rem 1.125rem;
+    --snc-panel-title-font-weight: 600;
+    --snc-panel-content-padding: 0 1.125rem 1.125rem 1.125rem;
+    --snc-panel-footer-padding: 0 1.125rem 1.125rem 1.125rem;
+  }
+
+  .snc-panel {
+    border: 1px solid var(--snc-panel-border-color);
+    border-radius: var(--snc-panel-border-radius);
+    background: var(--snc-panel-background);
+    color: var(--snc-panel-color);
+  }
+
+  .snc-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--snc-panel-header-padding);
+  }
+
+  .snc-panel-toggleable .snc-panel-header {
+    padding: var(--snc-panel-toggleable-header-padding);
+  }
+
+  .snc-panel-title {
+    line-height: 1.25;
+    font-weight: var(--snc-panel-title-font-weight);
+  }
+
+  .snc-panel-header-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .snc-panel-toggle-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: var(--snc-radius-full);
+    background: transparent;
+    color: var(--snc-text-muted-color);
+    cursor: pointer;
+    transition:
+      background-color var(--snc-transition-duration),
+      color var(--snc-transition-duration);
+  }
+
+  .snc-panel-toggle-button:hover {
+    background: var(--snc-content-hover-background);
+    color: var(--snc-text-hover-color);
+  }
+
+  .snc-panel-toggle-button:focus-visible {
+    outline: var(--snc-focus-ring-width) var(--snc-focus-ring-style) var(--snc-focus-ring-color);
+    outline-offset: var(--snc-focus-ring-offset);
+  }
+
+  .snc-panel-content {
+    padding: var(--snc-panel-content-padding);
+  }
+
+  .snc-panel-footer {
+    padding: var(--snc-panel-footer-padding);
+  }
+}
