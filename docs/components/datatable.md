@@ -2,14 +2,17 @@
 import { computed, ref } from 'vue'
 import {
   FilterMatchMode,
+  SncButton,
   SncColumn,
   SncColumnGroup,
   SncDataTable,
+  SncInputNumber,
   SncInputText,
   SncRow,
   SncSelectButton,
   SncTag
 } from 'ui-kit-sncard'
+import { SncIconDownload } from 'ui-kit-sncard/icons'
 
 interface ProductRow {
   id: number
@@ -44,6 +47,56 @@ const selectedSingle = ref<ProductRow | null>(null)
 const selectedMultiple = ref<ProductRow[]>([])
 const expandedRows = ref<Record<string, boolean>>({})
 const expandedRowGroups = ref<unknown[]>(['Оборудование'])
+
+// Редактирование ячеек и строк
+const cellEditItems = ref<ProductRow[]>(items.slice(0, 5).map((item) => ({ ...item })))
+const rowEditItems = ref<ProductRow[]>(items.slice(0, 5).map((item) => ({ ...item })))
+const editingRows = ref<ProductRow[]>([])
+
+function onCellEditComplete(event: { data: unknown; newValue: unknown; field: string }) {
+  const row = event.data as Record<string, unknown>
+  if (event.newValue !== null && event.newValue !== undefined && event.newValue !== '') {
+    row[event.field] = event.newValue
+  }
+}
+
+function onRowEditSave(event: { newData: unknown; index: number }) {
+  rowEditItems.value[event.index] = event.newData as ProductRow
+}
+
+// Reorder колонок и строк
+const reorderItems = ref<ProductRow[]>(items.slice(0, 5).map((item) => ({ ...item })))
+function onRowReorder(event: { value: unknown[] }) {
+  reorderItems.value = event.value as ProductRow[]
+}
+
+// Экспорт CSV
+const exportTableRef = ref<InstanceType<typeof SncDataTable> | null>(null)
+function onExportCSV() {
+  exportTableRef.value?.exportCSV()
+}
+
+// Контекстное меню
+const contextMenuSelection = ref<ProductRow | null>(null)
+const lastContextAction = ref<string>('')
+function onRowContextMenu(event: { data: unknown }) {
+  const row = event.data as ProductRow
+  lastContextAction.value = `ПКМ по позиции: ${row.code} — ${row.name}`
+}
+
+// Закреплённые строки и виртуальный скролл
+const frozenSummary = ref<ProductRow[]>([
+  { id: 0, code: 'TOP-001', name: 'Флагманский терминал (закреплён)', category: 'Оборудование', price: 39900, quantity: 50, status: 'В наличии' }
+])
+const virtualRows = Array.from({ length: 1000 }, (_, i) => ({
+  id: i + 1,
+  code: `SN-${1000 + i}`,
+  name: `Позиция каталога #${i + 1}`,
+  category: i % 3 === 0 ? 'Оборудование' : i % 3 === 1 ? 'Расходники' : 'Аксессуары',
+  price: 500 + (i % 50) * 150,
+  quantity: (i * 7) % 100,
+  status: i % 5 === 0 ? 'Мало' : 'В наличии'
+}))
 
 const filters = ref({
   global: { value: '', matchMode: FilterMatchMode.CONTAINS },
@@ -257,11 +310,89 @@ const scrollCode = `<SncDataTable :value="items" scrollable scroll-height="260px
   <SncColumn field="price" header="Цена" style="min-width: 140px" />
 </SncDataTable>`
 
+const cellEditCode = `<SncDataTable :value="items" data-key="id" edit-mode="cell" @cell-edit-complete="onCellEditComplete">
+  <SncColumn field="code" header="Код" />
+  <SncColumn field="name" header="Название">
+    <template #editor="{ data, field }">
+      <SncInputText v-model="data[field]" size="small" fluid />
+    </template>
+  </SncColumn>
+  <SncColumn field="price" header="Цена">
+    <template #editor="{ data, field }">
+      <SncInputNumber v-model="data[field]" size="small" fluid />
+    </template>
+  </SncColumn>
+</SncDataTable>`
+
+const rowEditCode = `<SncDataTable v-model:editing-rows="editingRows" :value="items" data-key="id" edit-mode="row" @row-edit-save="onRowEditSave">
+  <SncColumn field="code" header="Код" />
+  <SncColumn field="name" header="Название">
+    <template #editor="{ data, field }">
+      <SncInputText v-model="data[field]" size="small" fluid />
+    </template>
+  </SncColumn>
+  <SncColumn field="price" header="Цена">
+    <template #editor="{ data, field }">
+      <SncInputNumber v-model="data[field]" size="small" fluid />
+    </template>
+  </SncColumn>
+  <SncColumn row-editor style="width: 6rem" />
+</SncDataTable>`
+
+const resizeCode = `<SncDataTable :value="items" resizable-columns column-resize-mode="fit" show-gridlines>
+  <SncColumn field="code" header="Код" />
+  <SncColumn field="name" header="Название" />
+  <SncColumn field="category" header="Категория" />
+  <SncColumn field="price" header="Цена" />
+</SncDataTable>`
+
+const reorderCode = `<SncDataTable :value="reorderItems" data-key="id" reorderable-columns @row-reorder="onRowReorder">
+  <SncColumn row-reorder style="width: 3rem" />
+  <SncColumn field="code" header="Код" />
+  <SncColumn field="name" header="Название" />
+  <SncColumn field="category" header="Категория" />
+  <SncColumn field="price" header="Цена" />
+</SncDataTable>`
+
+const exportCode = `<SncDataTable ref="dt" :value="items" export-filename="catalog" csv-separator=";">
+  <template #header>
+    <SncButton label="Экспорт CSV" :icon="SncIconDownload" size="small" @click="dt?.exportCSV()" />
+  </template>
+  <SncColumn field="code" header="Код" />
+  <SncColumn field="name" header="Название" />
+  <SncColumn field="price" header="Цена" />
+</SncDataTable>`
+
+const contextMenuCode = `<SncDataTable v-model:context-menu-selection="selectedRow" :value="items" data-key="id" context-menu @row-contextmenu="onRowContextMenu">
+  <SncColumn field="code" header="Код" />
+  <SncColumn field="name" header="Название" />
+  <SncColumn field="category" header="Категория" />
+</SncDataTable>`
+
+const statefulCode = `<SncDataTable :value="items" data-key="id" paginator :rows="4" state-storage="session" state-key="snc-dt-demo-state">
+  <SncColumn field="code" header="Код" sortable />
+  <SncColumn field="name" header="Название" sortable />
+  <SncColumn field="price" header="Цена" sortable />
+</SncDataTable>`
+
+const virtualCode = `<SncDataTable :value="virtualRows" :frozen-value="frozenSummary" data-key="id" scrollable scroll-height="280px" :virtual-scroller-options="{ itemSize: 44 }">
+  <SncColumn field="code" header="Код" />
+  <SncColumn field="name" header="Название" />
+  <SncColumn field="category" header="Категория" />
+  <SncColumn field="price" header="Цена" />
+</SncDataTable>`
+
 const ptSections = [
   { name: 'root', element: 'div', description: 'Корневой контейнер таблицы.' },
   { name: 'tableContainer', element: 'div', description: 'Область прокрутки таблицы.' },
   { name: 'thead', element: 'thead', description: 'Заголовок таблицы.' },
+  { name: 'columnResizer', element: 'span', description: 'Хэндл изменения ширины колонки.' },
+  { name: 'frozenTbody', element: 'tbody', description: 'Секция закреплённых сверху строк.' },
   { name: 'bodyRow', element: 'tr', description: 'Строка данных.' },
+  { name: 'rowEditorInit', element: 'button', description: 'Кнопка запуска редактирования строки.' },
+  { name: 'rowEditorSave', element: 'button', description: 'Кнопка сохранения редактируемой строки.' },
+  { name: 'rowEditorCancel', element: 'button', description: 'Кнопка отмены редактирования строки.' },
+  { name: 'rowReorderHandle', element: 'span', description: 'Ручка перетаскивания строки.' },
   { name: 'rowGroupHeader', element: 'tr', description: 'Строка заголовка группы.' },
   { name: 'rowGroupHeaderCell', element: 'td', description: 'Ячейка заголовка группы.' },
   { name: 'rowGroupToggler', element: 'button', description: 'Кнопка сворачивания группы.' },
@@ -663,6 +794,167 @@ import { SncDataTable, SncColumn, SncColumnGroup, SncRow, FilterMatchMode } from
       <template #body="{ data }">
         <SncTag :value="(data as ProductRow).status" :severity="statusSeverity((data as ProductRow).status)" />
       </template>
+    </SncColumn>
+  </SncDataTable>
+</Demo>
+
+## Редактирование {#edit}
+
+Поддерживается редактирование отдельных ячеек (`edit-mode="cell"`) и целых строк (`edit-mode="row"`) через слот `#editor` на `SncColumn`.
+
+### Редактирование ячеек (`Cell Edit`) {#cell_edit}
+
+Кликните по ячейке «Название» или «Цена», отредактируйте значение и нажмите `Enter` (или `Escape` для отмены).
+
+<Demo title="Cell Edit" :code="cellEditCode">
+  <SncDataTable :value="cellEditItems" data-key="id" edit-mode="cell" @cell-edit-complete="onCellEditComplete">
+    <SncColumn field="code" header="Код" />
+    <SncColumn field="name" header="Название">
+      <template #editor="{ data, field }">
+        <SncInputText v-model="data[field]" size="small" fluid />
+      </template>
+    </SncColumn>
+    <SncColumn field="category" header="Категория" />
+    <SncColumn field="price" header="Цена">
+      <template #body="{ data }">{{ formatRub((data as ProductRow).price) }}</template>
+      <template #editor="{ data, field }">
+        <SncInputNumber v-model="data[field]" size="small" fluid />
+      </template>
+    </SncColumn>
+  </SncDataTable>
+</Demo>
+
+### Редактирование строк (`Row Edit`) {#row_edit}
+
+Добавьте колонку `<SncColumn row-editor />` и свяжите `v-model:editing-rows`.
+
+<Demo title="Row Edit" :code="rowEditCode">
+  <SncDataTable v-model:editing-rows="editingRows" :value="rowEditItems" data-key="id" edit-mode="row" @row-edit-save="onRowEditSave">
+    <SncColumn field="code" header="Код" />
+    <SncColumn field="name" header="Название">
+      <template #editor="{ data, field }">
+        <SncInputText v-model="data[field]" size="small" fluid />
+      </template>
+    </SncColumn>
+    <SncColumn field="category" header="Категория" />
+    <SncColumn field="price" header="Цена">
+      <template #body="{ data }">{{ formatRub((data as ProductRow).price) }}</template>
+      <template #editor="{ data, field }">
+        <SncInputNumber v-model="data[field]" size="small" fluid />
+      </template>
+    </SncColumn>
+    <SncColumn row-editor style="width: 6rem" />
+  </SncDataTable>
+</Demo>
+
+## Изменение ширины колонок {#column_resize}
+
+Включите `resizable-columns` (режимы `column-resize-mode="fit"` и `"expand"`). Потяните за правую границу любого заголовка.
+
+<Demo title="Column Resize (Fit)" :code="resizeCode">
+  <SncDataTable :value="items.slice(0, 5)" data-key="id" resizable-columns column-resize-mode="fit" show-gridlines>
+    <SncColumn field="code" header="Код" />
+    <SncColumn field="name" header="Название" />
+    <SncColumn field="category" header="Категория" />
+    <SncColumn field="price" header="Цена">
+      <template #body="{ data }">{{ formatRub((data as ProductRow).price) }}</template>
+    </SncColumn>
+  </SncDataTable>
+</Demo>
+
+## Перетаскивание колонок и строк {#reorder}
+
+Включите `reorderable-columns` для перетаскивания заголовков и добавьте `<SncColumn row-reorder />` для перестановки строк.
+
+<Demo title="Column & Row Reorder" :code="reorderCode">
+  <SncDataTable :value="reorderItems" data-key="id" reorderable-columns @row-reorder="onRowReorder">
+    <SncColumn row-reorder style="width: 3rem" />
+    <SncColumn field="code" header="Код" />
+    <SncColumn field="name" header="Название" />
+    <SncColumn field="category" header="Категория" />
+    <SncColumn field="price" header="Цена">
+      <template #body="{ data }">{{ formatRub((data as ProductRow).price) }}</template>
+    </SncColumn>
+  </SncDataTable>
+</Demo>
+
+## Экспорт в CSV {#export}
+
+Вызывайте метод `exportCSV()` через `ref` таблицы (поддерживаются `selectionOnly`, `csvSeparator`, `exportFilename`, `exportHeader` и `exportable="false"`).
+
+<Demo title="CSV Export" :code="exportCode">
+  <SncDataTable ref="exportTableRef" :value="items.slice(0, 5)" data-key="id" export-filename="snc-catalog" csv-separator=";">
+    <template #header>
+      <div style="display: flex; justify-content: flex-end">
+        <SncButton label="Экспорт CSV" :icon="SncIconDownload" size="small" @click="onExportCSV" />
+      </div>
+    </template>
+    <SncColumn field="code" header="Код" />
+    <SncColumn field="name" header="Название" />
+    <SncColumn field="category" header="Категория" />
+    <SncColumn field="price" header="Цена">
+      <template #body="{ data }">{{ formatRub((data as ProductRow).price) }}</template>
+    </SncColumn>
+  </SncDataTable>
+</Demo>
+
+## Контекстное меню {#context_menu}
+
+Включите `context-menu`, чтобы перехватывать правый клик по строке через `@row-contextmenu` и подсвечивать выбранную строку (`v-model:context-menu-selection`).
+
+<Demo title="Context Menu" :code="contextMenuCode">
+  <div style="margin-bottom: 0.5rem; font-size: 0.875rem; opacity: 0.85">
+    {{ lastContextAction || 'Нажмите правой кнопкой мыши по любой строке таблицы.' }}
+  </div>
+  <SncDataTable
+    v-model:context-menu-selection="contextMenuSelection"
+    :value="items.slice(0, 5)"
+    data-key="id"
+    context-menu
+    @row-contextmenu="onRowContextMenu"
+  >
+    <SncColumn field="code" header="Код" />
+    <SncColumn field="name" header="Название" />
+    <SncColumn field="category" header="Категория" />
+    <SncColumn field="price" header="Цена">
+      <template #body="{ data }">{{ formatRub((data as ProductRow).price) }}</template>
+    </SncColumn>
+  </SncDataTable>
+</Demo>
+
+## Сохранение состояния (`Stateful`) {#stateful}
+
+Задайте `state-key` и `state-storage="session" | "local"` — таблица автоматически сохранит сортировку, пагинацию, фильтры, выбор, ширину и порядок колонок.
+
+<Demo title="Stateful (Session Storage)" :code="statefulCode">
+  <SncDataTable :value="items" data-key="id" paginator :rows="4" state-storage="session" state-key="snc-dt-demo-state" removable-sort>
+    <SncColumn field="code" header="Код" sortable />
+    <SncColumn field="name" header="Название" sortable />
+    <SncColumn field="category" header="Категория" sortable />
+    <SncColumn field="price" header="Цена" sortable>
+      <template #body="{ data }">{{ formatRub((data as ProductRow).price) }}</template>
+    </SncColumn>
+  </SncDataTable>
+</Demo>
+
+## Закреплённые строки и виртуальный скролл {#virtual_scroll}
+
+Проп `frozen-value` закрепляет важные строки сверху, а `virtual-scroller-options` рендерит только видимое окно строк из больших наборов (в примере ниже — 1 000 записей).
+
+<Demo title="Frozen Rows & Virtual Scroll (1 000 строк)" :code="virtualCode">
+  <SncDataTable
+    :value="virtualRows"
+    :frozen-value="frozenSummary"
+    data-key="id"
+    scrollable
+    scroll-height="280px"
+    :virtual-scroller-options="{ itemSize: 44 }"
+  >
+    <SncColumn field="code" header="Код" />
+    <SncColumn field="name" header="Название" />
+    <SncColumn field="category" header="Категория" />
+    <SncColumn field="price" header="Цена">
+      <template #body="{ data }">{{ formatRub((data as ProductRow).price) }}</template>
     </SncColumn>
   </SncDataTable>
 </Demo>

@@ -24,8 +24,16 @@ export interface SncColumnProps {
   sortable?: boolean
   /** Отображать кнопку раскрытия строки / узла дерева. */
   expander?: boolean
+  /** Отображать колонку кнопок редактирования строки (для editMode="row"). */
+  rowEditor?: boolean
+  /** Отображать колонку с ручкой перетаскивания строк. */
+  rowReorder?: boolean
   /** Отображать колонку выбора строк (радиокнопка или чекбокс). */
   selectionMode?: SncColumnSelectionMode
+  /** Включать ли колонку в экспорт CSV (по умолчанию true для колонок с field). */
+  exportable?: boolean
+  /** Альтернативный заголовок колонки при экспорте в CSV. */
+  exportHeader?: string
   /** Зафиксировать колонку при горизонтальной прокрутке. */
   frozen?: boolean
   /** Сторона фиксации колонки. */

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useSlots, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useSlots, watch, type StyleValue } from 'vue'
 import { useClickOutside } from '../../composables/useClickOutside'
 import { useEscapeStack } from '../../composables/useEscapeStack'
 import { usePassThrough } from '../../composables/usePassThrough'
@@ -12,7 +12,10 @@ import {
   SncIconCheck,
   SncIconChevronDown,
   SncIconChevronRight,
+  SncIconClose,
   SncIconFilter,
+  SncIconMenu,
+  SncIconPencil,
   SncIconSpinner
 } from '../../icons'
 import {
@@ -29,13 +32,23 @@ import SncButton from '../button/SncButton.vue'
 import SncPaginator from '../paginator/SncPaginator.vue'
 import type { SncPaginatorPageState } from '../paginator/types'
 import type {
+  SncDataTableCellEditCancelEvent,
+  SncDataTableCellEditCompleteEvent,
+  SncDataTableCellEditInitEvent,
+  SncDataTableColumnReorderEvent,
+  SncDataTableColumnResizeEndEvent,
   SncDataTableExpandedRows,
+  SncDataTableExportCSVOptions,
   SncDataTableFilterEvent,
   SncDataTablePassThroughSections,
   SncDataTableProps,
   SncDataTableRowClickEvent,
+  SncDataTableRowContextMenuEvent,
+  SncDataTableRowEditEvent,
+  SncDataTableRowEditSaveEvent,
   SncDataTableRowExpandEvent,
   SncDataTableRowGroupEvent,
+  SncDataTableRowReorderEvent,
   SncDataTableRowSelectEvent,
   SncDataTableSortEvent
 } from './types'
@@ -61,7 +74,14 @@ const props = withDefaults(defineProps<SncDataTableProps>(), {
   removableSort: false,
   filterDisplay: 'row',
   metaKeySelection: false,
-  expandableRowGroups: false
+  expandableRowGroups: false,
+  resizableColumns: false,
+  columnResizeMode: 'fit',
+  reorderableColumns: false,
+  contextMenu: false,
+  stateStorage: 'session',
+  csvSeparator: ',',
+  exportFilename: 'download'
 })
 
 const emit = defineEmits<{
@@ -74,11 +94,14 @@ const emit = defineEmits<{
   'update:selection': [selection: unknown]
   'update:expandedRows': [rows: SncDataTableExpandedRows]
   'update:expandedRowGroups': [groups: unknown[]]
+  'update:editingRows': [rows: unknown[]]
+  'update:contextMenuSelection': [selection: unknown]
   page: [event: SncPaginatorPageState]
   sort: [event: SncDataTableSortEvent]
   filter: [event: SncDataTableFilterEvent]
   'row-click': [event: SncDataTableRowClickEvent]
   'row-dblclick': [event: SncDataTableRowClickEvent]
+  'row-contextmenu': [event: SncDataTableRowContextMenuEvent]
   'row-select': [event: SncDataTableRowSelectEvent]
   'row-unselect': [event: SncDataTableRowSelectEvent]
   'row-select-all': [event: { originalEvent: Event; data: unknown[] }]
@@ -87,11 +110,24 @@ const emit = defineEmits<{
   'row-collapse': [event: SncDataTableRowExpandEvent]
   'rowgroup-expand': [event: SncDataTableRowGroupEvent]
   'rowgroup-collapse': [event: SncDataTableRowGroupEvent]
+  'cell-edit-init': [event: SncDataTableCellEditInitEvent]
+  'cell-edit-complete': [event: SncDataTableCellEditCompleteEvent]
+  'cell-edit-cancel': [event: SncDataTableCellEditCancelEvent]
+  'row-edit-init': [event: SncDataTableRowEditEvent]
+  'row-edit-save': [event: SncDataTableRowEditSaveEvent]
+  'row-edit-cancel': [event: SncDataTableRowEditEvent]
+  'column-resize-end': [event: SncDataTableColumnResizeEndEvent]
+  'column-reorder': [event: SncDataTableColumnReorderEvent]
+  'row-reorder': [event: SncDataTableRowReorderEvent]
+  'state-save': [state: Record<string, unknown>]
+  'state-restore': [state: Record<string, unknown>]
 }>()
 
 const slots = useSlots()
 const locale = useSncLocale()
 
+const rootRef = ref<HTMLElement | null>(null)
+const tableContainerRef = ref<HTMLElement | null>(null)
 const internalFirst = ref(props.first)
 const internalRows = ref(props.rows)
 const internalSortField = ref<string | ((item: unknown) => unknown) | undefined>(props.sortField)
@@ -99,6 +135,31 @@ const internalSortOrder = ref<1 | -1 | 0 | null>(props.sortOrder ?? null)
 const internalMultiSortMeta = ref<SncSortMeta[] | null>(props.multiSortMeta ?? null)
 const openFilterColumnKey = ref<string | null>(null)
 const filterPopoverRef = ref<HTMLElement | null>(null)
+
+// Состояние переупорядочивания и изменения ширины колонок
+const columnOrder = ref<string[]>([])
+const columnWidths = ref<Record<string, number>>({})
+const resizingActive = ref(false)
+const resizeHelperLeft = ref(0)
+
+// Состояние перетаскивания колонок и строк
+const dragColumnIndex = ref<number | null>(null)
+const dragOverColumnIndex = ref<number | null>(null)
+const dragRowIndex = ref<number | null>(null)
+const dragOverRowIndex = ref<number | null>(null)
+
+// Состояние редактирования ячеек и строк
+const editingCellKey = ref<string | null>(null)
+const editingCellDraft = ref<Record<string, unknown> | null>(null)
+const rowEditDrafts = ref<Record<string, Record<string, unknown>>>({})
+
+// Состояние виртуального скролла
+const virtualScrollTop = ref(0)
+const virtualViewportHeight = ref(400)
+let virtualScrollTimer: ReturnType<typeof setTimeout> | null = null
+
+// Флаг восстановления состояния, чтобы не перезаписывать storage при чтении
+let isRestoringState = false
 
 watch(
   () => props.first,
@@ -145,9 +206,29 @@ useEscapeStack(isFilterMenuOpen, (event) => {
 })
 
 const schema = computed(() => extractTableSchema(slots.default ? slots.default() : []))
-const columns = computed(() => schema.value.columns)
+const rawColumns = computed(() => schema.value.columns)
 const headerGroups = computed(() => schema.value.headerGroups)
 const footerGroups = computed(() => schema.value.footerGroups)
+
+const columns = computed<ParsedColumn[]>(() => {
+  const base = rawColumns.value
+  if (columnOrder.value.length === 0) return base
+  const byKey = new Map(base.map((col) => [col.key, col]))
+  const ordered: ParsedColumn[] = []
+  for (const key of columnOrder.value) {
+    const found = byKey.get(key)
+    if (found) {
+      ordered.push(found)
+      byKey.delete(key)
+    }
+  }
+  for (const rest of byKey.values()) {
+    ordered.push(rest)
+  }
+  return ordered
+})
+
+const hasRowReorderColumn = computed(() => columns.value.some((col) => Boolean(col.props.rowReorder)))
 
 const hasAnyFilterRow = computed(
   () => props.filterDisplay === 'row' && columns.value.some((col) => Boolean(col.slots.filter))
@@ -181,6 +262,64 @@ const visibleRows = computed<unknown[]>(() => {
   return processedData.value.slice(start, end)
 })
 
+const frozenRows = computed<unknown[]>(() => props.frozenValue ?? [])
+
+// --- Виртуальный скролл ---
+
+const isVirtualScroll = computed(
+  () =>
+    Boolean(props.scrollable) &&
+    Boolean(props.virtualScrollerOptions) &&
+    (props.virtualScrollerOptions?.itemSize ?? 0) > 0
+)
+
+const virtualWindow = computed(() => {
+  const rows = visibleRows.value
+  if (!isVirtualScroll.value || !props.virtualScrollerOptions) {
+    return {
+      items: rows.map((data, index) => ({ data, index })),
+      topSpacer: 0,
+      bottomSpacer: 0
+    }
+  }
+
+  const itemSize = props.virtualScrollerOptions.itemSize
+  const buffer = props.virtualScrollerOptions.numToleratedItems ?? 4
+  const total = rows.length
+  const visibleCount = Math.max(1, Math.ceil(virtualViewportHeight.value / itemSize))
+  const start = Math.max(0, Math.floor(virtualScrollTop.value / itemSize) - buffer)
+  const end = Math.min(total, start + visibleCount + buffer * 2)
+
+  const items: Array<{ data: unknown; index: number }> = []
+  for (let i = start; i < end; i++) {
+    items.push({ data: rows[i], index: i })
+  }
+
+  return {
+    items,
+    topSpacer: start * itemSize,
+    bottomSpacer: Math.max(0, (total - end) * itemSize)
+  }
+})
+
+function onTableContainerScroll(event: Event): void {
+  if (!isVirtualScroll.value || !props.virtualScrollerOptions) return
+  const target = event.target as HTMLElement
+  const nextTop = target.scrollTop
+  if (target.clientHeight > 0) {
+    virtualViewportHeight.value = target.clientHeight
+  }
+  const delay = props.virtualScrollerOptions.delay ?? 0
+  if (delay > 0) {
+    if (virtualScrollTimer !== null) clearTimeout(virtualScrollTimer)
+    virtualScrollTimer = setTimeout(() => {
+      virtualScrollTop.value = nextTop
+    }, delay)
+  } else {
+    virtualScrollTop.value = nextTop
+  }
+}
+
 function getRowKey(rowData: unknown, index: number): string {
   if (props.dataKey) {
     const keyVal = resolveFieldData(rowData, props.dataKey)
@@ -195,6 +334,12 @@ function isSameRow(a: unknown, b: unknown): boolean {
     return resolveFieldData(a, props.dataKey) === resolveFieldData(b, props.dataKey)
   }
   return false
+}
+
+function getColumnCellStyle(col: ParsedColumn, extraStyle?: StyleValue): StyleValue[] {
+  const width = columnWidths.value[col.key]
+  const widthStyle = width !== undefined ? { width: `${width}px`, minWidth: `${width}px` } : undefined
+  return [col.props.style, extraStyle, widthStyle]
 }
 
 // --- Сортировка ---
@@ -248,6 +393,7 @@ function onSortHeaderClick(event: MouseEvent, col: ParsedColumn): void {
 
     emit('update:multiSortMeta', internalMultiSortMeta.value)
     emit('sort', { originalEvent: event, multiSortMeta: internalMultiSortMeta.value })
+    saveState()
     return
   }
 
@@ -267,6 +413,7 @@ function onSortHeaderClick(event: MouseEvent, col: ParsedColumn): void {
     sortField: internalSortField.value,
     sortOrder: nextOrder
   })
+  saveState()
 }
 
 // --- Фильтрация колонок ---
@@ -300,6 +447,7 @@ function triggerFilterCallback(): void {
   }
   emit('update:filters', current)
   emit('filter', { filters: current, filteredValue: processedData.value })
+  saveState()
 }
 
 function clearColumnFilter(col: ParsedColumn): void {
@@ -330,6 +478,7 @@ function clearColumnFilter(col: ParsedColumn): void {
       : filterRecords(props.value ?? [], nextFilters, props.globalFilterFields)
   })
   openFilterColumnKey.value = null
+  saveState()
 }
 
 function applyColumnFilter(): void {
@@ -355,6 +504,13 @@ function isRowSelected(rowData: unknown): boolean {
     return props.selection.some((item) => isSameRow(item, rowData))
   }
   return isSameRow(props.selection, rowData)
+}
+
+function isRowContextMenuSelected(rowData: unknown): boolean {
+  if (!props.contextMenu || props.contextMenuSelection === null || props.contextMenuSelection === undefined) {
+    return false
+  }
+  return isSameRow(props.contextMenuSelection, rowData)
 }
 
 const allVisibleSelected = computed(() => {
@@ -427,6 +583,13 @@ function onRowDblClick(event: MouseEvent, rowData: unknown, index: number): void
   emit('row-dblclick', { originalEvent: event, data: rowData, index })
 }
 
+function onRowContextMenu(event: MouseEvent, rowData: unknown, index: number): void {
+  if (!props.contextMenu) return
+  event.preventDefault()
+  emit('update:contextMenuSelection', rowData)
+  emit('row-contextmenu', { originalEvent: event, data: rowData, index })
+}
+
 // --- Раскрытие строк ---
 
 function isRowExpanded(rowData: unknown, index: number): boolean {
@@ -463,6 +626,293 @@ function toggleRowExpansion(event: Event, rowData: unknown, index: number): void
   } else {
     emit('row-expand', { originalEvent: event, data: rowData })
   }
+}
+
+// --- Редактирование ячеек (editMode="cell") и строк (editMode="row") ---
+
+function cloneRowData(rowData: unknown): Record<string, unknown> {
+  if (rowData && typeof rowData === 'object') {
+    return { ...(rowData as Record<string, unknown>) }
+  }
+  return {}
+}
+
+function getCellKey(rowData: unknown, rowIndex: number, col: ParsedColumn): string {
+  return `${getRowKey(rowData, rowIndex)}::${col.key}`
+}
+
+function isCellEditing(rowData: unknown, rowIndex: number, col: ParsedColumn): boolean {
+  return (
+    props.editMode === 'cell' &&
+    Boolean(col.slots.editor) &&
+    editingCellKey.value === getCellKey(rowData, rowIndex, col)
+  )
+}
+
+function startCellEdit(event: Event, rowData: unknown, rowIndex: number, col: ParsedColumn): void {
+  if (props.editMode !== 'cell' || !col.slots.editor) return
+  const cellKey = getCellKey(rowData, rowIndex, col)
+  if (editingCellKey.value === cellKey) return
+  editingCellKey.value = cellKey
+  editingCellDraft.value = cloneRowData(rowData)
+  emit('cell-edit-init', {
+    originalEvent: event,
+    data: rowData,
+    field: col.props.field ?? col.key,
+    index: rowIndex
+  })
+}
+
+function completeCellEdit(event: Event, rowData: unknown, rowIndex: number, col: ParsedColumn): void {
+  if (!isCellEditing(rowData, rowIndex, col)) return
+  const draft = editingCellDraft.value ?? cloneRowData(rowData)
+  const field = col.props.field ?? col.key
+  const oldVal = resolveFieldData(rowData, field)
+  const newVal = resolveFieldData(draft, field)
+  editingCellKey.value = null
+  editingCellDraft.value = null
+  emit('cell-edit-complete', {
+    originalEvent: event,
+    data: rowData,
+    newData: draft,
+    value: oldVal,
+    newValue: newVal,
+    field,
+    index: rowIndex
+  })
+}
+
+function cancelCellEdit(event: Event, rowData: unknown, rowIndex: number, col: ParsedColumn): void {
+  if (!isCellEditing(rowData, rowIndex, col)) return
+  editingCellKey.value = null
+  editingCellDraft.value = null
+  emit('cell-edit-cancel', {
+    originalEvent: event,
+    data: rowData,
+    field: col.props.field ?? col.key,
+    index: rowIndex
+  })
+}
+
+function onCellFocusOut(event: FocusEvent, rowData: unknown, rowIndex: number, col: ParsedColumn): void {
+  if (!isCellEditing(rowData, rowIndex, col)) return
+  const cellEl = event.currentTarget as HTMLElement | null
+  const related = event.relatedTarget as Node | null
+  if (cellEl && related && cellEl.contains(related)) return
+  completeCellEdit(event, rowData, rowIndex, col)
+}
+
+function isRowEditing(rowData: unknown): boolean {
+  if (props.editMode !== 'row' || !Array.isArray(props.editingRows)) return false
+  return props.editingRows.some((item) => isSameRow(item, rowData))
+}
+
+function getRowEditDraft(rowData: unknown, rowIndex: number): Record<string, unknown> {
+  const key = getRowKey(rowData, rowIndex)
+  if (!rowEditDrafts.value[key]) {
+    rowEditDrafts.value[key] = cloneRowData(rowData)
+  }
+  return rowEditDrafts.value[key]!
+}
+
+function onRowEditInit(event: Event, rowData: unknown, rowIndex: number): void {
+  event.stopPropagation()
+  const key = getRowKey(rowData, rowIndex)
+  rowEditDrafts.value[key] = cloneRowData(rowData)
+  const current = Array.isArray(props.editingRows) ? [...props.editingRows] : []
+  if (!current.some((item) => isSameRow(item, rowData))) {
+    current.push(rowData)
+  }
+  emit('update:editingRows', current)
+  emit('row-edit-init', { originalEvent: event, data: rowData, index: rowIndex })
+}
+
+function onRowEditSave(event: Event, rowData: unknown, rowIndex: number): void {
+  event.stopPropagation()
+  const key = getRowKey(rowData, rowIndex)
+  const draft = rowEditDrafts.value[key] ?? cloneRowData(rowData)
+  delete rowEditDrafts.value[key]
+  const current = Array.isArray(props.editingRows)
+    ? props.editingRows.filter((item) => !isSameRow(item, rowData))
+    : []
+  emit('update:editingRows', current)
+  emit('row-edit-save', {
+    originalEvent: event,
+    data: rowData,
+    newData: draft,
+    index: rowIndex
+  })
+}
+
+function onRowEditCancel(event: Event, rowData: unknown, rowIndex: number): void {
+  event.stopPropagation()
+  const key = getRowKey(rowData, rowIndex)
+  delete rowEditDrafts.value[key]
+  const current = Array.isArray(props.editingRows)
+    ? props.editingRows.filter((item) => !isSameRow(item, rowData))
+    : []
+  emit('update:editingRows', current)
+  emit('row-edit-cancel', { originalEvent: event, data: rowData, index: rowIndex })
+}
+
+// --- Изменение ширины колонок (Column Resize) ---
+
+interface ResizeSession {
+  colKey: string
+  nextColKey: string | null
+  thEl: HTMLElement
+  startX: number
+  startWidth: number
+  nextStartWidth: number
+}
+
+let activeResize: ResizeSession | null = null
+
+function onColumnResizeMove(event: MouseEvent): void {
+  if (!activeResize || !rootRef.value) return
+  const rootRect = rootRef.value.getBoundingClientRect()
+  resizeHelperLeft.value = event.clientX - rootRect.left
+}
+
+function onColumnResizeEnd(event: MouseEvent): void {
+  if (!activeResize) return
+  const session = activeResize
+  activeResize = null
+  resizingActive.value = false
+  document.removeEventListener('mousemove', onColumnResizeMove)
+  document.removeEventListener('mouseup', onColumnResizeEnd)
+
+  const delta = event.clientX - session.startX
+  const minWidth = 48
+  const nextWidth = Math.max(minWidth, Math.round(session.startWidth + delta))
+  const updated: Record<string, number> = {
+    ...columnWidths.value,
+    [session.colKey]: nextWidth
+  }
+
+  if (props.columnResizeMode === 'fit' && session.nextColKey) {
+    const appliedDelta = nextWidth - session.startWidth
+    updated[session.nextColKey] = Math.max(minWidth, Math.round(session.nextStartWidth - appliedDelta))
+  }
+
+  columnWidths.value = updated
+  emit('column-resize-end', { element: session.thEl, delta })
+  saveState()
+}
+
+function onColumnResizeStart(event: MouseEvent, col: ParsedColumn, colIndex: number): void {
+  if (!props.resizableColumns) return
+  event.preventDefault()
+  event.stopPropagation()
+  const resizer = event.currentTarget as HTMLElement | null
+  const thEl = resizer?.closest('th') as HTMLElement | null
+  if (!thEl) return
+
+  const nextCol = columns.value[colIndex + 1]
+  const nextTh = thEl.nextElementSibling as HTMLElement | null
+  const startWidth = columnWidths.value[col.key] ?? (thEl.offsetWidth || 120)
+  const nextStartWidth = nextCol
+    ? (columnWidths.value[nextCol.key] ?? (nextTh?.offsetWidth || 120))
+    : 0
+
+  activeResize = {
+    colKey: col.key,
+    nextColKey: nextCol?.key ?? null,
+    thEl,
+    startX: event.clientX,
+    startWidth,
+    nextStartWidth
+  }
+
+  if (rootRef.value) {
+    const rootRect = rootRef.value.getBoundingClientRect()
+    resizeHelperLeft.value = event.clientX - rootRect.left
+  }
+  resizingActive.value = true
+  document.addEventListener('mousemove', onColumnResizeMove)
+  document.addEventListener('mouseup', onColumnResizeEnd)
+}
+
+// --- Перетаскивание колонок и строк (Reorder) ---
+
+function onColumnDragStart(event: DragEvent, colIndex: number): void {
+  if (!props.reorderableColumns) return
+  dragColumnIndex.value = colIndex
+  if (event.dataTransfer) {
+    event.dataTransfer.effectAllowed = 'move'
+    event.dataTransfer.setData('text/plain', String(colIndex))
+  }
+}
+
+function onColumnDragOver(event: DragEvent, colIndex: number): void {
+  if (!props.reorderableColumns || dragColumnIndex.value === null) return
+  event.preventDefault()
+  dragOverColumnIndex.value = colIndex
+}
+
+function onColumnDrop(event: DragEvent, dropIndex: number): void {
+  if (!props.reorderableColumns || dragColumnIndex.value === null) return
+  event.preventDefault()
+  const dragIndex = dragColumnIndex.value
+  dragColumnIndex.value = null
+  dragOverColumnIndex.value = null
+  if (dragIndex === dropIndex) return
+
+  const keys = columns.value.map((col) => col.key)
+  const [moved] = keys.splice(dragIndex, 1)
+  if (moved === undefined) return
+  keys.splice(dropIndex, 0, moved)
+  columnOrder.value = keys
+  emit('column-reorder', { originalEvent: event, dragIndex, dropIndex })
+  saveState()
+}
+
+function onColumnDragEnd(): void {
+  dragColumnIndex.value = null
+  dragOverColumnIndex.value = null
+}
+
+function onRowDragStart(event: DragEvent, rowIndex: number): void {
+  if (!hasRowReorderColumn.value) return
+  dragRowIndex.value = rowIndex
+  if (event.dataTransfer) {
+    event.dataTransfer.effectAllowed = 'move'
+    event.dataTransfer.setData('text/plain', String(rowIndex))
+  }
+}
+
+function onRowDragOver(event: DragEvent, rowIndex: number): void {
+  if (!hasRowReorderColumn.value || dragRowIndex.value === null) return
+  event.preventDefault()
+  dragOverRowIndex.value = rowIndex
+}
+
+function onRowDrop(event: DragEvent, dropIndex: number): void {
+  if (!hasRowReorderColumn.value || dragRowIndex.value === null) return
+  event.preventDefault()
+  const dragIndex = dragRowIndex.value
+  dragRowIndex.value = null
+  dragOverRowIndex.value = null
+  if (dragIndex === dropIndex) return
+
+  const offset = props.paginator && !props.lazy ? internalFirst.value : 0
+  const sourceDragIdx = dragIndex + offset
+  const sourceDropIdx = dropIndex + offset
+  const nextValue = [...(props.value ?? [])]
+  if (sourceDragIdx < 0 || sourceDragIdx >= nextValue.length) return
+  const [moved] = nextValue.splice(sourceDragIdx, 1)
+  nextValue.splice(sourceDropIdx, 0, moved)
+  emit('row-reorder', {
+    originalEvent: event,
+    dragIndex: sourceDragIdx,
+    dropIndex: sourceDropIdx,
+    value: nextValue
+  })
+}
+
+function onRowDragEnd(): void {
+  dragRowIndex.value = null
+  dragOverRowIndex.value = null
 }
 
 // --- Группировка строк (rowGroupMode="subheader" | "rowspan") ---
@@ -544,6 +994,244 @@ function toggleRowGroup(event: Event, rowData: unknown): void {
   }
 }
 
+// --- Экспорт в CSV ---
+
+function escapeCsvValue(raw: unknown): string {
+  const str = raw === null || raw === undefined ? '' : String(raw)
+  const escaped = str.replace(/"/g, '""')
+  return `"${escaped}"`
+}
+
+function exportCSV(options?: SncDataTableExportCSVOptions): string {
+  const sep = props.csvSeparator ?? ','
+  const exportCols = columns.value.filter(
+    (col) => Boolean(col.props.field) && col.props.exportable !== false
+  )
+
+  let dataToExport: unknown[]
+  if (options?.selectionOnly) {
+    if (Array.isArray(props.selection)) {
+      dataToExport = props.selection
+    } else if (props.selection !== null && props.selection !== undefined) {
+      dataToExport = [props.selection]
+    } else {
+      dataToExport = []
+    }
+  } else {
+    dataToExport = processedData.value
+  }
+
+  const lines: string[] = []
+  lines.push(
+    exportCols
+      .map((col) => escapeCsvValue(col.props.exportHeader ?? col.props.header ?? col.props.field))
+      .join(sep)
+  )
+
+  for (const row of dataToExport) {
+    const cells = exportCols.map((col) => {
+      const field = col.props.field!
+      const rawValue = resolveFieldData(row, field)
+      const formatted = props.exportFunction
+        ? props.exportFunction({ data: rawValue, field })
+        : rawValue
+      return escapeCsvValue(formatted)
+    })
+    lines.push(cells.join(sep))
+  }
+
+  const csv = lines.join('\r\n')
+
+  if (
+    typeof document !== 'undefined' &&
+    typeof URL !== 'undefined' &&
+    typeof URL.createObjectURL === 'function'
+  ) {
+    const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.setAttribute('download', `${props.exportFilename ?? 'download'}.csv`)
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+  }
+
+  return csv
+}
+
+// --- Сохранение состояния (Stateful) ---
+
+function getStorage(): Storage | null {
+  if (typeof window === 'undefined') return null
+  try {
+    return props.stateStorage === 'local' ? window.localStorage : window.sessionStorage
+  } catch {
+    return null
+  }
+}
+
+function saveState(): void {
+  if (!props.stateKey || isRestoringState) return
+  const storage = getStorage()
+  if (!storage) return
+
+  const state: Record<string, unknown> = {
+    first: internalFirst.value,
+    rows: internalRows.value
+  }
+  if (typeof internalSortField.value === 'string') {
+    state.sortField = internalSortField.value
+  }
+  if (internalSortOrder.value !== null) {
+    state.sortOrder = internalSortOrder.value
+  }
+  if (internalMultiSortMeta.value && internalMultiSortMeta.value.length > 0) {
+    state.multiSortMeta = internalMultiSortMeta.value
+  }
+  if (props.filters) {
+    state.filters = props.filters
+  }
+  if (props.selection !== undefined) {
+    state.selection = props.selection
+  }
+  if (props.expandedRows !== undefined) {
+    state.expandedRows = props.expandedRows
+  }
+  if (props.expandedRowGroups !== undefined) {
+    state.expandedRowGroups = props.expandedRowGroups
+  }
+  if (Object.keys(columnWidths.value).length > 0) {
+    state.columnWidths = columnWidths.value
+  }
+  if (columnOrder.value.length > 0) {
+    state.columnOrder = columnOrder.value
+  }
+
+  try {
+    storage.setItem(props.stateKey, JSON.stringify(state))
+    emit('state-save', state)
+  } catch {
+    // Игнорируем переполнение квоты storage
+  }
+}
+
+function restoreState(): void {
+  if (!props.stateKey) return
+  const storage = getStorage()
+  if (!storage) return
+
+  let raw: string | null
+  try {
+    raw = storage.getItem(props.stateKey)
+  } catch {
+    return
+  }
+  if (!raw) return
+
+  try {
+    const state = JSON.parse(raw) as Record<string, unknown>
+    isRestoringState = true
+
+    if (typeof state.first === 'number') {
+      internalFirst.value = state.first
+      emit('update:first', state.first)
+    }
+    if (typeof state.rows === 'number') {
+      internalRows.value = state.rows
+      emit('update:rows', state.rows)
+    }
+    if (typeof state.sortField === 'string') {
+      internalSortField.value = state.sortField
+      emit('update:sortField', state.sortField)
+    }
+    if (state.sortOrder === 1 || state.sortOrder === -1 || state.sortOrder === 0) {
+      internalSortOrder.value = state.sortOrder
+      emit('update:sortOrder', state.sortOrder)
+    }
+    if (Array.isArray(state.multiSortMeta)) {
+      internalMultiSortMeta.value = state.multiSortMeta as SncSortMeta[]
+      emit('update:multiSortMeta', internalMultiSortMeta.value)
+    }
+    if (state.filters && typeof state.filters === 'object') {
+      emit('update:filters', state.filters as SncDataTableFilters)
+    }
+    if (state.selection !== undefined) {
+      emit('update:selection', state.selection)
+    }
+    if (state.expandedRows !== undefined) {
+      emit('update:expandedRows', state.expandedRows as SncDataTableExpandedRows)
+    }
+    if (Array.isArray(state.expandedRowGroups)) {
+      emit('update:expandedRowGroups', state.expandedRowGroups)
+    }
+    if (state.columnWidths && typeof state.columnWidths === 'object') {
+      columnWidths.value = state.columnWidths as Record<string, number>
+    }
+    if (Array.isArray(state.columnOrder)) {
+      columnOrder.value = state.columnOrder as string[]
+    }
+
+    emit('state-restore', state)
+  } catch {
+    // Невалидный JSON игнорируем
+  } finally {
+    isRestoringState = false
+  }
+}
+
+function clearState(): void {
+  if (!props.stateKey) return
+  const storage = getStorage()
+  if (!storage) return
+  try {
+    storage.removeItem(props.stateKey)
+  } catch {
+    // Игнорируем ошибку доступа
+  }
+}
+
+watch(
+  [
+    () => props.filters,
+    () => props.selection,
+    () => props.expandedRows,
+    () => props.expandedRowGroups
+  ],
+  () => {
+    saveState()
+  },
+  { deep: true }
+)
+
+onMounted(() => {
+  restoreState()
+  if (isVirtualScroll.value) {
+    const container = tableContainerRef.value
+    if (container && container.clientHeight > 0) {
+      virtualViewportHeight.value = container.clientHeight
+    } else if (props.scrollHeight && props.scrollHeight.endsWith('px')) {
+      const parsed = Number.parseFloat(props.scrollHeight)
+      if (!Number.isNaN(parsed) && parsed > 0) {
+        virtualViewportHeight.value = parsed
+      }
+    }
+  }
+})
+
+onBeforeUnmount(() => {
+  if (activeResize) {
+    document.removeEventListener('mousemove', onColumnResizeMove)
+    document.removeEventListener('mouseup', onColumnResizeEnd)
+    activeResize = null
+  }
+  if (virtualScrollTimer !== null) {
+    clearTimeout(virtualScrollTimer)
+    virtualScrollTimer = null
+  }
+})
+
 // --- Пагинация ---
 
 function onPage(state: SncPaginatorPageState): void {
@@ -552,6 +1240,7 @@ function onPage(state: SncPaginatorPageState): void {
   emit('update:first', state.first)
   emit('update:rows', state.rows)
   emit('page', state)
+  saveState()
 }
 
 const showTopPaginator = computed(
@@ -572,10 +1261,18 @@ const { pt } = usePassThrough<SncDataTablePassThroughSections, SncDataTableProps
   pt: () => props.pt,
   state: () => ({ loading: props.loading })
 })
+
+defineExpose({
+  exportCSV,
+  saveState,
+  restoreState,
+  clearState
+})
 </script>
 
 <template>
   <div
+    ref="rootRef"
     v-bind="
       pt('root', {
         class: [
@@ -586,6 +1283,8 @@ const { pt } = usePassThrough<SncDataTablePassThroughSections, SncDataTableProps
             'snc-datatable-striped': stripedRows,
             'snc-datatable-gridlines': showGridlines,
             'snc-datatable-hoverable': rowHover || Boolean(selectionMode),
+            'snc-datatable-resizable': resizableColumns,
+            'snc-datatable-resizable-fit': resizableColumns && columnResizeMode === 'fit',
             'snc-datatable-sm': size === 'small',
             'snc-datatable-lg': size === 'large'
           }
@@ -603,6 +1302,12 @@ const { pt } = usePassThrough<SncDataTablePassThroughSections, SncDataTableProps
         />
       </slot>
     </div>
+
+    <div
+      v-if="resizingActive"
+      class="snc-datatable-column-resizer-helper"
+      :style="{ insetInlineStart: `${resizeHelperLeft}px` }"
+    />
 
     <div v-if="$slots.header" v-bind="pt('header', { class: 'snc-datatable-header' })">
       <slot name="header" />
@@ -630,12 +1335,14 @@ const { pt } = usePassThrough<SncDataTablePassThroughSections, SncDataTableProps
     </SncPaginator>
 
     <div
+      ref="tableContainerRef"
       v-bind="
         pt('tableContainer', {
           class: 'snc-datatable-table-container',
           style: containerStyle
         })
       "
+      @scroll="onTableContainerScroll"
     >
       <table
         role="table"
@@ -722,8 +1429,9 @@ const { pt } = usePassThrough<SncDataTablePassThroughSections, SncDataTableProps
           <!-- Стандартная шапка по плоским SncColumn -->
           <tr v-else v-bind="pt('headerRow', { class: 'snc-datatable-header-row' })">
             <th
-              v-for="col in columns"
+              v-for="(col, colIndex) in columns"
               :key="col.key"
+              :draggable="reorderableColumns ? 'true' : undefined"
               :aria-sort="
                 col.props.sortable
                   ? getColumnSortOrder(col) === 1
@@ -742,16 +1450,29 @@ const { pt } = usePassThrough<SncDataTablePassThroughSections, SncDataTableProps
                     {
                       'snc-datatable-sortable-column': col.props.sortable,
                       'snc-datatable-column-sorted': getColumnSortOrder(col) !== 0,
+                      'snc-datatable-reorderable-column': reorderableColumns,
+                      'snc-datatable-column-drag-over': dragOverColumnIndex === colIndex,
                       'snc-datatable-frozen-column': col.props.frozen,
                       'snc-datatable-frozen-column-right':
                         col.props.frozen && col.props.alignFrozen === 'right'
                     }
                   ],
-                  style: [col.props.style, col.props.headerStyle]
+                  style: getColumnCellStyle(col, col.props.headerStyle)
                 })
               "
               @click="onSortHeaderClick($event, col)"
+              @dragstart="onColumnDragStart($event, colIndex)"
+              @dragover="onColumnDragOver($event, colIndex)"
+              @drop="onColumnDrop($event, colIndex)"
+              @dragend="onColumnDragEnd"
             >
+              <span
+                v-if="resizableColumns"
+                v-bind="pt('columnResizer', { class: 'snc-datatable-column-resizer' })"
+                @mousedown="onColumnResizeStart($event, col, colIndex)"
+                @click.stop
+              />
+
               <div
                 v-bind="pt('columnHeaderContent', { class: 'snc-datatable-column-header-content' })"
               >
@@ -887,10 +1608,63 @@ const { pt } = usePassThrough<SncDataTablePassThroughSections, SncDataTableProps
           </tr>
         </thead>
 
+        <!-- Закреплённые сверху строки (frozenValue) -->
+        <tbody
+          v-if="frozenRows.length > 0"
+          v-bind="pt('frozenTbody', { class: 'snc-datatable-frozen-tbody' })"
+        >
+          <tr
+            v-for="(frozenRow, fIdx) in frozenRows"
+            :key="`frozen-${getRowKey(frozenRow, fIdx)}`"
+            class="snc-datatable-body-row snc-datatable-frozen-row"
+          >
+            <td
+              v-for="col in columns"
+              :key="`frozen-${col.key}`"
+              :class="[
+                'snc-datatable-body-cell',
+                col.props.class,
+                col.props.bodyClass,
+                {
+                  'snc-datatable-frozen-column': col.props.frozen,
+                  'snc-datatable-frozen-column-right':
+                    col.props.frozen && col.props.alignFrozen === 'right'
+                }
+              ]"
+              :style="getColumnCellStyle(col, col.props.bodyStyle)"
+            >
+              <SncSlotRender
+                v-if="col.slots.body"
+                :slot-fn="col.slots.body"
+                :slot-props="{
+                  data: frozenRow,
+                  field: col.props.field,
+                  index: fIdx,
+                  frozenRow: true
+                }"
+              />
+              <template v-else-if="col.props.field">
+                {{ resolveFieldData(frozenRow, col.props.field) }}
+              </template>
+            </td>
+          </tr>
+        </tbody>
+
         <tbody v-bind="pt('tbody', { class: 'snc-datatable-tbody' })">
           <template v-if="visibleRows.length > 0">
+            <tr
+              v-if="isVirtualScroll && virtualWindow.topSpacer > 0"
+              aria-hidden="true"
+              class="snc-datatable-virtual-spacer"
+            >
+              <td
+                :colspan="columns.length"
+                :style="{ height: `${virtualWindow.topSpacer}px`, padding: 0, border: 0 }"
+              />
+            </tr>
+
             <template
-              v-for="(rowData, rowIndex) in visibleRows"
+              v-for="{ data: rowData, index: rowIndex } in virtualWindow.items"
               :key="getRowKey(rowData, rowIndex)"
             >
               <tr
@@ -938,16 +1712,29 @@ const { pt } = usePassThrough<SncDataTablePassThroughSections, SncDataTableProps
                         rowClass ? rowClass(rowData) : undefined,
                         {
                           'snc-datatable-row-selected': isRowSelected(rowData),
+                          'snc-datatable-row-contextmenu-selected':
+                            isRowContextMenuSelected(rowData),
+                          'snc-datatable-row-editing': isRowEditing(rowData),
+                          'snc-datatable-row-drag-over': dragOverRowIndex === rowIndex,
                           'snc-datatable-row-odd': rowIndex % 2 === 1
                         }
                       ],
-                      style: rowStyle ? rowStyle(rowData) : undefined
+                      style: [
+                        rowStyle ? rowStyle(rowData) : undefined,
+                        isVirtualScroll && virtualScrollerOptions
+                          ? { height: `${virtualScrollerOptions.itemSize}px` }
+                          : undefined
+                      ]
                     },
                     { data: rowData, index: rowIndex }
                   )
                 "
                 @click="onRowClick($event, rowData, rowIndex)"
                 @dblclick="onRowDblClick($event, rowData, rowIndex)"
+                @contextmenu="onRowContextMenu($event, rowData, rowIndex)"
+                @dragover="onRowDragOver($event, rowIndex)"
+                @drop="onRowDrop($event, rowIndex)"
+                @dragend="onRowDragEnd"
               >
                 <template v-for="col in columns" :key="col.key">
                   <td
@@ -962,16 +1749,33 @@ const { pt } = usePassThrough<SncDataTablePassThroughSections, SncDataTableProps
                             col.props.class,
                             col.props.bodyClass,
                             {
+                              'snc-datatable-cell-editable':
+                                editMode === 'cell' && Boolean(col.slots.editor),
+                              'snc-datatable-cell-editing': isCellEditing(rowData, rowIndex, col),
                               'snc-datatable-frozen-column': col.props.frozen,
                               'snc-datatable-frozen-column-right':
                                 col.props.frozen && col.props.alignFrozen === 'right'
                             }
                           ],
-                          style: [col.props.style, col.props.bodyStyle]
+                          style: getColumnCellStyle(col, col.props.bodyStyle)
                         },
                         { data: rowData, index: rowIndex, column: col.props }
                       )
                     "
+                    @click="
+                      editMode === 'cell' &&
+                        col.slots.editor &&
+                        startCellEdit($event, rowData, rowIndex, col)
+                    "
+                    @keydown.enter="
+                      isCellEditing(rowData, rowIndex, col) &&
+                        completeCellEdit($event, rowData, rowIndex, col)
+                    "
+                    @keydown.esc.stop="
+                      isCellEditing(rowData, rowIndex, col) &&
+                        cancelCellEdit($event, rowData, rowIndex, col)
+                    "
+                    @focusout="onCellFocusOut($event, rowData, rowIndex, col)"
                   >
                     <button
                       v-if="col.props.expander"
@@ -991,6 +1795,57 @@ const { pt } = usePassThrough<SncDataTablePassThroughSections, SncDataTableProps
                         "
                       />
                     </button>
+
+                    <span
+                      v-else-if="col.props.rowReorder"
+                      draggable="true"
+                      role="button"
+                      tabindex="0"
+                      aria-label="Перетащить строку"
+                      v-bind="
+                        pt('rowReorderHandle', { class: 'snc-datatable-reorderable-row-handle' })
+                      "
+                      @dragstart="onRowDragStart($event, rowIndex)"
+                      @click.stop
+                    >
+                      <SncIcon :icon="SncIconMenu" :size="16" />
+                    </span>
+
+                    <div
+                      v-else-if="col.props.rowEditor"
+                      class="snc-datatable-row-editor-actions"
+                      @click.stop
+                    >
+                      <button
+                        v-if="!isRowEditing(rowData)"
+                        type="button"
+                        :aria-label="locale.aria.editRow"
+                        v-bind="pt('rowEditorInit', { class: 'snc-datatable-row-toggle-button' })"
+                        @click="onRowEditInit($event, rowData, rowIndex)"
+                      >
+                        <SncIcon :icon="SncIconPencil" :size="15" />
+                      </button>
+                      <template v-else>
+                        <button
+                          type="button"
+                          :aria-label="locale.aria.saveEdit"
+                          v-bind="pt('rowEditorSave', { class: 'snc-datatable-row-toggle-button' })"
+                          @click="onRowEditSave($event, rowData, rowIndex)"
+                        >
+                          <SncIcon :icon="SncIconCheck" :size="15" />
+                        </button>
+                        <button
+                          type="button"
+                          :aria-label="locale.aria.cancelEdit"
+                          v-bind="
+                            pt('rowEditorCancel', { class: 'snc-datatable-row-toggle-button' })
+                          "
+                          @click="onRowEditCancel($event, rowData, rowIndex)"
+                        >
+                          <SncIcon :icon="SncIconClose" :size="15" />
+                        </button>
+                      </template>
+                    </div>
 
                     <button
                       v-else-if="col.props.selectionMode === 'multiple'"
@@ -1028,6 +1883,26 @@ const { pt } = usePassThrough<SncDataTablePassThroughSections, SncDataTableProps
                     </button>
 
                     <SncSlotRender
+                      v-else-if="isCellEditing(rowData, rowIndex, col) && col.slots.editor"
+                      :slot-fn="col.slots.editor"
+                      :slot-props="{
+                        data: editingCellDraft,
+                        field: col.props.field,
+                        index: rowIndex
+                      }"
+                    />
+
+                    <SncSlotRender
+                      v-else-if="isRowEditing(rowData) && col.slots.editor"
+                      :slot-fn="col.slots.editor"
+                      :slot-props="{
+                        data: getRowEditDraft(rowData, rowIndex),
+                        field: col.props.field,
+                        index: rowIndex
+                      }"
+                    />
+
+                    <SncSlotRender
                       v-else-if="col.slots.body"
                       :slot-fn="col.slots.body"
                       :slot-props="{
@@ -1045,7 +1920,9 @@ const { pt } = usePassThrough<SncDataTablePassThroughSections, SncDataTableProps
               </tr>
 
               <tr
-                v-if="isRowGroupExpanded(rowData) && $slots.expansion && isRowExpanded(rowData, rowIndex)"
+                v-if="
+                  isRowGroupExpanded(rowData) && $slots.expansion && isRowExpanded(rowData, rowIndex)
+                "
                 v-bind="pt('rowExpansion', { class: 'snc-datatable-row-expansion' })"
               >
                 <td :colspan="columns.length">
@@ -1065,6 +1942,17 @@ const { pt } = usePassThrough<SncDataTablePassThroughSections, SncDataTableProps
                 </td>
               </tr>
             </template>
+
+            <tr
+              v-if="isVirtualScroll && virtualWindow.bottomSpacer > 0"
+              aria-hidden="true"
+              class="snc-datatable-virtual-spacer"
+            >
+              <td
+                :colspan="columns.length"
+                :style="{ height: `${virtualWindow.bottomSpacer}px`, padding: 0, border: 0 }"
+              />
+            </tr>
           </template>
 
           <tr v-else v-bind="pt('emptyMessage', { class: 'snc-datatable-empty-message' })">
@@ -1109,7 +1997,7 @@ const { pt } = usePassThrough<SncDataTablePassThroughSections, SncDataTableProps
               v-bind="
                 pt('footerCell', {
                   class: ['snc-datatable-footer-cell', col.props.class, col.props.footerClass],
-                  style: [col.props.style, col.props.footerStyle]
+                  style: getColumnCellStyle(col, col.props.footerStyle)
                 })
               "
             >

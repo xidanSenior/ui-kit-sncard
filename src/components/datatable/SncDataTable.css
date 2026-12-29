@@ -84,6 +84,7 @@
   }
 
   .snc-datatable-header-cell {
+    position: relative;
     text-align: start;
     padding: var(--snc-datatable-header-cell-padding);
     background: var(--snc-datatable-header-cell-background);
@@ -345,6 +346,86 @@
   .snc-datatable-frozen-column-right {
     inset-inline-start: auto;
     inset-inline-end: 0;
+  }
+
+  .snc-datatable-column-resizer {
+    position: absolute;
+    top: 0;
+    inset-inline-end: 0;
+    width: 0.5rem;
+    height: 100%;
+    cursor: col-resize;
+    user-select: none;
+  }
+
+  .snc-datatable-column-resizer-helper {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--snc-primary-color);
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  .snc-datatable-resizable-fit .snc-datatable-table {
+    table-layout: fixed;
+  }
+
+  .snc-datatable-reorderable-column {
+    cursor: grab;
+  }
+
+  .snc-datatable-column-drag-over {
+    box-shadow: inset 2px 0 0 var(--snc-primary-color);
+  }
+
+  .snc-datatable-reorderable-row-handle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    color: var(--snc-text-muted-color);
+    cursor: grab;
+  }
+
+  .snc-datatable-reorderable-row-handle:hover {
+    color: var(--snc-text-color);
+  }
+
+  .snc-datatable-row-drag-over > td {
+    box-shadow: inset 0 2px 0 var(--snc-primary-color);
+  }
+
+  .snc-datatable-cell-editable {
+    cursor: pointer;
+  }
+
+  .snc-datatable-cell-editing {
+    padding-block: 0.25rem;
+  }
+
+  .snc-datatable-row-editor-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .snc-datatable-body-row.snc-datatable-row-contextmenu-selected {
+    background: var(--snc-highlight-focus-background);
+    color: var(--snc-highlight-focus-color);
+  }
+
+  .snc-datatable-frozen-tbody {
+    position: sticky;
+    top: 2.75rem;
+    z-index: 2;
+  }
+
+  .snc-datatable-frozen-row {
+    font-weight: 600;
+    background: var(--snc-datatable-row-group-background);
   }
 
   .snc-datatable-empty-message > td {

@@ -8,7 +8,24 @@ export type SncDataTableSelectionMode = 'single' | 'multiple'
 export type SncDataTableFilterDisplay = 'row' | 'menu'
 export type SncDataTableRowGroupMode = 'subheader' | 'rowspan'
 export type SncDataTablePaginatorPosition = 'top' | 'bottom' | 'both'
+export type SncDataTableEditMode = 'cell' | 'row'
+export type SncDataTableColumnResizeMode = 'fit' | 'expand'
+export type SncDataTableStateStorage = 'session' | 'local'
 export type SncDataTableExpandedRows = Record<string, boolean> | unknown[]
+
+export interface SncDataTableVirtualScrollerOptions {
+  /** Высота одной строки в пикселях. */
+  itemSize: number
+  /** Количество буферных строк сверху и снизу видимой области (по умолчанию 4). */
+  numToleratedItems?: number
+  /** Задержка пересчёта при прокрутке в мс (по умолчанию 0). */
+  delay?: number
+}
+
+export interface SncDataTableExportCSVOptions {
+  /** Экспортировать только выбранные строки. */
+  selectionOnly?: boolean
+}
 
 export type SncDataTablePassThroughSections =
   | 'root'
@@ -20,13 +37,19 @@ export type SncDataTablePassThroughSections =
   | 'thead'
   | 'headerRow'
   | 'headerCell'
+  | 'columnResizer'
   | 'columnHeaderContent'
   | 'columnTitle'
   | 'sortIcon'
   | 'filterRow'
+  | 'frozenTbody'
   | 'tbody'
   | 'bodyRow'
   | 'bodyCell'
+  | 'rowEditorInit'
+  | 'rowEditorSave'
+  | 'rowEditorCancel'
+  | 'rowReorderHandle'
   | 'rowExpansion'
   | 'rowGroupHeader'
   | 'rowGroupHeaderCell'
@@ -60,6 +83,67 @@ export interface SncDataTableRowExpandEvent {
 export interface SncDataTableRowGroupEvent {
   originalEvent: Event
   data: unknown
+}
+
+export interface SncDataTableRowContextMenuEvent {
+  originalEvent: MouseEvent
+  data: unknown
+  index: number
+}
+
+export interface SncDataTableCellEditInitEvent {
+  originalEvent: Event
+  data: unknown
+  field: string
+  index: number
+}
+
+export interface SncDataTableCellEditCompleteEvent {
+  originalEvent: Event
+  data: unknown
+  newData: unknown
+  value: unknown
+  newValue: unknown
+  field: string
+  index: number
+}
+
+export interface SncDataTableCellEditCancelEvent {
+  originalEvent: Event
+  data: unknown
+  field: string
+  index: number
+}
+
+export interface SncDataTableRowEditEvent {
+  originalEvent: Event
+  data: unknown
+  index: number
+}
+
+export interface SncDataTableRowEditSaveEvent {
+  originalEvent: Event
+  data: unknown
+  newData: unknown
+  index: number
+}
+
+export interface SncDataTableColumnResizeEndEvent {
+  element: HTMLElement
+  delta: number
+}
+
+export interface SncDataTableColumnReorderEvent {
+  originalEvent: Event
+  dragIndex: number
+  dropIndex: number
+}
+
+export interface SncDataTableRowReorderEvent {
+  originalEvent: Event
+  dragIndex: number
+  dropIndex: number
+  value: unknown[]
 }
 
 export interface SncDataTableSortEvent {
@@ -145,6 +229,34 @@ export interface SncDataTableProps {
   expandableRowGroups?: boolean
   /** Массив раскрытых значений групп (v-model:expandedRowGroups). */
   expandedRowGroups?: unknown[]
+  /** Режим редактирования данных ('cell' | 'row'). */
+  editMode?: SncDataTableEditMode
+  /** Массив редактируемых строк в режиме editMode="row" (v-model:editingRows). */
+  editingRows?: unknown[]
+  /** Включить изменение ширины колонок мышью. */
+  resizableColumns?: boolean
+  /** Режим изменения ширины колонок ('fit' | 'expand'). */
+  columnResizeMode?: SncDataTableColumnResizeMode
+  /** Включить перетаскивание колонок для изменения порядка. */
+  reorderableColumns?: boolean
+  /** Включить перехват контекстного меню по правому клику на строке. */
+  contextMenu?: boolean
+  /** Строка, для которой открыто контекстное меню (v-model:contextMenuSelection). */
+  contextMenuSelection?: unknown
+  /** Хранилище для сохранения состояния таблицы ('session' | 'local'). */
+  stateStorage?: SncDataTableStateStorage
+  /** Ключ сохранения состояния таблицы в sessionStorage / localStorage. */
+  stateKey?: string
+  /** Разделитель полей при экспорте в CSV (по умолчанию ','). */
+  csvSeparator?: string
+  /** Имя файла при экспорте в CSV без расширения (по умолчанию 'download'). */
+  exportFilename?: string
+  /** Кастомный форматтер значения ячейки при экспорте в CSV. */
+  exportFunction?: (event: { data: unknown; field: string }) => string
+  /** Массив закреплённых сверху строк. */
+  frozenValue?: unknown[]
+  /** Настройки виртуальной прокрутки для больших наборов данных (требует scrollable). */
+  virtualScrollerOptions?: SncDataTableVirtualScrollerOptions
   /** Функция вычисления CSS-классов строки. */
   rowClass?: (data: unknown) => HTMLAttributes['class']
   /** Функция вычисления инлайн-стилей строки. */

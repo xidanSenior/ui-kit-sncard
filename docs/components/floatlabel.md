@@ -80,7 +80,7 @@ import SncFloatLabel from 'ui-kit-sncard/floatlabel'
 ### Варианты: `over`, `in`, `on`
 
 <Demo title="Variants" :code="variantsCode">
-  <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; padding-top: 1rem">
+  <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.5rem; padding-top: 1rem">
     <SncFloatLabel>
       <SncInputText id="fl-over" v-model="overVal" />
       <label for="fl-over">Вариант over</label>

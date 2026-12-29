@@ -16,6 +16,7 @@
 
     display: block;
     position: relative;
+    height: fit-content;
   }
 
   .snc-floatlabel label {

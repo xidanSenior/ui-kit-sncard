@@ -268,4 +268,239 @@ describe('SncDataTable', () => {
     expect(rows[2]?.find('td')?.attributes('rowspan')).toBe('2')
     expect(rows[3]?.findAll('td')).toHaveLength(1)
   })
+
+  it('поддерживает редактирование ячеек (editMode="cell") и строк (editMode="row")', async () => {
+    const completed: Array<{ field: string; newValue: unknown }> = []
+    const cancelled: string[] = []
+
+    const CellEditHost = defineComponent({
+      components: { SncDataTable, SncColumn },
+      setup() {
+        return {
+          items: products.map((p) => ({ ...p })),
+          onComplete: (e: { field: string; newValue: unknown }) => completed.push(e),
+          onCancel: (e: { field: string }) => cancelled.push(e.field)
+        }
+      },
+      template: `
+        <SncDataTable
+          :value="items"
+          data-key="id"
+          edit-mode="cell"
+          @cell-edit-complete="onComplete"
+          @cell-edit-cancel="onCancel"
+        >
+          <SncColumn field="name" header="Название">
+            <template #editor="{ data, field }">
+              <input v-model="data[field]" class="cell-editor-input" />
+            </template>
+          </SncColumn>
+          <SncColumn field="price" header="Цена" />
+        </SncDataTable>
+      `
+    })
+
+    const cellWrapper = mount(CellEditHost)
+    const firstCell = cellWrapper.find('.snc-datatable-body-cell')
+    await firstCell.trigger('click')
+    const editorInput = cellWrapper.find('.cell-editor-input')
+    expect(editorInput.exists()).toBe(true)
+    await editorInput.setValue('Терминал Pro')
+    await firstCell.trigger('keydown.enter')
+    expect(completed).toHaveLength(1)
+    expect(completed[0]).toMatchObject({ field: 'name', newValue: 'Терминал Pro' })
+
+    // Отмена редактирования по Escape
+    await firstCell.trigger('click')
+    await firstCell.trigger('keydown.esc')
+    expect(cancelled).toEqual(['name'])
+
+    // Row edit
+    const editingRows = ref<unknown[]>([])
+    const savedRows: unknown[] = []
+    const RowEditHost = defineComponent({
+      components: { SncDataTable, SncColumn },
+      setup() {
+        return {
+          items: products.map((p) => ({ ...p })),
+          editingRows,
+          onSave: (e: { newData: unknown }) => savedRows.push(e.newData)
+        }
+      },
+      template: `
+        <SncDataTable
+          :value="items"
+          data-key="id"
+          edit-mode="row"
+          v-model:editing-rows="editingRows"
+          @row-edit-save="onSave"
+        >
+          <SncColumn field="name" header="Название">
+            <template #editor="{ data, field }">
+              <input v-model="data[field]" class="row-editor-input" />
+            </template>
+          </SncColumn>
+          <SncColumn row-editor />
+        </SncDataTable>
+      `
+    })
+
+    const rowWrapper = mount(RowEditHost)
+    await rowWrapper.find('.snc-datatable-row-editor-actions button').trigger('click')
+    expect(editingRows.value).toHaveLength(1)
+    await rowWrapper.find('.row-editor-input').setValue('Обновлённый терминал')
+    // Кнопка «Сохранить» — первая среди двух кнопок в активном редакторе
+    await rowWrapper.findAll('.snc-datatable-row-editor-actions button')[0]?.trigger('click')
+    expect(editingRows.value).toHaveLength(0)
+    expect(savedRows[0]).toMatchObject({ id: 1, name: 'Обновлённый терминал' })
+  })
+
+  it('поддерживает resizableColumns, reorder колонок и строк, exportCSV, contextMenu, stateful, frozenValue и virtualScrollerOptions', async () => {
+    const resizeEvents: number[] = []
+    const colReorderEvents: Array<{ dragIndex: number; dropIndex: number }> = []
+    const rowReorderValues: unknown[][] = []
+    const ctxEvents: unknown[] = []
+    const ctxSelection = ref<unknown>(null)
+    const tableRef = ref<InstanceType<typeof SncDataTable> | null>(null)
+
+    const Host = defineComponent({
+      components: { SncDataTable, SncColumn },
+      setup() {
+        return {
+          tableRef,
+          items: products,
+          frozen: [{ id: 99, name: 'Закреплённая позиция', category: 'Итог', price: 99999 }],
+          ctxSelection,
+          onResizeEnd: (e: { delta: number }) => resizeEvents.push(e.delta),
+          onColReorder: (e: { dragIndex: number; dropIndex: number }) =>
+            colReorderEvents.push({ dragIndex: e.dragIndex, dropIndex: e.dropIndex }),
+          onRowReorder: (e: { value: unknown[] }) => rowReorderValues.push(e.value),
+          onCtx: (e: { data: unknown }) => ctxEvents.push(e.data)
+        }
+      },
+      template: `
+        <SncDataTable
+          ref="tableRef"
+          :value="items"
+          :frozen-value="frozen"
+          data-key="id"
+          resizable-columns
+          reorderable-columns
+          context-menu
+          v-model:context-menu-selection="ctxSelection"
+          csv-separator=";"
+          @column-resize-end="onResizeEnd"
+          @column-reorder="onColReorder"
+          @row-reorder="onRowReorder"
+          @row-contextmenu="onCtx"
+        >
+          <SncColumn row-reorder />
+          <SncColumn field="name" header="Название" export-header="Товар" />
+          <SncColumn field="category" header="Категория" />
+          <SncColumn field="price" header="Цена" :exportable="false" />
+        </SncDataTable>
+      `
+    })
+
+    const wrapper = mount(Host)
+
+    // Frozen rows
+    expect(wrapper.find('.snc-datatable-frozen-tbody').text()).toContain('Закреплённая позиция')
+
+    // Column resize
+    const resizer = wrapper.find('.snc-datatable-column-resizer')
+    await resizer.trigger('mousedown', { clientX: 100 })
+    document.dispatchEvent(new MouseEvent('mousemove', { clientX: 140 }))
+    document.dispatchEvent(new MouseEvent('mouseup', { clientX: 140 }))
+    await wrapper.vm.$nextTick()
+    expect(resizeEvents).toEqual([40])
+
+    // Column reorder (переносим 2-ю колонку на место 3-й)
+    const headers = wrapper.findAll('.snc-datatable-header-cell')
+    await headers[1]?.trigger('dragstart')
+    await headers[2]?.trigger('drop')
+    expect(colReorderEvents).toEqual([{ dragIndex: 1, dropIndex: 2 }])
+
+    // Row reorder (переносим первую строку на позицию третьей)
+    const handles = wrapper.findAll('.snc-datatable-reorderable-row-handle')
+    const bodyRows = wrapper.findAll('.snc-datatable-tbody .snc-datatable-body-row')
+    await handles[0]?.trigger('dragstart')
+    await bodyRows[2]?.trigger('drop')
+    expect(rowReorderValues).toHaveLength(1)
+    expect((rowReorderValues[0]![2] as { id: number }).id).toBe(1)
+
+    // Context menu
+    await bodyRows[1]?.trigger('contextmenu')
+    expect(ctxSelection.value).toMatchObject({ id: 2 })
+    expect(ctxEvents[0]).toMatchObject({ id: 2 })
+
+    // Export CSV (с учётом exportable=false и exportHeader)
+    const csv = tableRef.value!.exportCSV()
+    expect(csv).toContain('"Категория";"Товар"')
+    expect(csv).not.toContain('Цена')
+    expect(csv).toContain('"Оборудование";"Терминал A"')
+
+    // Stateful: сохранение сортировки и восстановление при повторном монтировании
+    sessionStorage.removeItem('snc-dt-test-state')
+    const stateWrapper1 = mount({
+      components: { SncDataTable, SncColumn },
+      data: () => ({ items: products }),
+      template: `
+        <SncDataTable :value="items" data-key="id" state-storage="session" state-key="snc-dt-test-state">
+          <SncColumn field="name" header="Имя" sortable />
+          <SncColumn field="price" header="Цена" sortable />
+        </SncDataTable>
+      `
+    })
+    await stateWrapper1.findAll('.snc-datatable-header-cell')[1]?.trigger('click')
+    expect(sessionStorage.getItem('snc-dt-test-state')).toContain('"sortField":"price"')
+
+    const restoredStates: unknown[] = []
+    const stateWrapper2 = mount({
+      components: { SncDataTable, SncColumn },
+      setup() {
+        return {
+          items: products,
+          onRestore: (s: unknown) => restoredStates.push(s)
+        }
+      },
+      template: `
+        <SncDataTable :value="items" data-key="id" state-storage="session" state-key="snc-dt-test-state" @state-restore="onRestore">
+          <SncColumn field="name" header="Имя" sortable />
+          <SncColumn field="price" header="Цена" sortable />
+        </SncDataTable>
+      `
+    })
+    await stateWrapper2.vm.$nextTick()
+    expect(restoredStates).toHaveLength(1)
+    expect(stateWrapper2.findAll('.snc-datatable-body-row')[0]?.text()).toContain('Карта C')
+    sessionStorage.removeItem('snc-dt-test-state')
+
+    // Virtual Scroll: 500 строк, но в DOM рендерится только видимое окно
+    const largeList = Array.from({ length: 500 }, (_, i) => ({
+      id: i + 1,
+      name: `Строка ${i + 1}`
+    }))
+    const virtualWrapper = mount({
+      components: { SncDataTable, SncColumn },
+      data: () => ({ items: largeList }),
+      template: `
+        <SncDataTable
+          :value="items"
+          data-key="id"
+          scrollable
+          scroll-height="200px"
+          :virtual-scroller-options="{ itemSize: 40, numToleratedItems: 2 }"
+        >
+          <SncColumn field="id" header="ID" />
+          <SncColumn field="name" header="Название" />
+        </SncDataTable>
+      `
+    })
+    await virtualWrapper.vm.$nextTick()
+    const renderedCount = virtualWrapper.findAll('.snc-datatable-body-row').length
+    expect(renderedCount).toBeGreaterThan(0)
+    expect(renderedCount).toBeLessThan(30)
+    expect(virtualWrapper.find('.snc-datatable-virtual-spacer').exists()).toBe(true)
+  })
 })

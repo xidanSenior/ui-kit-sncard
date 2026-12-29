@@ -10,7 +10,15 @@ export type {
   SncSortMeta
 } from '../../utils/filters'
 export type {
+  SncDataTableCellEditCancelEvent,
+  SncDataTableCellEditCompleteEvent,
+  SncDataTableCellEditInitEvent,
+  SncDataTableColumnReorderEvent,
+  SncDataTableColumnResizeEndEvent,
+  SncDataTableColumnResizeMode,
+  SncDataTableEditMode,
   SncDataTableExpandedRows,
+  SncDataTableExportCSVOptions,
   SncDataTableFilterDisplay,
   SncDataTableFilterEvent,
   SncDataTablePageEvent,
@@ -18,11 +26,17 @@ export type {
   SncDataTablePassThroughSections,
   SncDataTableProps,
   SncDataTableRowClickEvent,
+  SncDataTableRowContextMenuEvent,
+  SncDataTableRowEditEvent,
+  SncDataTableRowEditSaveEvent,
   SncDataTableRowExpandEvent,
   SncDataTableRowGroupEvent,
   SncDataTableRowGroupMode,
+  SncDataTableRowReorderEvent,
   SncDataTableRowSelectEvent,
   SncDataTableSelectionMode,
   SncDataTableSortEvent,
-  SncDataTableSortMode
+  SncDataTableSortMode,
+  SncDataTableStateStorage,
+  SncDataTableVirtualScrollerOptions
 } from './types'

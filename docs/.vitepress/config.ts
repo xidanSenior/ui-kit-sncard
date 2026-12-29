@@ -1,6 +1,6 @@
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { defineConfig } from 'vitepress'
+import { defineConfig, postcssIsolateStyles } from 'vitepress'
 
 const configDir = dirname(fileURLToPath(import.meta.url))
 const rootDir = resolve(configDir, '../..')
@@ -14,6 +14,15 @@ export default defineConfig({
   lastUpdated: true,
   cleanUrls: true,
   vite: {
+    css: {
+      postcss: {
+        plugins: [
+          postcssIsolateStyles({
+            includeFiles: [/vp-doc\.css/]
+          })
+        ]
+      }
+    },
     resolve: {
       alias: {
         '@': resolve(rootDir, 'src'),
