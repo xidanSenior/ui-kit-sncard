@@ -189,5 +189,20 @@
     --snc-overlay-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.35);
     --snc-mask-background: rgba(0, 0, 0, 0.6);
     --snc-mask-color: var(--snc-surface-200);
+
+    /* Focus ring и производные компонентные токены для локального dark mode */
+    --snc-focus-ring-color: var(--snc-primary-color);
+    --snc-card-background: var(--snc-content-background);
+    --snc-datatable-border-color: var(--snc-content-border-color);
+    --snc-datepicker-dropdown-border-color: var(--snc-form-field-border-color);
+    --snc-floatlabel-color: var(--snc-form-field-placeholder-color);
+    --snc-inputtext-background: var(--snc-form-field-background);
+    --snc-inputtext-border-color: var(--snc-form-field-border-color);
+    --snc-inputtext-color: var(--snc-form-field-color);
+    --snc-inputtext-focus-border-color: var(--snc-form-field-focus-border-color);
+    --snc-inputtext-invalid-border-color: var(--snc-form-field-invalid-border-color);
+    --snc-popover-background: var(--snc-overlay-background);
+    --snc-popover-border-color: var(--snc-overlay-border-color);
+    --snc-toolbar-border-color: var(--snc-content-border-color);
   }
 }

@@ -19,6 +19,7 @@ export type {
   SncDataTableProps,
   SncDataTableRowClickEvent,
   SncDataTableRowExpandEvent,
+  SncDataTableRowGroupEvent,
   SncDataTableRowGroupMode,
   SncDataTableRowSelectEvent,
   SncDataTableSelectionMode,

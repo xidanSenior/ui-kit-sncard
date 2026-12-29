@@ -71,18 +71,25 @@
     background: var(--snc-checkbox-filled-background);
   }
 
-  .snc-checkbox:not(.snc-disabled):has(.snc-checkbox-input:hover) .snc-checkbox-box {
+  .snc-checkbox:not(.snc-disabled):not(.snc-invalid):has(.snc-checkbox-input:hover)
+    .snc-checkbox-box {
     border-color: var(--snc-checkbox-hover-border-color);
   }
 
-  .snc-checkbox-checked .snc-checkbox-box,
-  .snc-checkbox-indeterminate .snc-checkbox-box {
+  .snc-checkbox.snc-checkbox-checked .snc-checkbox-box,
+  .snc-checkbox.snc-checkbox-indeterminate .snc-checkbox-box {
     border-color: var(--snc-checkbox-checked-border-color);
     background: var(--snc-checkbox-checked-background);
   }
 
-  .snc-checkbox-checked:not(.snc-disabled):has(.snc-checkbox-input:hover) .snc-checkbox-box,
-  .snc-checkbox-indeterminate:not(.snc-disabled):has(.snc-checkbox-input:hover) .snc-checkbox-box {
+  .snc-checkbox.snc-checkbox-checked:not(.snc-disabled):not(.snc-invalid):has(
+      .snc-checkbox-input:hover
+    )
+    .snc-checkbox-box,
+  .snc-checkbox.snc-checkbox-indeterminate:not(.snc-disabled):not(.snc-invalid):has(
+      .snc-checkbox-input:hover
+    )
+    .snc-checkbox-box {
     border-color: var(--snc-checkbox-checked-hover-border-color);
     background: var(--snc-checkbox-checked-hover-background);
   }

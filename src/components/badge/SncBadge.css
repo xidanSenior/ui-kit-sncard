@@ -37,6 +37,8 @@
 
   [data-snc-theme='dark'],
   .snc-dark {
+    --snc-badge-primary-background: var(--snc-primary-color);
+    --snc-badge-primary-color: var(--snc-primary-contrast-color);
     --snc-badge-secondary-background: var(--snc-surface-800);
     --snc-badge-secondary-color: var(--snc-surface-300);
     --snc-badge-success-background: var(--snc-green-400);

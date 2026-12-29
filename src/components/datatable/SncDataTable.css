@@ -17,6 +17,7 @@
     --snc-datatable-row-selected-background: var(--snc-highlight-background);
     --snc-datatable-row-selected-color: var(--snc-highlight-color);
     --snc-datatable-row-striped-background: var(--snc-surface-50);
+    --snc-datatable-row-group-background: var(--snc-surface-50);
     --snc-datatable-row-toggle-button-size: 1.75rem;
     --snc-datatable-footer-background: var(--snc-content-background);
     --snc-datatable-footer-color: var(--snc-text-color);
@@ -319,8 +320,31 @@
   .snc-datatable-row-group-footer > td {
     padding: 0.625rem 1rem;
     font-weight: 600;
-    background: var(--snc-surface-50);
+    background: var(--snc-datatable-row-group-background);
     border-bottom: 1px solid var(--snc-datatable-border-color);
+  }
+
+  .snc-datatable-row-group-header-content {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .snc-datatable-frozen-column {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    background: inherit;
+  }
+
+  .snc-datatable-header-cell.snc-datatable-frozen-column {
+    z-index: 3;
+    background: var(--snc-datatable-header-cell-background);
+  }
+
+  .snc-datatable-frozen-column-right {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
   }
 
   .snc-datatable-empty-message > td {
@@ -336,5 +360,11 @@
 
   .snc-datatable-paginator-bottom {
     border-top: 1px solid var(--snc-datatable-border-color);
+  }
+
+  [data-snc-theme='dark'] .snc-datatable,
+  .snc-dark .snc-datatable {
+    --snc-datatable-row-striped-background: var(--snc-surface-800);
+    --snc-datatable-row-group-background: var(--snc-surface-800);
   }
 }

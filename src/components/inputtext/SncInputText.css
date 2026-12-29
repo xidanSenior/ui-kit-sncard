@@ -41,7 +41,7 @@
     color: var(--snc-inputtext-placeholder-color);
   }
 
-  .snc-inputtext:enabled:hover {
+  .snc-inputtext:enabled:not(.snc-invalid):hover {
     border-color: var(--snc-inputtext-hover-border-color);
   }
 

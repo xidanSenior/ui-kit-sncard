@@ -67,16 +67,19 @@
     background: var(--snc-radiobutton-filled-background);
   }
 
-  .snc-radiobutton:not(.snc-disabled):has(.snc-radiobutton-input:hover) .snc-radiobutton-box {
+  .snc-radiobutton:not(.snc-disabled):not(.snc-invalid):has(.snc-radiobutton-input:hover)
+    .snc-radiobutton-box {
     border-color: var(--snc-radiobutton-hover-border-color);
   }
 
-  .snc-radiobutton-checked .snc-radiobutton-box {
+  .snc-radiobutton.snc-radiobutton-checked .snc-radiobutton-box {
     border-color: var(--snc-radiobutton-checked-border-color);
     background: var(--snc-radiobutton-checked-background);
   }
 
-  .snc-radiobutton-checked:not(.snc-disabled):has(.snc-radiobutton-input:hover)
+  .snc-radiobutton.snc-radiobutton-checked:not(.snc-disabled):not(.snc-invalid):has(
+      .snc-radiobutton-input:hover
+    )
     .snc-radiobutton-box {
     border-color: var(--snc-radiobutton-checked-hover-border-color);
     background: var(--snc-radiobutton-checked-hover-background);

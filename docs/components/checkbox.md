@@ -69,7 +69,17 @@ import SncCheckbox from 'ui-kit-sncard/checkbox'
 <SncPlayground component-name="SncCheckbox" :controls="playgroundControls">
   <template #default="{ values }">
     <div style="display: flex; align-items: center; gap: 0.5rem">
-      <SncCheckbox v-model="playgroundVal" input-id="cb-pg" binary :size="(values.size || undefined) as any" :variant="values.variant as any" :indeterminate="Boolean(values.indeterminate)" :invalid="Boolean(values.invalid)" :disabled="Boolean(values.disabled)" />
+      <SncCheckbox
+        v-model="playgroundVal"
+        input-id="cb-pg"
+        binary
+        :size="(values.size || undefined) as any"
+        :variant="values.variant as any"
+        :indeterminate="Boolean(values.indeterminate)"
+        :invalid="Boolean(values.invalid)"
+        :disabled="Boolean(values.disabled)"
+        @update:indeterminate="values.indeterminate = $event"
+      />
       <label for="cb-pg">Включить опцию</label>
     </div>
   </template>

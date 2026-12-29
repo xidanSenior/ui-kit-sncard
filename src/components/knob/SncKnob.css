@@ -48,4 +48,9 @@
     font-size: 1.3rem;
     font-weight: 500;
   }
+
+  [data-snc-theme='dark'] .snc-knob,
+  .snc-dark .snc-knob {
+    --snc-knob-range-background: var(--snc-surface-700);
+  }
 }

@@ -13,6 +13,7 @@
     --snc-treeselect-padding-x: var(--snc-form-field-padding-x);
     --snc-treeselect-padding-y: var(--snc-form-field-padding-y);
     --snc-treeselect-dropdown-width: 2.5rem;
+    --snc-treeselect-chip-background: var(--snc-surface-100);
 
     box-sizing: border-box;
     display: inline-flex;
@@ -30,7 +31,7 @@
       border-color var(--snc-form-field-transition-duration);
   }
 
-  .snc-treeselect:not(.snc-disabled):hover {
+  .snc-treeselect:not(.snc-disabled):not(.snc-invalid):hover {
     border-color: var(--snc-treeselect-hover-border-color);
   }
 
@@ -92,7 +93,7 @@
     gap: 0.375rem;
     padding: 0.125rem 0.5rem;
     border-radius: var(--snc-radius-md);
-    background: var(--snc-surface-100);
+    background: var(--snc-treeselect-chip-background);
     color: var(--snc-text-color);
     font-size: 0.875rem;
     line-height: 1.4;
@@ -170,5 +171,10 @@
 
   .snc-treeselect-tree-container {
     overflow: auto;
+  }
+
+  [data-snc-theme='dark'] .snc-treeselect,
+  .snc-dark .snc-treeselect {
+    --snc-treeselect-chip-background: var(--snc-surface-800);
   }
 }

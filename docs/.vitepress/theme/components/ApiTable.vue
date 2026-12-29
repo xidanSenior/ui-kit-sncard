@@ -67,7 +67,7 @@ const activeTab = ref<TabKey>('props')
       </div>
     </div>
 
-    <div class="snc-api-body">
+    <div class="snc-api-body vp-raw">
       <template v-if="activeTab === 'props'">
         <table v-if="meta && meta.props.length > 0" class="snc-api-table">
           <thead>

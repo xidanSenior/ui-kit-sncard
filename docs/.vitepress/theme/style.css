@@ -4,6 +4,7 @@
   --vp-c-brand-2: #059669;
   --vp-c-brand-3: #047857;
   --vp-c-brand-soft: rgba(16, 185, 129, 0.14);
+  --vp-layout-max-width: 1720px;
 }
 
 .dark {
@@ -13,12 +14,52 @@
   --vp-c-brand-soft: rgba(52, 211, 153, 0.16);
 }
 
+/* Увеличенный контейнер документации по аналогии с PrimeVue 4 */
+.VPDoc .container {
+  max-width: 100% !important;
+}
+
+.VPDoc .content {
+  max-width: 100% !important;
+}
+
+.VPDoc .content-container,
+.VPDoc.has-aside .content-container {
+  max-width: 1120px !important;
+}
+
+@media (min-width: 1280px) {
+  .VPDoc .aside {
+    max-width: 240px;
+    padding-left: 24px;
+  }
+}
+
+/* Минимальный сброс внутри .vp-raw в низком слое, чтобы не перебивать @layer snc-ui */
+@layer __vitepress_base {
+  .snc-doc-stage,
+  .snc-doc-stage *,
+  .snc-doc-stage *::before,
+  .snc-doc-stage *::after {
+    box-sizing: border-box;
+  }
+
+  .snc-doc-stage {
+    font-family: var(--vp-font-family-base);
+    line-height: 1.5;
+  }
+
+  .snc-api-body table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+}
+
 /* Общие стили блоков Demo / Playground / ApiTable */
 .snc-doc-card {
   margin: 1.25rem 0;
   border: 1px solid var(--vp-c-divider);
   border-radius: 10px;
-  overflow: hidden;
   background: var(--vp-c-bg);
 }
 
@@ -29,6 +70,7 @@
   gap: 0.75rem;
   padding: 0.625rem 1rem;
   border-bottom: 1px solid var(--vp-c-divider);
+  border-radius: 9px 9px 0 0;
   background: var(--vp-c-bg-soft);
   flex-wrap: wrap;
 }
@@ -43,6 +85,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 .snc-doc-btn {
@@ -83,8 +126,13 @@
     color 150ms ease;
 }
 
+.snc-doc-card > .snc-doc-stage:last-child {
+  border-radius: 0 0 9px 9px;
+}
+
 .snc-doc-code {
   border-top: 1px solid var(--vp-c-divider);
+  border-radius: 0 0 9px 9px;
   background: var(--vp-c-bg-alt);
   padding: 1rem;
   overflow-x: auto;
@@ -134,4 +182,13 @@
   align-items: center;
   gap: 0.5rem;
   padding-top: 1.25rem;
+}
+
+.snc-api-body code {
+  border-radius: 4px;
+  padding: 0.15rem 0.35rem;
+  background: var(--vp-code-bg);
+  color: var(--vp-code-color);
+  font-size: 0.84em;
+  font-family: var(--vp-font-family-mono);
 }

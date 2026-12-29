@@ -12,6 +12,13 @@
     --snc-panel-footer-padding: 0 1.125rem 1.125rem 1.125rem;
   }
 
+  [data-snc-theme='dark'],
+  .snc-dark {
+    --snc-panel-background: var(--snc-content-background);
+    --snc-panel-border-color: var(--snc-content-border-color);
+    --snc-panel-color: var(--snc-content-color);
+  }
+
   .snc-panel {
     border: 1px solid var(--snc-panel-border-color);
     border-radius: var(--snc-panel-border-radius);

@@ -34,7 +34,7 @@
       border-color var(--snc-form-field-transition-duration);
   }
 
-  .snc-multiselect:not(.snc-disabled):hover {
+  .snc-multiselect:not(.snc-disabled):not(.snc-invalid):hover {
     border-color: var(--snc-multiselect-hover-border-color);
   }
 

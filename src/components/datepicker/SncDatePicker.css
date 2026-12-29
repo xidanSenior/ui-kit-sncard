@@ -1,21 +1,9 @@
 @layer snc-ui {
   .snc-datepicker {
-    --snc-datepicker-panel-background: var(--snc-overlay-background);
-    --snc-datepicker-panel-border-color: var(--snc-overlay-border-color);
-    --snc-datepicker-panel-border-radius: var(--snc-overlay-border-radius);
-    --snc-datepicker-panel-color: var(--snc-text-color);
-    --snc-datepicker-panel-shadow: var(--snc-overlay-shadow);
-    --snc-datepicker-panel-padding: 0.75rem;
     --snc-datepicker-dropdown-width: 2.5rem;
     --snc-datepicker-dropdown-background: var(--snc-surface-100);
     --snc-datepicker-dropdown-hover-background: var(--snc-surface-200);
     --snc-datepicker-dropdown-color: var(--snc-surface-600);
-    --snc-datepicker-today-background: var(--snc-surface-200);
-    --snc-datepicker-today-color: var(--snc-surface-900);
-    --snc-datepicker-date-selected-background: var(--snc-primary-color);
-    --snc-datepicker-date-selected-color: var(--snc-primary-contrast-color);
-    --snc-datepicker-date-range-selected-background: var(--snc-highlight-background);
-    --snc-datepicker-date-range-selected-color: var(--snc-highlight-color);
 
     display: inline-flex;
     position: relative;
@@ -91,6 +79,19 @@
   }
 
   .snc-datepicker-panel {
+    --snc-datepicker-panel-background: var(--snc-overlay-background);
+    --snc-datepicker-panel-border-color: var(--snc-overlay-border-color);
+    --snc-datepicker-panel-border-radius: var(--snc-overlay-border-radius);
+    --snc-datepicker-panel-color: var(--snc-text-color);
+    --snc-datepicker-panel-shadow: var(--snc-overlay-shadow);
+    --snc-datepicker-panel-padding: 0.75rem;
+    --snc-datepicker-today-background: var(--snc-surface-200);
+    --snc-datepicker-today-color: var(--snc-surface-900);
+    --snc-datepicker-date-selected-background: var(--snc-primary-color);
+    --snc-datepicker-date-selected-color: var(--snc-primary-contrast-color);
+    --snc-datepicker-date-range-selected-background: var(--snc-highlight-background);
+    --snc-datepicker-date-range-selected-color: var(--snc-highlight-color);
+
     box-sizing: border-box;
     background: var(--snc-datepicker-panel-background);
     color: var(--snc-datepicker-panel-color);
@@ -333,6 +334,10 @@
     --snc-datepicker-dropdown-background: var(--snc-surface-800);
     --snc-datepicker-dropdown-hover-background: var(--snc-surface-700);
     --snc-datepicker-dropdown-color: var(--snc-surface-300);
+  }
+
+  [data-snc-theme='dark'] .snc-datepicker-panel,
+  .snc-dark .snc-datepicker-panel {
     --snc-datepicker-today-background: var(--snc-surface-700);
     --snc-datepicker-today-color: var(--snc-surface-0);
   }

@@ -23,6 +23,19 @@ const theme: Theme = {
     app.component('Playground', SncPlayground)
     app.component('ApiTable', ApiTable)
     app.component('IconCatalog', IconCatalog)
+
+    // Синхронизируем класс .dark VitePress с темой библиотеки (.snc-dark / data-snc-theme)
+    if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+      const root = document.documentElement
+      const syncTheme = () => {
+        const dark = root.classList.contains('dark')
+        root.classList.toggle('snc-dark', dark)
+        root.setAttribute('data-snc-theme', dark ? 'dark' : 'light')
+      }
+      syncTheme()
+      const observer = new MutationObserver(syncTheme)
+      observer.observe(root, { attributes: true, attributeFilter: ['class'] })
+    }
   }
 }
 

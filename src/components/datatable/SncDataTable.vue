@@ -35,6 +35,7 @@ import type {
   SncDataTableProps,
   SncDataTableRowClickEvent,
   SncDataTableRowExpandEvent,
+  SncDataTableRowGroupEvent,
   SncDataTableRowSelectEvent,
   SncDataTableSortEvent
 } from './types'
@@ -59,7 +60,8 @@ const props = withDefaults(defineProps<SncDataTableProps>(), {
   sortMode: 'single',
   removableSort: false,
   filterDisplay: 'row',
-  metaKeySelection: false
+  metaKeySelection: false,
+  expandableRowGroups: false
 })
 
 const emit = defineEmits<{
@@ -71,6 +73,7 @@ const emit = defineEmits<{
   'update:filters': [filters: SncDataTableFilters]
   'update:selection': [selection: unknown]
   'update:expandedRows': [rows: SncDataTableExpandedRows]
+  'update:expandedRowGroups': [groups: unknown[]]
   page: [event: SncPaginatorPageState]
   sort: [event: SncDataTableSortEvent]
   filter: [event: SncDataTableFilterEvent]
@@ -82,6 +85,8 @@ const emit = defineEmits<{
   'row-unselect-all': [event: { originalEvent: Event }]
   'row-expand': [event: SncDataTableRowExpandEvent]
   'row-collapse': [event: SncDataTableRowExpandEvent]
+  'rowgroup-expand': [event: SncDataTableRowGroupEvent]
+  'rowgroup-collapse': [event: SncDataTableRowGroupEvent]
 }>()
 
 const slots = useSlots()
@@ -460,22 +465,83 @@ function toggleRowExpansion(event: Event, rowData: unknown, index: number): void
   }
 }
 
-// --- Группировка строк (rowGroupMode="subheader") ---
+// --- Группировка строк (rowGroupMode="subheader" | "rowspan") ---
+
+const primaryGroupField = computed<string | undefined>(() =>
+  Array.isArray(props.groupRowsBy) ? props.groupRowsBy[0] : props.groupRowsBy
+)
+
+function isRowspanColumn(col: ParsedColumn): boolean {
+  if (props.rowGroupMode !== 'rowspan' || !props.groupRowsBy || !col.props.field) return false
+  if (Array.isArray(props.groupRowsBy)) {
+    return props.groupRowsBy.includes(col.props.field)
+  }
+  return props.groupRowsBy === col.props.field
+}
+
+function shouldRenderRowspanCell(rowIndex: number, col: ParsedColumn): boolean {
+  if (!isRowspanColumn(col)) return true
+  if (rowIndex === 0) return true
+  const prevVal = resolveFieldData(visibleRows.value[rowIndex - 1], col.props.field)
+  const currVal = resolveFieldData(visibleRows.value[rowIndex], col.props.field)
+  return prevVal !== currVal
+}
+
+function calculateRowGroupSize(rowIndex: number, col: ParsedColumn): number | undefined {
+  if (!isRowspanColumn(col)) return undefined
+  const currVal = resolveFieldData(visibleRows.value[rowIndex], col.props.field)
+  let count = 1
+  for (let i = rowIndex + 1; i < visibleRows.value.length; i++) {
+    if (resolveFieldData(visibleRows.value[i], col.props.field) === currVal) {
+      count++
+    } else {
+      break
+    }
+  }
+  return count
+}
 
 function shouldRenderGroupHeader(index: number): boolean {
-  if (props.rowGroupMode !== 'subheader' || !props.groupRowsBy) return false
+  const field = primaryGroupField.value
+  if (props.rowGroupMode !== 'subheader' || !field) return false
   if (index === 0) return true
-  const prevVal = resolveFieldData(visibleRows.value[index - 1], props.groupRowsBy)
-  const currVal = resolveFieldData(visibleRows.value[index], props.groupRowsBy)
+  const prevVal = resolveFieldData(visibleRows.value[index - 1], field)
+  const currVal = resolveFieldData(visibleRows.value[index], field)
   return prevVal !== currVal
 }
 
 function shouldRenderGroupFooter(index: number): boolean {
-  if (props.rowGroupMode !== 'subheader' || !props.groupRowsBy || !slots.groupfooter) return false
+  const field = primaryGroupField.value
+  if (props.rowGroupMode !== 'subheader' || !field || !slots.groupfooter) return false
   if (index === visibleRows.value.length - 1) return true
-  const currVal = resolveFieldData(visibleRows.value[index], props.groupRowsBy)
-  const nextVal = resolveFieldData(visibleRows.value[index + 1], props.groupRowsBy)
+  const currVal = resolveFieldData(visibleRows.value[index], field)
+  const nextVal = resolveFieldData(visibleRows.value[index + 1], field)
   return currVal !== nextVal
+}
+
+function isRowGroupExpanded(rowData: unknown): boolean {
+  if (props.rowGroupMode !== 'subheader' || !props.expandableRowGroups) return true
+  const field = primaryGroupField.value
+  if (!field) return true
+  const groupVal = resolveFieldData(rowData, field)
+  return Array.isArray(props.expandedRowGroups) && props.expandedRowGroups.includes(groupVal)
+}
+
+function toggleRowGroup(event: Event, rowData: unknown): void {
+  const field = primaryGroupField.value
+  if (!field) return
+  const groupVal = resolveFieldData(rowData, field)
+  const current = Array.isArray(props.expandedRowGroups) ? [...props.expandedRowGroups] : []
+  const idx = current.indexOf(groupVal)
+  if (idx >= 0) {
+    current.splice(idx, 1)
+    emit('update:expandedRowGroups', current)
+    emit('rowgroup-collapse', { originalEvent: event, data: groupVal })
+  } else {
+    current.push(groupVal)
+    emit('update:expandedRowGroups', current)
+    emit('rowgroup-expand', { originalEvent: event, data: groupVal })
+  }
 }
 
 // --- Пагинация ---
@@ -676,7 +742,9 @@ const { pt } = usePassThrough<SncDataTablePassThroughSections, SncDataTableProps
                     {
                       'snc-datatable-sortable-column': col.props.sortable,
                       'snc-datatable-column-sorted': getColumnSortOrder(col) !== 0,
-                      'snc-datatable-frozen-column': col.props.frozen
+                      'snc-datatable-frozen-column': col.props.frozen,
+                      'snc-datatable-frozen-column-right':
+                        col.props.frozen && col.props.alignFrozen === 'right'
                     }
                   ],
                   style: [col.props.style, col.props.headerStyle]
@@ -829,14 +897,38 @@ const { pt } = usePassThrough<SncDataTablePassThroughSections, SncDataTableProps
                 v-if="shouldRenderGroupHeader(rowIndex)"
                 v-bind="pt('rowGroupHeader', { class: 'snc-datatable-row-group-header' })"
               >
-                <td :colspan="columns.length">
-                  <slot name="groupheader" :data="rowData" :index="rowIndex">
-                    {{ resolveFieldData(rowData, groupRowsBy) }}
-                  </slot>
+                <td
+                  :colspan="columns.length"
+                  v-bind="pt('rowGroupHeaderCell', { class: 'snc-datatable-row-group-header-cell' })"
+                >
+                  <div class="snc-datatable-row-group-header-content">
+                    <button
+                      v-if="expandableRowGroups"
+                      type="button"
+                      :aria-expanded="isRowGroupExpanded(rowData)"
+                      :aria-label="
+                        isRowGroupExpanded(rowData)
+                          ? locale.aria.collapseRow
+                          : locale.aria.expandRow
+                      "
+                      v-bind="pt('rowGroupToggler', { class: 'snc-datatable-row-toggle-button' })"
+                      @click="toggleRowGroup($event, rowData)"
+                    >
+                      <SncIcon
+                        :icon="
+                          isRowGroupExpanded(rowData) ? SncIconChevronDown : SncIconChevronRight
+                        "
+                      />
+                    </button>
+                    <slot name="groupheader" :data="rowData" :index="rowIndex">
+                      {{ resolveFieldData(rowData, primaryGroupField) }}
+                    </slot>
+                  </div>
                 </td>
               </tr>
 
               <tr
+                v-if="isRowGroupExpanded(rowData)"
                 v-bind="
                   pt(
                     'bodyRow',
@@ -857,97 +949,103 @@ const { pt } = usePassThrough<SncDataTablePassThroughSections, SncDataTableProps
                 @click="onRowClick($event, rowData, rowIndex)"
                 @dblclick="onRowDblClick($event, rowData, rowIndex)"
               >
-                <td
-                  v-for="col in columns"
-                  :key="col.key"
-                  v-bind="
-                    pt(
-                      'bodyCell',
-                      {
-                        class: [
-                          'snc-datatable-body-cell',
-                          col.props.class,
-                          col.props.bodyClass,
-                          { 'snc-datatable-frozen-column': col.props.frozen }
-                        ],
-                        style: [col.props.style, col.props.bodyStyle]
-                      },
-                      { data: rowData, index: rowIndex, column: col.props }
-                    )
-                  "
-                >
-                  <button
-                    v-if="col.props.expander"
-                    type="button"
-                    class="snc-datatable-row-toggle-button"
-                    :aria-expanded="isRowExpanded(rowData, rowIndex)"
-                    :aria-label="
-                      isRowExpanded(rowData, rowIndex)
-                        ? locale.aria.collapseRow
-                        : locale.aria.expandRow
+                <template v-for="col in columns" :key="col.key">
+                  <td
+                    v-if="shouldRenderRowspanCell(rowIndex, col)"
+                    :rowspan="calculateRowGroupSize(rowIndex, col)"
+                    v-bind="
+                      pt(
+                        'bodyCell',
+                        {
+                          class: [
+                            'snc-datatable-body-cell',
+                            col.props.class,
+                            col.props.bodyClass,
+                            {
+                              'snc-datatable-frozen-column': col.props.frozen,
+                              'snc-datatable-frozen-column-right':
+                                col.props.frozen && col.props.alignFrozen === 'right'
+                            }
+                          ],
+                          style: [col.props.style, col.props.bodyStyle]
+                        },
+                        { data: rowData, index: rowIndex, column: col.props }
+                      )
                     "
-                    @click="toggleRowExpansion($event, rowData, rowIndex)"
                   >
-                    <SncIcon
-                      :icon="
-                        isRowExpanded(rowData, rowIndex) ? SncIconChevronDown : SncIconChevronRight
+                    <button
+                      v-if="col.props.expander"
+                      type="button"
+                      class="snc-datatable-row-toggle-button"
+                      :aria-expanded="isRowExpanded(rowData, rowIndex)"
+                      :aria-label="
+                        isRowExpanded(rowData, rowIndex)
+                          ? locale.aria.collapseRow
+                          : locale.aria.expandRow
                       "
+                      @click="toggleRowExpansion($event, rowData, rowIndex)"
+                    >
+                      <SncIcon
+                        :icon="
+                          isRowExpanded(rowData, rowIndex) ? SncIconChevronDown : SncIconChevronRight
+                        "
+                      />
+                    </button>
+
+                    <button
+                      v-else-if="col.props.selectionMode === 'multiple'"
+                      type="button"
+                      role="checkbox"
+                      :aria-checked="isRowSelected(rowData) ? 'true' : 'false'"
+                      :aria-label="
+                        isRowSelected(rowData) ? locale.aria.unselectRow : locale.aria.selectRow
+                      "
+                      class="snc-datatable-checkbox"
+                      :class="{ 'snc-datatable-checkbox-checked': isRowSelected(rowData) }"
+                      @click.stop="toggleRowSelection($event, rowData, rowIndex, true)"
+                    >
+                      <SncIcon
+                        v-if="isRowSelected(rowData)"
+                        :icon="SncIconCheck"
+                        :size="12"
+                        :stroke-width="3"
+                      />
+                    </button>
+
+                    <button
+                      v-else-if="col.props.selectionMode === 'single'"
+                      type="button"
+                      role="radio"
+                      :aria-checked="isRowSelected(rowData) ? 'true' : 'false'"
+                      :aria-label="
+                        isRowSelected(rowData) ? locale.aria.unselectRow : locale.aria.selectRow
+                      "
+                      class="snc-datatable-radiobutton"
+                      :class="{ 'snc-datatable-radiobutton-checked': isRowSelected(rowData) }"
+                      @click.stop="toggleRowSelection($event, rowData, rowIndex, true)"
+                    >
+                      <span v-if="isRowSelected(rowData)" class="snc-datatable-radiobutton-dot" />
+                    </button>
+
+                    <SncSlotRender
+                      v-else-if="col.slots.body"
+                      :slot-fn="col.slots.body"
+                      :slot-props="{
+                        data: rowData,
+                        field: col.props.field,
+                        index: rowIndex
+                      }"
                     />
-                  </button>
 
-                  <button
-                    v-else-if="col.props.selectionMode === 'multiple'"
-                    type="button"
-                    role="checkbox"
-                    :aria-checked="isRowSelected(rowData) ? 'true' : 'false'"
-                    :aria-label="
-                      isRowSelected(rowData) ? locale.aria.selectRow : locale.aria.unselectRow
-                    "
-                    class="snc-datatable-checkbox"
-                    :class="{ 'snc-datatable-checkbox-checked': isRowSelected(rowData) }"
-                    @click.stop="toggleRowSelection($event, rowData, rowIndex, true)"
-                  >
-                    <SncIcon
-                      v-if="isRowSelected(rowData)"
-                      :icon="SncIconCheck"
-                      :size="12"
-                      :stroke-width="3"
-                    />
-                  </button>
-
-                  <button
-                    v-else-if="col.props.selectionMode === 'single'"
-                    type="button"
-                    role="radio"
-                    :aria-checked="isRowSelected(rowData) ? 'true' : 'false'"
-                    :aria-label="
-                      isRowSelected(rowData) ? locale.aria.selectRow : locale.aria.unselectRow
-                    "
-                    class="snc-datatable-radiobutton"
-                    :class="{ 'snc-datatable-radiobutton-checked': isRowSelected(rowData) }"
-                    @click.stop="toggleRowSelection($event, rowData, rowIndex, true)"
-                  >
-                    <span v-if="isRowSelected(rowData)" class="snc-datatable-radiobutton-dot" />
-                  </button>
-
-                  <SncSlotRender
-                    v-else-if="col.slots.body"
-                    :slot-fn="col.slots.body"
-                    :slot-props="{
-                      data: rowData,
-                      field: col.props.field,
-                      index: rowIndex
-                    }"
-                  />
-
-                  <template v-else>
-                    {{ resolveFieldData(rowData, col.props.field) }}
-                  </template>
-                </td>
+                    <template v-else>
+                      {{ resolveFieldData(rowData, col.props.field) }}
+                    </template>
+                  </td>
+                </template>
               </tr>
 
               <tr
-                v-if="$slots.expansion && isRowExpanded(rowData, rowIndex)"
+                v-if="isRowGroupExpanded(rowData) && $slots.expansion && isRowExpanded(rowData, rowIndex)"
                 v-bind="pt('rowExpansion', { class: 'snc-datatable-row-expansion' })"
               >
                 <td :colspan="columns.length">
@@ -956,10 +1054,13 @@ const { pt } = usePassThrough<SncDataTablePassThroughSections, SncDataTableProps
               </tr>
 
               <tr
-                v-if="shouldRenderGroupFooter(rowIndex)"
+                v-if="isRowGroupExpanded(rowData) && shouldRenderGroupFooter(rowIndex)"
                 v-bind="pt('rowGroupFooter', { class: 'snc-datatable-row-group-footer' })"
               >
-                <td :colspan="columns.length">
+                <td
+                  :colspan="columns.length"
+                  v-bind="pt('rowGroupFooterCell', { class: 'snc-datatable-row-group-footer-cell' })"
+                >
                   <slot name="groupfooter" :data="rowData" :index="rowIndex" />
                 </td>
               </tr>

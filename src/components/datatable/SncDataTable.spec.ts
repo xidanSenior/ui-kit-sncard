@@ -195,4 +195,77 @@ describe('SncDataTable', () => {
     })
     expect(lazyWrapper.findAll('.snc-paginator-page')).toHaveLength(5)
   })
+
+  it('поддерживает сворачиваемые группы (expandableRowGroups) и группировку rowGroupMode="rowspan"', async () => {
+    const expandedRowGroups = ref<unknown[]>(['Оборудование'])
+    const expandedEvents: unknown[] = []
+    const collapsedEvents: unknown[] = []
+
+    const ExpandableHost = defineComponent({
+      components: { SncDataTable, SncColumn },
+      setup() {
+        return {
+          items: products,
+          expandedRowGroups,
+          onExpand: (e: { data: unknown }) => expandedEvents.push(e.data),
+          onCollapse: (e: { data: unknown }) => collapsedEvents.push(e.data)
+        }
+      },
+      template: `
+        <SncDataTable
+          :value="items"
+          row-group-mode="subheader"
+          group-rows-by="category"
+          expandable-row-groups
+          v-model:expanded-row-groups="expandedRowGroups"
+          @rowgroup-expand="onExpand"
+          @rowgroup-collapse="onCollapse"
+        >
+          <SncColumn field="name" header="Название" />
+          <SncColumn field="price" header="Цена" />
+          <template #groupheader="{ data }">{{ data.category }}</template>
+        </SncDataTable>
+      `
+    })
+
+    const expWrapper = mount(ExpandableHost)
+    // По умолчанию раскрыта только группа «Оборудование» (2 строки из 4)
+    expect(expWrapper.findAll('.snc-datatable-row-group-header')).toHaveLength(2)
+    expect(expWrapper.findAll('.snc-datatable-body-row')).toHaveLength(2)
+
+    // Раскрываем вторую группу «Расходники»
+    const togglers = expWrapper.findAll('.snc-datatable-row-toggle-button')
+    await togglers[1]?.trigger('click')
+    expect(expWrapper.findAll('.snc-datatable-body-row')).toHaveLength(4)
+    expect(expandedEvents).toEqual(['Расходники'])
+
+    // Сворачиваем первую группу «Оборудование»
+    await togglers[0]?.trigger('click')
+    expect(expWrapper.findAll('.snc-datatable-body-row')).toHaveLength(2)
+    expect(collapsedEvents).toEqual(['Оборудование'])
+
+    // Проверяем rowGroupMode="rowspan"
+    const rowspanWrapper = mount({
+      components: { SncDataTable, SncColumn },
+      data() {
+        return { items: products }
+      },
+      template: `
+        <SncDataTable :value="items" row-group-mode="rowspan" group-rows-by="category">
+          <SncColumn field="category" header="Категория" />
+          <SncColumn field="name" header="Название" />
+        </SncDataTable>
+      `
+    })
+
+    const rows = rowspanWrapper.findAll('.snc-datatable-body-row')
+    expect(rows).toHaveLength(4)
+    // В первой и третьей строке по 2 ячейки (первая с rowspan="2"), во второй и четвёртой — по 1
+    expect(rows[0]?.findAll('td')).toHaveLength(2)
+    expect(rows[0]?.find('td')?.attributes('rowspan')).toBe('2')
+    expect(rows[1]?.findAll('td')).toHaveLength(1)
+    expect(rows[2]?.findAll('td')).toHaveLength(2)
+    expect(rows[2]?.find('td')?.attributes('rowspan')).toBe('2')
+    expect(rows[3]?.findAll('td')).toHaveLength(1)
+  })
 })

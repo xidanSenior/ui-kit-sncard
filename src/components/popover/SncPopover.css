@@ -10,6 +10,14 @@
     --snc-popover-content-padding: 0.75rem;
   }
 
+  [data-snc-theme='dark'],
+  .snc-dark {
+    --snc-popover-background: var(--snc-overlay-background);
+    --snc-popover-border-color: var(--snc-overlay-border-color);
+    --snc-popover-color: var(--snc-text-color);
+    --snc-popover-shadow: var(--snc-overlay-shadow);
+  }
+
   .snc-popover {
     background: var(--snc-popover-background);
     color: var(--snc-popover-color);

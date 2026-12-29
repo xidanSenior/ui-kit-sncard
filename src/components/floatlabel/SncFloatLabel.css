@@ -41,17 +41,13 @@
     inset-block-start: calc(var(--snc-floatlabel-position-y) + 0.5rem);
   }
 
-  .snc-floatlabel:has(.snc-iconfield .snc-inputicon:first-child) label {
+  .snc-floatlabel:where(:has(.snc-iconfield .snc-inputicon:first-child)) label {
     inset-inline-start: calc((var(--snc-form-field-padding-x) * 2) + var(--snc-icon-size));
   }
 
   .snc-floatlabel:has(input::placeholder) label,
   .snc-floatlabel:has(textarea::placeholder) label {
     opacity: 1;
-  }
-
-  .snc-floatlabel:has(.snc-invalid) label {
-    color: var(--snc-floatlabel-invalid-color);
   }
 
   /* Вариант over (по умолчанию): всплытие над полем */
@@ -136,6 +132,7 @@
     color: var(--snc-floatlabel-focus-color);
   }
 
+  .snc-floatlabel:has(.snc-invalid) label,
   .snc-floatlabel:has(.snc-invalid):has(input:focus) label,
   .snc-floatlabel:has(.snc-invalid):has(textarea:focus) label,
   .snc-floatlabel:has(.snc-invalid):has(.snc-inputwrapper-focus) label {

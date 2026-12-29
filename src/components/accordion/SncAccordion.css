@@ -49,7 +49,8 @@
       color var(--snc-accordion-transition-duration);
   }
 
-  .snc-accordionpanel:not(.snc-disabled) .snc-accordionheader:hover {
+  .snc-accordionpanel:not(.snc-disabled):not(.snc-accordionpanel-active)
+    > .snc-accordionheader:hover {
     background: var(--snc-accordion-header-hover-background);
     color: var(--snc-accordion-header-hover-color);
   }

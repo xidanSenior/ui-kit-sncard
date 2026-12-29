@@ -12,6 +12,13 @@
     --snc-divider-vertical-content-padding: 0.5rem 0;
   }
 
+  [data-snc-theme='dark'],
+  .snc-dark {
+    --snc-divider-border-color: var(--snc-content-border-color);
+    --snc-divider-content-background: var(--snc-content-background);
+    --snc-divider-content-color: var(--snc-text-color);
+  }
+
   .snc-divider {
     display: flex;
     position: relative;

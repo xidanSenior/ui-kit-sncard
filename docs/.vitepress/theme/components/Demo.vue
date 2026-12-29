@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
+import { useData } from 'vitepress'
 import {
   SncIconCode,
   SncIconCopy,
@@ -23,9 +24,14 @@ const props = withDefaults(defineProps<Props>(), {
   defaultExpanded: false
 })
 
-const isDarkPreview = ref(false)
+const { isDark } = useData()
+const isDarkPreview = ref(isDark.value)
 const showCode = ref(props.defaultExpanded)
 const copied = ref(false)
+
+watch(isDark, (next) => {
+  isDarkPreview.value = next
+})
 
 async function copyCode(): Promise<void> {
   if (!props.code || typeof navigator === 'undefined' || !navigator.clipboard) return
@@ -80,7 +86,7 @@ async function copyCode(): Promise<void> {
     </div>
 
     <div
-      class="snc-doc-stage"
+      class="snc-doc-stage vp-raw"
       :class="{ 'snc-dark': isDarkPreview }"
       :data-snc-theme="isDarkPreview ? 'dark' : 'light'"
     >

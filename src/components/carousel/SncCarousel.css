@@ -151,4 +151,10 @@
     text-align: center;
     color: var(--snc-text-muted-color);
   }
+
+  [data-snc-theme='dark'] .snc-carousel,
+  .snc-dark .snc-carousel {
+    --snc-carousel-indicator-background: var(--snc-surface-700);
+    --snc-carousel-indicator-hover-background: var(--snc-surface-600);
+  }
 }

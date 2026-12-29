@@ -12,6 +12,13 @@
     --snc-drawer-footer-padding: 1.25rem;
   }
 
+  [data-snc-theme='dark'],
+  .snc-dark {
+    --snc-drawer-background: var(--snc-overlay-background);
+    --snc-drawer-border-color: var(--snc-overlay-border-color);
+    --snc-drawer-color: var(--snc-text-color);
+  }
+
   .snc-drawer-mask {
     position: fixed;
     inset: 0;

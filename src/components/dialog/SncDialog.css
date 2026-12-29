@@ -15,6 +15,13 @@
     --snc-dialog-footer-gap: 0.5rem;
   }
 
+  [data-snc-theme='dark'],
+  .snc-dark {
+    --snc-dialog-background: var(--snc-overlay-background);
+    --snc-dialog-border-color: var(--snc-overlay-border-color);
+    --snc-dialog-color: var(--snc-text-color);
+  }
+
   .snc-dialog-mask {
     position: fixed;
     inset: 0;

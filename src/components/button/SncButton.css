@@ -75,6 +75,14 @@
 
   [data-snc-theme='dark'],
   .snc-dark {
+    --snc-button-primary-background: var(--snc-primary-color);
+    --snc-button-primary-hover-background: var(--snc-primary-hover-color);
+    --snc-button-primary-active-background: var(--snc-primary-active-color);
+    --snc-button-primary-border-color: var(--snc-primary-color);
+    --snc-button-primary-hover-border-color: var(--snc-primary-hover-color);
+    --snc-button-primary-active-border-color: var(--snc-primary-active-color);
+    --snc-button-primary-color: var(--snc-primary-contrast-color);
+
     --snc-button-secondary-background: var(--snc-surface-800);
     --snc-button-secondary-hover-background: var(--snc-surface-700);
     --snc-button-secondary-active-background: var(--snc-surface-600);

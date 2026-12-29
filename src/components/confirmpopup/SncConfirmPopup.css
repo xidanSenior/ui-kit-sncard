@@ -15,6 +15,14 @@
     --snc-confirmpopup-footer-gap: 0.5rem;
   }
 
+  [data-snc-theme='dark'],
+  .snc-dark {
+    --snc-confirmpopup-background: var(--snc-overlay-background);
+    --snc-confirmpopup-border-color: var(--snc-overlay-border-color);
+    --snc-confirmpopup-color: var(--snc-text-color);
+    --snc-confirmpopup-shadow: var(--snc-overlay-shadow);
+  }
+
   .snc-confirmpopup {
     background: var(--snc-confirmpopup-background);
     color: var(--snc-confirmpopup-color);

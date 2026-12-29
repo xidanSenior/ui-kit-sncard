@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
+import { useData } from 'vitepress'
 import { SncIconCheck, SncIconCopy, SncIconMoon, SncIconSun } from 'ui-kit-sncard/icons'
 
 export interface PlaygroundControl {
@@ -33,8 +34,13 @@ const values = reactive<Record<string, string | number | boolean>>(
   Object.fromEntries(props.controls.map((ctrl) => [ctrl.name, ctrl.default]))
 )
 
-const isDarkPreview = ref(false)
+const { isDark } = useData()
+const isDarkPreview = ref(isDark.value)
 const copied = ref(false)
+
+watch(isDark, (next) => {
+  isDarkPreview.value = next
+})
 
 const generatedCode = computed(() => {
   const attrs: string[] = []
@@ -98,7 +104,7 @@ async function copyGeneratedCode(): Promise<void> {
     </div>
 
     <div
-      class="snc-doc-stage"
+      class="snc-doc-stage vp-raw"
       :class="{ 'snc-dark': isDarkPreview }"
       :data-snc-theme="isDarkPreview ? 'dark' : 'light'"
     >
@@ -125,7 +131,7 @@ async function copyGeneratedCode(): Promise<void> {
           <label :for="`pg-${componentName}-${ctrl.name}`">{{ ctrl.label ?? ctrl.name }}</label>
           <select :id="`pg-${componentName}-${ctrl.name}`" v-model="values[ctrl.name]">
             <option v-for="option in ctrl.options ?? []" :key="String(option)" :value="option">
-              {{ option }}
+              {{ option === '' ? 'По умолчанию' : option }}
             </option>
           </select>
         </template>

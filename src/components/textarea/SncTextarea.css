@@ -54,7 +54,7 @@
     color: var(--snc-textarea-placeholder-color);
   }
 
-  .snc-textarea:enabled:hover {
+  .snc-textarea:enabled:not(.snc-invalid):hover {
     border-color: var(--snc-textarea-hover-border-color);
   }
 

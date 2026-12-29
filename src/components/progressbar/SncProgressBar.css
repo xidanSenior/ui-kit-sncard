@@ -13,6 +13,8 @@
   [data-snc-theme='dark'],
   .snc-dark {
     --snc-progressbar-background: var(--snc-surface-700);
+    --snc-progressbar-value-background: var(--snc-primary-color);
+    --snc-progressbar-label-color: var(--snc-primary-contrast-color);
   }
 
   .snc-progressbar {

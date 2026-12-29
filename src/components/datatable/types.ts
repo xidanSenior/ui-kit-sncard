@@ -6,7 +6,7 @@ import type { SncPaginatorPageState } from '../paginator/types'
 export type SncDataTableSortMode = 'single' | 'multiple'
 export type SncDataTableSelectionMode = 'single' | 'multiple'
 export type SncDataTableFilterDisplay = 'row' | 'menu'
-export type SncDataTableRowGroupMode = 'subheader'
+export type SncDataTableRowGroupMode = 'subheader' | 'rowspan'
 export type SncDataTablePaginatorPosition = 'top' | 'bottom' | 'both'
 export type SncDataTableExpandedRows = Record<string, boolean> | unknown[]
 
@@ -29,7 +29,10 @@ export type SncDataTablePassThroughSections =
   | 'bodyCell'
   | 'rowExpansion'
   | 'rowGroupHeader'
+  | 'rowGroupHeaderCell'
+  | 'rowGroupToggler'
   | 'rowGroupFooter'
+  | 'rowGroupFooterCell'
   | 'tfoot'
   | 'footerRow'
   | 'footerCell'
@@ -50,6 +53,11 @@ export interface SncDataTableRowSelectEvent {
 }
 
 export interface SncDataTableRowExpandEvent {
+  originalEvent: Event
+  data: unknown
+}
+
+export interface SncDataTableRowGroupEvent {
   originalEvent: Event
   data: unknown
 }
@@ -129,10 +137,14 @@ export interface SncDataTableProps {
   metaKeySelection?: boolean
   /** Раскрытые строки: словарь `{ [key]: true }` или массив объектов (v-model:expandedRows). */
   expandedRows?: SncDataTableExpandedRows
-  /** Режим группировки строк ('subheader'). */
+  /** Режим группировки строк ('subheader' | 'rowspan'). */
   rowGroupMode?: SncDataTableRowGroupMode
-  /** Поле группировки строк. */
-  groupRowsBy?: string
+  /** Поле (или массив полей для rowspan) группировки строк. */
+  groupRowsBy?: string | string[]
+  /** Разрешить сворачивание/разворачивание групп в режиме rowGroupMode="subheader". */
+  expandableRowGroups?: boolean
+  /** Массив раскрытых значений групп (v-model:expandedRowGroups). */
+  expandedRowGroups?: unknown[]
   /** Функция вычисления CSS-классов строки. */
   rowClass?: (data: unknown) => HTMLAttributes['class']
   /** Функция вычисления инлайн-стилей строки. */

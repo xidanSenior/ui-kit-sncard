@@ -13,6 +13,13 @@
     --snc-card-subtitle-color: var(--snc-text-muted-color);
   }
 
+  [data-snc-theme='dark'],
+  .snc-dark {
+    --snc-card-background: var(--snc-content-background);
+    --snc-card-color: var(--snc-content-color);
+    --snc-card-subtitle-color: var(--snc-text-muted-color);
+  }
+
   .snc-card {
     display: flex;
     flex-direction: column;

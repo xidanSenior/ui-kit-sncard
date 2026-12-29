@@ -16,6 +16,17 @@
     --snc-fieldset-toggle-icon-color: var(--snc-text-muted-color);
   }
 
+  [data-snc-theme='dark'],
+  .snc-dark {
+    --snc-fieldset-background: var(--snc-content-background);
+    --snc-fieldset-border-color: var(--snc-content-border-color);
+    --snc-fieldset-color: var(--snc-content-color);
+    --snc-fieldset-legend-background: var(--snc-content-background);
+    --snc-fieldset-legend-hover-background: var(--snc-content-hover-background);
+    --snc-fieldset-legend-color: var(--snc-content-color);
+    --snc-fieldset-toggle-icon-color: var(--snc-text-muted-color);
+  }
+
   .snc-fieldset {
     border: 1px solid var(--snc-fieldset-border-color);
     border-radius: var(--snc-fieldset-border-radius);
