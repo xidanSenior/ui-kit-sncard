@@ -178,8 +178,8 @@ const { pt } = usePassThrough<SncTreePassThroughSections, SncTreeProps>('tree', 
       <input
         v-model="filterValue"
         type="text"
-        :placeholder="filterPlaceholder ?? 'Поиск...'"
-        aria-label="Фильтр дерева"
+        :placeholder="filterPlaceholder ?? locale.aria.searchLabel ?? 'Поиск...'"
+        :aria-label="locale.aria.searchLabel ?? 'Поиск по списку'"
         v-bind="pt('filterInput', { class: 'snc-inputtext snc-tree-filter-input' })"
       />
       <span class="snc-tree-filter-icon">

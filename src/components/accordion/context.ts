@@ -4,6 +4,7 @@ import type { SncAccordionValue } from './types'
 export interface SncAccordionContext {
   multiple: Ref<boolean>
   lazy: Ref<boolean>
+  keepAlive: Ref<boolean>
   expandIcon: Ref<Component | undefined>
   collapseIcon: Ref<Component | undefined>
   baseId: string

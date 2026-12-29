@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject } from 'vue'
+import { computed, inject, ref, watch } from 'vue'
 import { usePassThrough } from '../../composables/usePassThrough'
 import { SNC_TABS_KEY } from '../tabs/context'
 import type { SncTabPanelPassThroughSections, SncTabPanelProps } from '../tabs/types'
@@ -16,6 +16,19 @@ const tabs = inject(SNC_TABS_KEY, null)
 
 const active = computed(() => tabs?.isTabActive(props.value) ?? false)
 const isLazy = computed(() => tabs?.lazy.value ?? false)
+const isKeepAlive = computed(() => tabs?.keepAlive.value ?? false)
+const hasBeenActive = ref(active.value)
+
+watch(active, (val) => {
+  if (val) {
+    hasBeenActive.value = true
+  }
+})
+
+const shouldRender = computed(
+  () => !isLazy.value || active.value || (isKeepAlive.value && hasBeenActive.value)
+)
+
 const tabId = computed(() => tabs?.getTabId(props.value))
 const panelId = computed(() => tabs?.getPanelId(props.value))
 
@@ -29,7 +42,7 @@ const { pt } = usePassThrough<SncTabPanelPassThroughSections, SncTabPanelProps>(
 <template>
   <component
     :is="as"
-    v-if="!isLazy || active"
+    v-if="shouldRender"
     v-show="active"
     :id="panelId"
     role="tabpanel"

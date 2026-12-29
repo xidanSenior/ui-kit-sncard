@@ -80,7 +80,10 @@ import SncInputNumber from 'ui-kit-sncard/inputnumber'
 
 <SncPlayground component-name="SncInputNumber" :controls="playgroundControls">
   <template #default="{ values }">
-    <SncInputNumber v-model="playgroundVal" :show-buttons="Boolean(values.showButtons)" :button-layout="values.buttonLayout as any" :size="(values.size || undefined) as any" :use-grouping="Boolean(values.useGrouping)" :invalid="Boolean(values.invalid)" :disabled="Boolean(values.disabled)" />
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem">
+      <SncInputNumber v-model="playgroundVal" :show-buttons="Boolean(values.showButtons)" :button-layout="values.buttonLayout as any" :size="(values.size || undefined) as any" :use-grouping="Boolean(values.useGrouping)" :invalid="Boolean(values.invalid)" :disabled="Boolean(values.disabled)" />
+      <span style="font-size: 0.85rem; color: var(--snc-text-muted-color)">Значение: <strong>{{ playgroundVal ?? 'null' }}</strong></span>
+    </div>
   </template>
 </SncPlayground>
 

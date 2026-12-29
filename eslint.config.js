@@ -41,7 +41,7 @@ export default [
     }
   },
   {
-    files: ['src/**/*.spec.ts', 'src/**/*.test.ts'],
+    files: ['src/**/*.spec.ts', 'src/**/*.test.ts', 'scripts/**/*.spec.ts', 'scripts/**/*.test.ts'],
     plugins: {
       vitest
     },

@@ -53,4 +53,14 @@ describe('SncSelectButton', () => {
     await buttons[2]?.trigger('click')
     expect(wrapper.emitted('update:modelValue')).toHaveLength(1)
   })
+
+  it('не допускает обход цепочки прототипов через optionLabel/optionValue', () => {
+    const wrapper = mount(SncSelectButton, {
+      props: {
+        options: [{ name: 'Ок' }],
+        optionLabel: 'constructor.name'
+      }
+    })
+    expect(wrapper.find('.snc-selectbutton-option-label').text()).toBe('')
+  })
 })

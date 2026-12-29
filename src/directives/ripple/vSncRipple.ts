@@ -3,6 +3,7 @@ import type { SncUIConfig } from '../../config/types'
 
 interface RippleElement extends HTMLElement {
   __sncRippleHandler?: (event: MouseEvent) => void
+  __sncRippleEnabled?: boolean
   __sncRippleCleanupTimer?: ReturnType<typeof setTimeout>
 }
 
@@ -27,6 +28,10 @@ function createRipple(el: RippleElement, event: MouseEvent): void {
   // Удаляем предыдущий незавершённый элемент волны
   const existing = el.querySelector('.snc-ink')
   if (existing) existing.remove()
+  if (el.__sncRippleCleanupTimer) {
+    clearTimeout(el.__sncRippleCleanupTimer)
+    delete el.__sncRippleCleanupTimer
+  }
 
   const ink = document.createElement('span')
   ink.className = 'snc-ink'
@@ -48,24 +53,28 @@ function createRipple(el: RippleElement, event: MouseEvent): void {
   }
 
   ink.addEventListener('animationend', removeInk, { once: true })
-  if (el.__sncRippleCleanupTimer) clearTimeout(el.__sncRippleCleanupTimer)
   el.__sncRippleCleanupTimer = setTimeout(removeInk, 500)
 }
 
-function detach(el: RippleElement): void {
+function detach(el: RippleElement, clearTimer = true): void {
   if (el.__sncRippleHandler) {
     el.removeEventListener('mousedown', el.__sncRippleHandler)
     delete el.__sncRippleHandler
   }
-  if (el.__sncRippleCleanupTimer) {
+  if (clearTimer && el.__sncRippleCleanupTimer) {
     clearTimeout(el.__sncRippleCleanupTimer)
     delete el.__sncRippleCleanupTimer
   }
+  delete el.__sncRippleEnabled
 }
 
 function attach(el: RippleElement, binding: DirectiveBinding<SncRippleBindingValue>): void {
-  detach(el)
-  if (!isRippleEnabled(binding)) return
+  const enabled = isRippleEnabled(binding)
+  if (el.__sncRippleEnabled === enabled) return
+
+  detach(el, false)
+  el.__sncRippleEnabled = enabled
+  if (!enabled) return
 
   const handler = (event: MouseEvent) => {
     if (el.hasAttribute('disabled') || el.getAttribute('aria-disabled') === 'true') return
@@ -87,6 +96,6 @@ export const vSncRipple: Directive<RippleElement, SncRippleBindingValue> = {
     attach(el, binding)
   },
   unmounted(el) {
-    detach(el)
+    detach(el, true)
   }
 }

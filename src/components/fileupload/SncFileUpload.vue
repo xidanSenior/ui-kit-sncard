@@ -31,10 +31,7 @@ const props = withDefaults(defineProps<SncFileUploadProps>(), {
   withCredentials: false,
   disabled: false,
   showUploadButton: true,
-  showCancelButton: true,
-  invalidFileSizeMessage: '{0}: размер файла превышает допустимый ({1}).',
-  invalidFileLimitMessage: 'Превышено максимальное количество файлов ({0}).',
-  invalidFileTypeMessage: '{0}: неподдерживаемый тип файла.'
+  showCancelButton: true
 })
 
 const emit = defineEmits<{
@@ -57,6 +54,7 @@ const uploadedFiles = ref<File[]>([])
 const messages = ref<string[]>([])
 const progress = ref(0)
 const dragging = ref(false)
+const uploading = ref(false)
 const previewUrls = new Map<File, string>()
 const activeXhrs = new Set<XMLHttpRequest>()
 let isUnmounted = false
@@ -64,6 +62,15 @@ let isUnmounted = false
 const resolvedChooseLabel = computed(() => props.chooseLabel ?? locale.value.choose)
 const resolvedUploadLabel = computed(() => props.uploadLabel ?? locale.value.upload)
 const resolvedCancelLabel = computed(() => props.cancelLabel ?? locale.value.cancel)
+
+const filePreviewMap = computed(() => {
+  const map = new Map<File, string>()
+  for (const file of files.value) {
+    const url = getPreviewUrl(file)
+    if (url) map.set(file, url)
+  }
+  return map
+})
 
 const hasFiles = computed(() => files.value.length > 0)
 const hasUploadedFiles = computed(() => uploadedFiles.value.length > 0)
@@ -129,14 +136,39 @@ function isFileTypeValid(file: File): boolean {
   })
 }
 
+const resolvedInvalidFileSizeMessage = computed(
+  () =>
+    props.invalidFileSizeMessage ??
+    locale.value.invalidFileSizeMessage ??
+    '{0}: размер файла превышает допустимый ({1}).'
+)
+const resolvedInvalidFileLimitMessage = computed(
+  () =>
+    props.invalidFileLimitMessage ??
+    locale.value.invalidFileLimitMessage ??
+    'Превышено максимальное количество файлов ({0}).'
+)
+const resolvedInvalidFileTypeMessage = computed(
+  () =>
+    props.invalidFileTypeMessage ??
+    locale.value.invalidFileTypeMessage ??
+    '{0}: неподдерживаемый тип файла.'
+)
+const resolvedRemoveLabel = computed(() => locale.value.aria.removeLabel ?? 'Удалить')
+const resolvedEmptyMessage = computed(() =>
+  (
+    locale.value.fileUploadEmptyMessage ?? 'Перетащите файлы сюда или нажмите «{0}»'
+  ).replace('{0}', resolvedChooseLabel.value)
+)
+
 function validateFile(file: File): boolean {
   if (!isFileTypeValid(file)) {
-    messages.value.push(props.invalidFileTypeMessage.replace('{0}', file.name))
+    messages.value.push(resolvedInvalidFileTypeMessage.value.replace('{0}', file.name))
     return false
   }
   if (props.maxFileSize !== undefined && file.size > props.maxFileSize) {
     messages.value.push(
-      props.invalidFileSizeMessage
+      resolvedInvalidFileSizeMessage.value
         .replace('{0}', file.name)
         .replace('{1}', formatSize(props.maxFileSize))
     )
@@ -147,11 +179,16 @@ function validateFile(file: File): boolean {
 
 function addFiles(event: Event, incoming: File[]): void {
   messages.value = []
+  if (!props.multiple) {
+    for (const oldFile of files.value) {
+      revokePreview(oldFile)
+    }
+  }
   const nextFiles = props.multiple ? [...files.value] : []
 
   for (const file of incoming) {
     if (props.fileLimit !== undefined && nextFiles.length >= props.fileLimit) {
-      messages.value.push(props.invalidFileLimitMessage.replace('{0}', String(props.fileLimit)))
+      messages.value.push(resolvedInvalidFileLimitMessage.value.replace('{0}', String(props.fileLimit)))
       break
     }
     if (!validateFile(file)) continue
@@ -186,7 +223,7 @@ function choose(): void {
 }
 
 function upload(): void {
-  if (props.disabled || files.value.length === 0) return
+  if (props.disabled || uploading.value || files.value.length === 0) return
 
   if (props.customUpload) {
     const batch = [...files.value]
@@ -206,8 +243,12 @@ function upload(): void {
     formData.append(fieldName, file, file.name)
   }
 
-  emit('before-upload', { xhr, formData })
+  uploading.value = true
   activeXhrs.add(xhr)
+
+  xhr.open('POST', uploadUrl, true)
+  xhr.withCredentials = props.withCredentials
+  emit('before-upload', { xhr, formData })
 
   xhr.upload.addEventListener('progress', (event: ProgressEvent) => {
     if (isUnmounted) return
@@ -220,9 +261,13 @@ function upload(): void {
   xhr.onreadystatechange = () => {
     if (xhr.readyState !== 4) return
     activeXhrs.delete(xhr)
+    uploading.value = activeXhrs.size > 0
     if (isUnmounted) return
     progress.value = 0
     if (xhr.status >= 200 && xhr.status < 300) {
+      for (const file of batch) {
+        revokePreview(file)
+      }
       uploadedFiles.value = [...uploadedFiles.value, ...batch]
       files.value = []
       emit('upload', { xhr, files: batch })
@@ -231,8 +276,6 @@ function upload(): void {
     }
   }
 
-  xhr.open('POST', uploadUrl, true)
-  xhr.withCredentials = props.withCredentials
   xhr.send(formData)
 }
 
@@ -380,7 +423,7 @@ defineExpose({
           :label="resolvedUploadLabel"
           :icon="SncIconUpload"
           severity="secondary"
-          :disabled="disabled || !hasFiles"
+          :disabled="disabled || uploading || !hasFiles"
           @click="upload"
         />
         <SncButton
@@ -429,8 +472,8 @@ defineExpose({
             v-bind="pt('file', { class: 'snc-fileupload-file' })"
           >
             <img
-              v-if="getPreviewUrl(file)"
-              :src="getPreviewUrl(file)"
+              v-if="filePreviewMap.get(file)"
+              :src="filePreviewMap.get(file)"
               :alt="file.name"
               width="48"
               v-bind="pt('fileThumbnail', { class: 'snc-fileupload-file-thumbnail' })"
@@ -451,7 +494,7 @@ defineExpose({
                 text
                 rounded
                 size="small"
-                :aria-label="`Удалить ${file.name}`"
+                :aria-label="`${resolvedRemoveLabel} ${file.name}`"
                 @click="remove(idx)"
               />
             </div>
@@ -480,7 +523,7 @@ defineExpose({
                 text
                 rounded
                 size="small"
-                :aria-label="`Удалить ${file.name}`"
+                :aria-label="`${resolvedRemoveLabel} ${file.name}`"
                 @click="removeUploadedFile(idx)"
               />
             </div>
@@ -495,7 +538,7 @@ defineExpose({
         <slot name="empty">
           <div class="snc-fileupload-empty-default">
             <SncIconCloudUpload class="snc-fileupload-empty-icon" />
-            <span>Перетащите файлы сюда или нажмите «{{ resolvedChooseLabel }}»</span>
+            <span>{{ resolvedEmptyMessage }}</span>
           </div>
         </slot>
       </div>

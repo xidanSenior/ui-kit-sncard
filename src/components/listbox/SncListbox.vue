@@ -44,7 +44,7 @@ const emit = defineEmits<{
 }>()
 
 const locale = useSncLocale()
-const listId = useId('snc-listbox')
+const listId = useId(undefined, 'snc-listbox')
 
 const listRef = ref<HTMLUListElement | null>(null)
 const filterValue = ref('')
@@ -235,7 +235,7 @@ defineExpose({
           :value="filterValue"
           :placeholder="filterPlaceholder"
           :disabled="disabled"
-          aria-label="Фильтр списка"
+          :aria-label="locale.aria.searchLabel ?? 'Поиск по списку'"
           v-bind="pt('filterInput', { class: 'snc-inputtext snc-listbox-filter' })"
           @input="onFilterInput"
         />

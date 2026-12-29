@@ -166,9 +166,15 @@ function syncFromModel(val: string | null | undefined): void {
 
 watch(
   [() => props.modelValue, () => props.mask, () => props.slotChar],
-  ([val]) => {
+  ([val, nextMask, nextSlot], prev) => {
+    const slotOrMaskChanged =
+      prev !== undefined && (nextMask !== prev[1] || nextSlot !== prev[2])
     const currentEmitted = getEmittedValue(buffer.value)
-    if ((val ?? '') !== currentEmitted || buffer.value.length !== tokens.value.length) {
+    if (
+      slotOrMaskChanged ||
+      (val ?? '') !== currentEmitted ||
+      buffer.value.length !== tokens.value.length
+    ) {
       syncFromModel(val)
     }
   },

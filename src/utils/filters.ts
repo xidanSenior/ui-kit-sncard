@@ -42,6 +42,12 @@ function toDateValue(val: unknown): Date | null {
   return null
 }
 
+function toNumericValue(val: unknown): number | null {
+  if (val === undefined || val === null || val === '' || typeof val === 'boolean') return null
+  const num = Number(val)
+  return Number.isFinite(num) ? num : null
+}
+
 function isEmptyConstraint(val: unknown): boolean {
   if (val === undefined || val === null || val === '') return true
   if (Array.isArray(val) && val.length === 0) return true
@@ -101,7 +107,9 @@ export function matchFilterValue(
         const b = toDateValue(filterValue)
         return Boolean(a && b && a.getTime() < b.getTime())
       }
-      return Number(value) < Number(filterValue)
+      const a = toNumericValue(value)
+      const b = toNumericValue(filterValue)
+      return a !== null && b !== null && a < b
     }
     case FilterMatchMode.LESS_THAN_OR_EQUAL_TO: {
       if (value === undefined || value === null) return false
@@ -110,7 +118,9 @@ export function matchFilterValue(
         const b = toDateValue(filterValue)
         return Boolean(a && b && a.getTime() <= b.getTime())
       }
-      return Number(value) <= Number(filterValue)
+      const a = toNumericValue(value)
+      const b = toNumericValue(filterValue)
+      return a !== null && b !== null && a <= b
     }
     case FilterMatchMode.GREATER_THAN: {
       if (value === undefined || value === null) return false
@@ -119,7 +129,9 @@ export function matchFilterValue(
         const b = toDateValue(filterValue)
         return Boolean(a && b && a.getTime() > b.getTime())
       }
-      return Number(value) > Number(filterValue)
+      const a = toNumericValue(value)
+      const b = toNumericValue(filterValue)
+      return a !== null && b !== null && a > b
     }
     case FilterMatchMode.GREATER_THAN_OR_EQUAL_TO: {
       if (value === undefined || value === null) return false
@@ -128,7 +140,9 @@ export function matchFilterValue(
         const b = toDateValue(filterValue)
         return Boolean(a && b && a.getTime() >= b.getTime())
       }
-      return Number(value) >= Number(filterValue)
+      const a = toNumericValue(value)
+      const b = toNumericValue(filterValue)
+      return a !== null && b !== null && a >= b
     }
     case FilterMatchMode.BETWEEN: {
       if (!Array.isArray(filterValue) || filterValue.length < 2) return true
@@ -247,6 +261,11 @@ export function compareValues(a: unknown, b: unknown, order: number = 1): number
     return (a.getTime() - b.getTime()) * dir
   }
   if (typeof a === 'number' && typeof b === 'number') {
+    const aNaN = Number.isNaN(a)
+    const bNaN = Number.isNaN(b)
+    if (aNaN && bNaN) return 0
+    if (aNaN) return -1 * dir
+    if (bNaN) return 1 * dir
     return (a - b) * dir
   }
   if (typeof a === 'boolean' && typeof b === 'boolean') {

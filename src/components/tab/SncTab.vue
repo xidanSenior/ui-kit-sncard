@@ -37,7 +37,7 @@ const { pt } = usePassThrough<SncTabPassThroughSections, SncTabProps>('tab', {
     :id="tabId"
     :type="as === 'button' ? 'button' : undefined"
     role="tab"
-    :tabindex="disabled ? -1 : active ? 0 : -1"
+    :tabindex="disabled ? -1 : active || tabs?.activeValue.value === undefined ? 0 : -1"
     :disabled="as === 'button' && disabled ? true : undefined"
     :aria-selected="active ? 'true' : 'false'"
     :aria-disabled="disabled ? 'true' : undefined"

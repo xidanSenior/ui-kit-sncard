@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { usePassThrough } from '../../composables/usePassThrough'
+import { useSncLocale } from '../../config/plugin'
 import { SncIcon, SncIconChevronDown } from '../../icons'
 import SncButton from '../button/SncButton.vue'
 import SncMenu from '../menu/SncMenu.vue'
@@ -19,15 +20,20 @@ const props = withDefaults(defineProps<SncSplitButtonProps>(), {
   plain: false,
   disabled: false,
   loading: false,
-  appendTo: 'body',
-  menuButtonAriaLabel: 'Показать дополнительные действия'
+  appendTo: 'body'
 })
 
 const emit = defineEmits<{
   click: [event: MouseEvent]
 }>()
 
+const locale = useSncLocale()
+const resolvedMenuButtonAriaLabel = computed(
+  () => props.menuButtonAriaLabel ?? locale.value.aria.showActions ?? 'Показать дополнительные действия'
+)
+
 const rootRef = ref<HTMLElement | null>(null)
+const dropdownBtnRef = ref<{ $el?: HTMLElement } | null>(null)
 const menuRef = ref<InstanceType<typeof SncMenu> | null>(null)
 const isMenuOpen = ref(false)
 
@@ -38,7 +44,11 @@ function onMainClick(event: MouseEvent): void {
 
 function onDropdownClick(event: MouseEvent): void {
   if (props.disabled) return
-  menuRef.value?.toggle(event, rootRef.value ?? undefined)
+  const target =
+    dropdownBtnRef.value?.$el instanceof HTMLElement
+      ? dropdownBtnRef.value.$el
+      : (rootRef.value ?? undefined)
+  menuRef.value?.toggle(event, target)
 }
 
 const { pt } = usePassThrough<SncSplitButtonPassThroughSections, SncSplitButtonProps>(
@@ -90,6 +100,7 @@ const { pt } = usePassThrough<SncSplitButtonPassThroughSections, SncSplitButtonP
     </SncButton>
 
     <SncButton
+      ref="dropdownBtnRef"
       class="snc-splitbutton-dropdown"
       :severity="severity"
       :size="size"
@@ -100,7 +111,7 @@ const { pt } = usePassThrough<SncSplitButtonPassThroughSections, SncSplitButtonP
       :disabled="disabled"
       aria-haspopup="menu"
       :aria-expanded="isMenuOpen"
-      :aria-label="menuButtonAriaLabel"
+      :aria-label="resolvedMenuButtonAriaLabel"
       v-bind="pt('pcDropdown')"
       @click="onDropdownClick"
     >

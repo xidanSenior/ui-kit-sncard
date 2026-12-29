@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import SncFileUpload from './SncFileUpload.vue'
 
@@ -181,5 +181,106 @@ describe('SncFileUpload', () => {
     expect(wrapper.emitted('upload')).toHaveLength(1)
     expect(wrapper.text()).toContain('Завершено')
     expect(wrapper.find('.snc-tag-success').exists()).toBe(true)
+  })
+
+  it('вызывает xhr.open() до before-upload (разрешая setRequestHeader), блокирует двойную отправку и освобождает blob: URL', async () => {
+    const createObjectURL = vi.fn((file: File) => `blob:mock/${file.name}`)
+    const revokeObjectURL = vi.fn()
+    const origCreate = URL.createObjectURL
+    const origRevoke = URL.revokeObjectURL
+    URL.createObjectURL = createObjectURL as unknown as typeof URL.createObjectURL
+    URL.revokeObjectURL = revokeObjectURL as unknown as typeof URL.revokeObjectURL
+
+    let openCalledBeforeBeforeUpload = false
+    let headerSet: [string, string] | null = null
+    const instances: Array<{
+      opened: boolean
+      readyState: number
+      status: number
+      onreadystatechange: (() => void) | null
+      upload: { addEventListener: () => void }
+      open: () => void
+      setRequestHeader: (k: string, v: string) => void
+      send: () => void
+      abort: () => void
+      finish: (s: number) => void
+    }> = []
+
+    class StrictXhr {
+      opened = false
+      withCredentials = false
+      readyState = 0
+      status = 0
+      onreadystatechange: (() => void) | null = null
+      upload = { addEventListener: () => {} }
+      constructor() {
+        instances.push(this)
+      }
+      open(): void {
+        this.opened = true
+        this.readyState = 1
+      }
+      setRequestHeader(k: string, v: string): void {
+        if (!this.opened) {
+          throw new Error('InvalidStateError: must be OPENED')
+        }
+        headerSet = [k, v]
+      }
+      send(): void {}
+      abort(): void {}
+      finish(status: number): void {
+        this.status = status
+        this.readyState = 4
+        this.onreadystatechange?.()
+      }
+    }
+
+    globalThis.XMLHttpRequest = StrictXhr as unknown as typeof XMLHttpRequest
+
+    try {
+      const wrapper = mount(SncFileUpload, {
+        props: { url: '/api/upload', multiple: false },
+        attrs: {
+          onBeforeUpload: ({ xhr: req }: { xhr: StrictXhr }) => {
+            openCalledBeforeBeforeUpload = req.opened
+            req.setRequestHeader('Authorization', 'Bearer token')
+          }
+        }
+      })
+
+      const input = wrapper.find('input[type="file"]').element as HTMLInputElement
+      const img1 = new File(['a'], 'one.png', { type: 'image/png' })
+      const img2 = new File(['b'], 'two.png', { type: 'image/png' })
+
+      // Выбор первого изображения -> создаёт blob URL
+      selectFiles(input, [img1])
+      await wrapper.vm.$nextTick()
+      expect(createObjectURL).toHaveBeenCalledWith(img1)
+
+      // Замена файла при multiple=false должна освободить старый blob URL
+      selectFiles(input, [img2])
+      await wrapper.vm.$nextTick()
+      expect(revokeObjectURL).toHaveBeenCalledWith('blob:mock/one.png')
+
+      // Запуск загрузки: xhr.open() должен быть вызван ДО before-upload
+      const uploadBtn = wrapper.findAll('.snc-fileupload-header button')[1]
+      await uploadBtn?.trigger('click')
+      expect(openCalledBeforeBeforeUpload).toBe(true)
+      expect(headerSet).toEqual(['Authorization', 'Bearer token'])
+
+      // Повторный клик во время активной загрузки не создаёт второй XHR
+      await uploadBtn?.trigger('click')
+      expect(instances).toHaveLength(1)
+
+      // Успешное завершение загрузки освобождает превью загруженного файла
+      instances[0]?.finish(200)
+      await wrapper.vm.$nextTick()
+      expect(revokeObjectURL).toHaveBeenCalledWith('blob:mock/two.png')
+
+      wrapper.unmount()
+    } finally {
+      URL.createObjectURL = origCreate
+      URL.revokeObjectURL = origRevoke
+    }
   })
 })

@@ -68,7 +68,12 @@ describe('SncButton', () => {
     expect(a.exists()).toBe(true)
     expect(a.attributes('href')).toBe('/home')
     expect(a.attributes('aria-disabled')).toBe('true')
+    expect(a.attributes('tabindex')).toBe('-1')
     expect(a.classes()).toContain('snc-button-link')
+
+    const clickEv = new MouseEvent('click', { cancelable: true })
+    a.element.dispatchEvent(clickEv)
+    expect(clickEv.defaultPrevented).toBe(true)
   })
 
   it('поддерживает слоты и PassThrough (pt)', () => {

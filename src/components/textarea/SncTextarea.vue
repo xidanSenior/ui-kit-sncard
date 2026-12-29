@@ -52,8 +52,26 @@ function resize(): void {
   if (!el || !props.autoResize) return
 
   el.style.height = 'auto'
-  el.style.height = `${el.scrollHeight}px`
-  if (parseFloat(el.style.height) >= parseFloat(el.style.maxHeight || 'Infinity')) {
+  const scrollH = el.scrollHeight
+  el.style.height = `${scrollH}px`
+
+  let maxH = Number.POSITIVE_INFINITY
+  if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
+    const computedMax = window.getComputedStyle(el).maxHeight
+    if (computedMax && computedMax !== 'none') {
+      const parsed = Number.parseFloat(computedMax)
+      if (Number.isFinite(parsed)) {
+        maxH = parsed
+      }
+    }
+  } else if (el.style.maxHeight) {
+    const parsed = Number.parseFloat(el.style.maxHeight)
+    if (Number.isFinite(parsed)) {
+      maxH = parsed
+    }
+  }
+
+  if (scrollH >= maxH) {
     el.style.overflowY = 'auto'
   } else {
     el.style.overflow = 'hidden'
@@ -84,6 +102,21 @@ watch(
   () => {
     if (props.autoResize) {
       void nextTick(resize)
+    }
+  }
+)
+
+watch(
+  () => props.autoResize,
+  (enabled) => {
+    const el = textareaRef.value
+    if (!el) return
+    if (enabled) {
+      void nextTick(resize)
+    } else {
+      el.style.height = ''
+      el.style.overflow = ''
+      el.style.overflowY = ''
     }
   }
 )

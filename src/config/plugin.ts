@@ -1,4 +1,12 @@
-import { computed, getCurrentInstance, inject, reactive, type ComputedRef, type Plugin } from 'vue'
+import {
+  computed,
+  getCurrentInstance,
+  inject,
+  reactive,
+  readonly,
+  type ComputedRef,
+  type Plugin
+} from 'vue'
 import { ruLocale } from '../locale/ru'
 import type { SncLocale } from '../locale/types'
 import type { DeepPartial } from '../types/common'
@@ -60,7 +68,7 @@ export function createSncUIConfig(options: SncUIOptions = {}): SncUIConfig {
   }
 }
 
-const fallbackConfig: SncUIConfig = reactive(createSncUIConfig())
+const fallbackConfig = readonly(reactive(createSncUIConfig())) as SncUIConfig
 
 /**
  * Возвращает текущую конфигурацию SncUI из контекста Vue-приложения.

@@ -1,13 +1,18 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { computed, inject, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import { useClickOutside } from '../../composables/useClickOutside'
 import { useEscapeStack } from '../../composables/useEscapeStack'
 import { useOverlayPosition } from '../../composables/useOverlayPosition'
-import { usePassThrough } from '../../composables/usePassThrough'
+import { mergePassThroughAttrs, usePassThrough } from '../../composables/usePassThrough'
 import { useZIndex } from '../../composables/useZIndex'
 import { useSncLocale } from '../../config/plugin'
 import { SncIcon } from '../../icons'
-import { sncConfirmEventBus, type SncConfirmOptions } from '../../services/confirm'
+import {
+  SNC_CONFIRM_BUS_SYMBOL,
+  sncConfirmEventBus,
+  type SncConfirmEventBus,
+  type SncConfirmOptions
+} from '../../services/confirm'
 import SncButton from '../button/SncButton.vue'
 import type { SncConfirmPopupPassThroughSections, SncConfirmPopupProps } from './types'
 
@@ -115,14 +120,23 @@ useClickOutside(popupRef, () => hide(), {
   ignore: [targetEl]
 })
 
+const appConfirmBus = inject(SNC_CONFIRM_BUS_SYMBOL, null)
+const subscribedBuses: SncConfirmEventBus[] = appConfirmBus
+  ? [appConfirmBus, sncConfirmEventBus]
+  : [sncConfirmEventBus]
+
 onMounted(() => {
-  sncConfirmEventBus.on('confirm', onConfirm)
-  sncConfirmEventBus.on('close', onClose)
+  for (const bus of subscribedBuses) {
+    bus.on('confirm', onConfirm)
+    bus.on('close', onClose)
+  }
 })
 
 onBeforeUnmount(() => {
-  sncConfirmEventBus.off('confirm', onConfirm)
-  sncConfirmEventBus.off('close', onClose)
+  for (const bus of subscribedBuses) {
+    bus.off('confirm', onConfirm)
+    bus.off('close', onClose)
+  }
 })
 </script>
 
@@ -177,13 +191,13 @@ onBeforeUnmount(() => {
               size="small"
               severity="secondary"
               outlined
-              v-bind="{ ...confirmation?.rejectProps, ...pt('rejectButton') }"
+              v-bind="mergePassThroughAttrs(confirmation?.rejectProps, pt('rejectButton'))"
               :label="rejectLabel"
               @click="reject"
             />
             <SncButton
               size="small"
-              v-bind="{ ...confirmation?.acceptProps, ...pt('acceptButton') }"
+              v-bind="mergePassThroughAttrs(confirmation?.acceptProps, pt('acceptButton'))"
               :label="acceptLabel"
               @click="accept"
             />

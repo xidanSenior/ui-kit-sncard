@@ -141,4 +141,37 @@ describe('security utils', () => {
     })
     expect(safeAvatar.find('img').attributes('src')).toBe('https://example.com/avatar.png')
   })
+
+  it('sanitizeHtml удаляет style и опасные URL-атрибуты, а на SSR не возвращает сырой HTML', () => {
+    const dirty =
+      '<div style="position:fixed;inset:0;background:url(https://evil.com/x)"><img srcset="javascript:alert(1)" src="https://example.com/a.png"><span>Текст</span></div>'
+    const clean = sanitizeHtml(dirty)
+
+    expect(clean).not.toContain('style=')
+    expect(clean).not.toContain('srcset=')
+    expect(clean).toContain('<span>Текст</span>')
+
+    const origDoc = globalThis.document
+    Object.defineProperty(globalThis, 'document', {
+      value: undefined,
+      configurable: true,
+      writable: true
+    })
+    try {
+      const ssrClean = sanitizeHtml('<script>alert(1)</script><b>Ок</b>')
+      expect(ssrClean).not.toContain('<script')
+      expect(ssrClean).not.toContain('alert(1)')
+    } finally {
+      Object.defineProperty(globalThis, 'document', {
+        value: origDoc,
+        configurable: true,
+        writable: true
+      })
+    }
+  })
+
+  it('sanitizeUrl нормализует управляющие символы и блокирует protocol-relative URLs', () => {
+    expect(sanitizeUrl('//evil.com/phish')).toBeUndefined()
+    expect(sanitizeUrl('ht\ttps://example.com/ok')).toBe('https://example.com/ok')
+  })
 })

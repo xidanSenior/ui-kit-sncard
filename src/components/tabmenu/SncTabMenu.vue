@@ -43,6 +43,21 @@ watch(
 
 const visibleItems = computed(() => filterVisibleMenuItems(props.model))
 
+const firstFocusableIndex = computed(() =>
+  visibleItems.value.findIndex((item) => !isMenuItemDisabled(item))
+)
+
+const hasValidActiveTab = computed(() => {
+  const active = visibleItems.value[internalIndex.value]
+  return Boolean(active) && !isMenuItemDisabled(active!)
+})
+
+function getItemTabIndex(item: SncMenuItem, index: number): number {
+  if (isMenuItemDisabled(item)) return -1
+  if (hasValidActiveTab.value) return internalIndex.value === index ? 0 : -1
+  return index === firstFocusableIndex.value ? 0 : -1
+}
+
 function updateActiveBar(): void {
   const listEl = listRef.value
   if (!listEl) return
@@ -183,7 +198,7 @@ const { pt } = usePassThrough<SncTabMenuPassThroughSections, SncTabMenuProps>('t
             :target="item.target"
             :rel="resolveMenuItemRel(item)"
             role="menuitem"
-            :tabindex="isMenuItemDisabled(item) ? -1 : internalIndex === index ? 0 : -1"
+            :tabindex="getItemTabIndex(item, index)"
             :aria-current="internalIndex === index ? 'page' : undefined"
             :aria-disabled="isMenuItemDisabled(item) ? 'true' : undefined"
             v-bind="pt('itemLink', { class: 'snc-tabmenu-item-link' }, { item, index })"
@@ -203,7 +218,7 @@ const { pt } = usePassThrough<SncTabMenuPassThroughSections, SncTabMenuProps>('t
             type="button"
             role="menuitem"
             :disabled="isMenuItemDisabled(item)"
-            :tabindex="isMenuItemDisabled(item) ? -1 : internalIndex === index ? 0 : -1"
+            :tabindex="getItemTabIndex(item, index)"
             :aria-current="internalIndex === index ? 'page' : undefined"
             :aria-disabled="isMenuItemDisabled(item) ? 'true' : undefined"
             v-bind="pt('itemLink', { class: 'snc-tabmenu-item-link' }, { item, index })"

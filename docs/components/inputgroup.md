@@ -80,7 +80,7 @@ import SncInputGroupAddon from 'ui-kit-sncard/inputgroupaddon'
 ### Текст, иконки и числа
 
 <Demo title="Addons" :code="basicCode">
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.75rem">
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 0.75rem">
     <SncInputGroup>
       <SncInputGroupAddon><SncIconUser /></SncInputGroupAddon>
       <SncInputText v-model="username" placeholder="Имя пользователя" />
@@ -96,7 +96,7 @@ import SncInputGroupAddon from 'ui-kit-sncard/inputgroupaddon'
 ### С кнопками и чекбоксом
 
 <Demo title="With Button & Checkbox" :code="buttonCode">
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.75rem">
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 0.75rem">
     <SncInputGroup>
       <SncInputGroupAddon>https://</SncInputGroupAddon>
       <SncInputText v-model="domain" placeholder="sncard.ru" />

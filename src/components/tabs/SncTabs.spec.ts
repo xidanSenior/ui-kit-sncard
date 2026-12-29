@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { defineComponent, onMounted } from 'vue'
 import SncTabs from './SncTabs.vue'
 import SncTabList from '../tablist/SncTabList.vue'
 import SncTab from '../tab/SncTab.vue'
@@ -81,5 +82,55 @@ describe('SncTabs', () => {
 
     await tabList.trigger('keydown', { key: 'Home' })
     expect(wrapper.vm.active).toBe('a')
+  })
+
+  it('сохраняет смонтированное состояние скрытых lazy-вкладок при keepAlive=true', async () => {
+    const mountedTab1 = vi.fn()
+    const mountedTab2 = vi.fn()
+
+    const Probe1 = defineComponent({
+      setup() {
+        onMounted(mountedTab1)
+      },
+      template: '<input class="probe-1" />'
+    })
+    const Probe2 = defineComponent({
+      setup() {
+        onMounted(mountedTab2)
+      },
+      template: '<input class="probe-2" />'
+    })
+
+    const wrapper = mount({
+      components: { SncTabs, SncTabList, SncTab, SncTabPanels, SncTabPanel, Probe1, Probe2 },
+      data() {
+        return { active: '0' }
+      },
+      template: `
+        <SncTabs v-model:value="active" lazy keep-alive>
+          <SncTabList>
+            <SncTab value="0">Первая</SncTab>
+            <SncTab value="1">Вторая</SncTab>
+          </SncTabList>
+          <SncTabPanels>
+            <SncTabPanel value="0"><Probe1 /></SncTabPanel>
+            <SncTabPanel value="1"><Probe2 /></SncTabPanel>
+          </SncTabPanels>
+        </SncTabs>
+      `
+    })
+
+    expect(mountedTab1).toHaveBeenCalledTimes(1)
+    expect(mountedTab2).toHaveBeenCalledTimes(0)
+
+    const tabs = wrapper.findAll('[role="tab"]')
+    await tabs[1]?.trigger('click')
+    expect(mountedTab2).toHaveBeenCalledTimes(1)
+    // Первая панель остаётся смонтированной в DOM (скрытой через v-show)
+    expect(wrapper.find('.probe-1').exists()).toBe(true)
+
+    await tabs[0]?.trigger('click')
+    // Повторного монтирования первой вкладки не происходит
+    expect(mountedTab1).toHaveBeenCalledTimes(1)
   })
 })

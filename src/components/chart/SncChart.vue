@@ -2,6 +2,7 @@
 import {
   computed,
   isProxy,
+  nextTick,
   onBeforeUnmount,
   onMounted,
   ref,
@@ -31,10 +32,15 @@ const emit = defineEmits<{
   loaded: [chart: SncChartInstance]
 }>()
 
+const rootRef = ref<HTMLElement | null>(null)
 const canvasRef = ref<HTMLCanvasElement | null>(null)
+const needsFallbackHeight = ref(false)
 let chartInstance: SncChartInstance | null = null
 let initToken = 0
+let isInitializing = false
 let isUnmounted = false
+
+const isFillMode = computed(() => props.options?.maintainAspectRatio === false)
 
 /** Рекурсивно снимает Vue-прокси с простых объектов и массивов, чтобы Chart.js мог безопасно их мутировать. */
 function unwrapPlainValue<T>(value: T, seen = new WeakMap<object, unknown>()): T {
@@ -79,14 +85,39 @@ const rootStyle = computed<CSSProperties>(() => {
   }
   if (props.height !== undefined) {
     style.height = typeof props.height === 'number' ? `${props.height}px` : props.height
+  } else if (isFillMode.value && needsFallbackHeight.value) {
+    style.height = 'var(--snc-chart-default-height, 18rem)'
   }
   return style
 })
+
+async function syncFallbackHeight(): Promise<void> {
+  if (!isFillMode.value || props.height !== undefined) {
+    needsFallbackHeight.value = false
+    return
+  }
+
+  // Измеряем высоту контейнера без резервного значения: при height: auto у родителя она равна 0
+  if (needsFallbackHeight.value) {
+    needsFallbackHeight.value = false
+    await nextTick()
+  }
+
+  const root = rootRef.value
+  if (root && root.clientHeight === 0) {
+    needsFallbackHeight.value = true
+    await nextTick()
+  }
+}
 
 function destroyChart(): void {
   if (chartInstance) {
     chartInstance.destroy()
     chartInstance = null
+  }
+  // Сбрасываем остаточные inline-размеры холста перед сменой типа графика
+  if (canvasRef.value) {
+    canvasRef.value.removeAttribute('style')
   }
 }
 
@@ -95,16 +126,29 @@ async function initChart(): Promise<void> {
   if (!canvas || isUnmounted) return
 
   const token = ++initToken
+  isInitializing = true
   destroyChart()
+  await syncFallbackHeight()
+  if (isUnmounted || token !== initToken || !canvasRef.value) {
+    if (token === initToken) isInitializing = false
+    return
+  }
 
   try {
-    const chartModule = await import('chart.js/auto')
-    if (isUnmounted || token !== initToken || !canvasRef.value) {
-      return
+    type ChartCtorType = new (canvas: HTMLCanvasElement, config: never) => unknown
+    let ChartCtor = props.chartConstructor as unknown as ChartCtorType | undefined
+
+    if (!ChartCtor) {
+      const chartModule = await import('chart.js/auto')
+      if (isUnmounted || token !== initToken || !canvasRef.value) {
+        if (token === initToken) isInitializing = false
+        return
+      }
+      ChartCtor = (chartModule.default ?? chartModule.Chart) as unknown as ChartCtorType | undefined
     }
 
-    const ChartCtor = chartModule.default ?? chartModule.Chart
     if (!ChartCtor) {
+      isInitializing = false
       return
     }
 
@@ -118,8 +162,10 @@ async function initChart(): Promise<void> {
     // Приведение через unknown безопасно: Chart.js v4 реализует интерфейс SncChartInstance
     const instance = new ChartCtor(canvasRef.value, config as never) as unknown as SncChartInstance
     chartInstance = instance
+    isInitializing = false
     emit('loaded', instance)
   } catch (error) {
+    if (token === initToken) isInitializing = false
     if (!isUnmounted && token === initToken) {
       console.warn(
         '[ui-kit-sncard] Не удалось инициализировать SncChart. Убедитесь, что установлен пакет "chart.js" (^4.0.0).',
@@ -178,7 +224,7 @@ function onCanvasClick(event: MouseEvent): void {
 }
 
 watch(
-  () => [props.type, props.plugins],
+  () => [props.type, props.plugins, props.chartConstructor],
   () => {
     void initChart()
   },
@@ -186,13 +232,17 @@ watch(
 )
 
 watch(
-  () => [props.data, props.options],
-  () => {
+  () => [props.data, props.options, props.height],
+  async () => {
+    if (isInitializing) return
+    const currentToken = initToken
+    await syncFallbackHeight()
+    if (isUnmounted || isInitializing || currentToken !== initToken) return
     if (chartInstance) {
       chartInstance.data = unwrapPlainValue(props.data ?? { labels: [], datasets: [] })
       chartInstance.options = unwrapPlainValue(props.options ?? {})
       chartInstance.update()
-    } else if (!isUnmounted) {
+    } else {
       void initChart()
     }
   },
@@ -225,9 +275,10 @@ const { pt } = usePassThrough<SncChartPassThroughSections, SncChartProps>('chart
 
 <template>
   <div
+    ref="rootRef"
     v-bind="
       pt('root', {
-        class: 'snc-chart',
+        class: ['snc-chart', { 'snc-chart-fill': isFillMode }],
         style: rootStyle
       })
     "

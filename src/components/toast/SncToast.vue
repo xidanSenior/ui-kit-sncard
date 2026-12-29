@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, type Component } from 'vue'
+import { computed, inject, onBeforeUnmount, onMounted, ref, type Component } from 'vue'
 import { usePassThrough } from '../../composables/usePassThrough'
 import { useZIndex } from '../../composables/useZIndex'
 import { useSncLocale } from '../../config/plugin'
@@ -11,7 +11,12 @@ import {
   SncIconClose,
   SncIconInfo
 } from '../../icons'
-import { sncToastEventBus, type SncToastMessageOptions } from '../../services/toast'
+import {
+  SNC_TOAST_BUS_SYMBOL,
+  sncToastEventBus,
+  type SncToastEventBus,
+  type SncToastMessageOptions
+} from '../../services/toast'
 import type { SncSeverity } from '../../types'
 import type { SncToastCloseEvent, SncToastPassThroughSections, SncToastProps } from './types'
 
@@ -47,7 +52,7 @@ const { pt } = usePassThrough<SncToastPassThroughSections, SncToastProps>('toast
 })
 
 const containerZIndex = computed(() =>
-  props.autoZIndex ? zIndex.value : props.baseZIndex || undefined
+  props.autoZIndex ? Math.max(zIndex.value, props.baseZIndex || 0) : props.baseZIndex || undefined
 )
 
 const isTeleportDisabled = computed(() => props.appendTo === 'self')
@@ -102,6 +107,11 @@ function onAdd(payload?: unknown): void {
   }
 
   const id = msg.id ?? messageIdx++
+  clearMessageTimer(id)
+  const existingIdx = messages.value.findIndex((m) => m.id === id)
+  if (existingIdx !== -1) {
+    messages.value.splice(existingIdx, 1)
+  }
   const item: InternalToastMessage = {
     severity: 'info',
     closable: true,
@@ -122,6 +132,7 @@ function onAdd(payload?: unknown): void {
 function onRemove(payload?: unknown): void {
   const target = payload as SncToastMessageOptions | undefined
   if (!target) return
+  if (target.group !== props.group) return
 
   const found = messages.value.find(
     (item) =>
@@ -153,18 +164,27 @@ function onRemoveAllGroups(): void {
   release()
 }
 
+const appToastBus = inject(SNC_TOAST_BUS_SYMBOL, null)
+const subscribedBuses: SncToastEventBus[] = appToastBus
+  ? [appToastBus, sncToastEventBus]
+  : [sncToastEventBus]
+
 onMounted(() => {
-  sncToastEventBus.on('add', onAdd)
-  sncToastEventBus.on('remove', onRemove)
-  sncToastEventBus.on('remove-group', onRemoveGroup)
-  sncToastEventBus.on('remove-all-groups', onRemoveAllGroups)
+  for (const bus of subscribedBuses) {
+    bus.on('add', onAdd)
+    bus.on('remove', onRemove)
+    bus.on('remove-group', onRemoveGroup)
+    bus.on('remove-all-groups', onRemoveAllGroups)
+  }
 })
 
 onBeforeUnmount(() => {
-  sncToastEventBus.off('add', onAdd)
-  sncToastEventBus.off('remove', onRemove)
-  sncToastEventBus.off('remove-group', onRemoveGroup)
-  sncToastEventBus.off('remove-all-groups', onRemoveAllGroups)
+  for (const bus of subscribedBuses) {
+    bus.off('add', onAdd)
+    bus.off('remove', onRemove)
+    bus.off('remove-group', onRemoveGroup)
+    bus.off('remove-all-groups', onRemoveAllGroups)
+  }
   for (const timer of timers.values()) {
     clearTimeout(timer)
   }

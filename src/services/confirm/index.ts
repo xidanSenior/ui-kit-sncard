@@ -73,6 +73,10 @@ export const sncConfirmEventBus = createConfirmEventBus()
 export const SNC_CONFIRM_SYMBOL: InjectionKey<SncConfirmServiceMethods> =
   Symbol('SncConfirmService')
 
+/** Внутренний ключ изолированной шины подтверждений для экземпляра Vue-приложения. */
+export const SNC_CONFIRM_BUS_SYMBOL: InjectionKey<SncConfirmEventBus> =
+  Symbol('SncConfirmEventBus')
+
 function createConfirmService(bus: SncConfirmEventBus): SncConfirmServiceMethods {
   return {
     require(options) {
@@ -89,7 +93,9 @@ const defaultConfirmService = createConfirmService(sncConfirmEventBus)
 /** Плагин сервиса подтверждений SncConfirmService (app.use(SncConfirmService)). */
 export const SncConfirmService: Plugin = {
   install(app) {
-    const service = createConfirmService(sncConfirmEventBus)
+    const bus = createConfirmEventBus()
+    const service = createConfirmService(bus)
+    app.provide(SNC_CONFIRM_BUS_SYMBOL, bus)
     app.provide(SNC_CONFIRM_SYMBOL, service)
     app.config.globalProperties.$sncconfirm = service
   }

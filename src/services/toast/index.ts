@@ -65,6 +65,9 @@ export const sncToastEventBus = createToastEventBus()
 
 export const SNC_TOAST_SYMBOL: InjectionKey<SncToastServiceMethods> = Symbol('SncToastService')
 
+/** Внутренний ключ изолированной шины уведомлений для экземпляра Vue-приложения. */
+export const SNC_TOAST_BUS_SYMBOL: InjectionKey<SncToastEventBus> = Symbol('SncToastEventBus')
+
 function createToastService(bus: SncToastEventBus): SncToastServiceMethods {
   return {
     add(message) {
@@ -87,7 +90,9 @@ const defaultToastService = createToastService(sncToastEventBus)
 /** Плагин сервиса уведомлений SncToastService (app.use(SncToastService)). */
 export const SncToastService: Plugin = {
   install(app) {
-    const service = createToastService(sncToastEventBus)
+    const bus = createToastEventBus()
+    const service = createToastService(bus)
+    app.provide(SNC_TOAST_BUS_SYMBOL, bus)
     app.provide(SNC_TOAST_SYMBOL, service)
     app.config.globalProperties.$snctoast = service
   }

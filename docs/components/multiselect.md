@@ -64,7 +64,7 @@ import SncMultiSelect from 'ui-kit-sncard/multiselect'
 
 <SncPlayground component-name="SncMultiSelect" :controls="playgroundControls">
   <template #default="{ values }">
-    <SncMultiSelect v-model="playgroundVal" :options="cities" option-label="name" option-value="code" :display="values.display as any" :filter="Boolean(values.filter)" :show-toggle-all="Boolean(values.showToggleAll)" :show-clear="Boolean(values.showClear)" :invalid="Boolean(values.invalid)" :disabled="Boolean(values.disabled)" placeholder="Выберите города" />
+    <SncMultiSelect v-model="playgroundVal" :options="cities" option-label="name" option-value="code" :display="values.display as any" :filter="Boolean(values.filter)" :show-toggle-all="Boolean(values.showToggleAll)" :show-clear="Boolean(values.showClear)" :invalid="Boolean(values.invalid)" :disabled="Boolean(values.disabled)" placeholder="Выберите города" style="width: 22rem; max-width: 100%" />
   </template>
 </SncPlayground>
 
@@ -73,7 +73,7 @@ import SncMultiSelect from 'ui-kit-sncard/multiselect'
 ### Отображение в виде чипов (`display="chip"`)
 
 <Demo title="Chips & Max Labels" :code="chipCode">
-  <SncMultiSelect v-model="chipVal" :options="cities" option-label="name" option-value="code" display="chip" filter show-clear :max-selected-labels="3" placeholder="Выберите города" />
+  <SncMultiSelect v-model="chipVal" :options="cities" option-label="name" option-value="code" display="chip" filter show-clear :max-selected-labels="3" placeholder="Выберите города" style="width: 22rem; max-width: 100%" />
 </Demo>
 
 ## API

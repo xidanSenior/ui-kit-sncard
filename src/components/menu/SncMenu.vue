@@ -1,24 +1,18 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, ref, useAttrs } from 'vue'
 import { useClickOutside } from '../../composables/useClickOutside'
 import { useEscapeStack } from '../../composables/useEscapeStack'
 import { useOverlayPosition } from '../../composables/useOverlayPosition'
-import { usePassThrough } from '../../composables/usePassThrough'
+import { mergePassThroughAttrs, usePassThrough } from '../../composables/usePassThrough'
 import { useZIndex } from '../../composables/useZIndex'
-import { SncIcon } from '../../icons'
-import type { SncMenuItem } from '../../types'
-import {
-  filterVisibleMenuItems,
-  getMenuItemKey,
-  isMenuItemDisabled,
-  resolveMenuItemHref,
-  resolveMenuItemRel,
-  resolveMenuLabel
-} from '../../utils/menu'
+import type { SncMenuItem, SncPassThroughObject } from '../../types'
+import { filterVisibleMenuItems, isMenuItemDisabled } from '../../utils/menu'
+import MenuList from './MenuList.vue'
 import type { SncMenuPassThroughSections, SncMenuProps } from './types'
 
 defineOptions({
-  name: 'SncMenu'
+  name: 'SncMenu',
+  inheritAttrs: false
 })
 
 const props = withDefaults(defineProps<SncMenuProps>(), {
@@ -35,8 +29,9 @@ const emit = defineEmits<{
   blur: [event: FocusEvent]
 }>()
 
+const attrs = useAttrs()
 const containerRef = ref<HTMLElement | null>(null)
-const listRef = ref<HTMLElement | null>(null)
+const menuListRef = ref<InstanceType<typeof MenuList> | null>(null)
 const targetRef = ref<HTMLElement | null>(null)
 const overlayVisible = ref(false)
 
@@ -63,7 +58,7 @@ useEscapeStack(popupActive, (event) => {
   hide(true)
 })
 
-const teleportTarget = computed(() => (props.appendTo === 'self' ? undefined : props.appendTo))
+const teleportTarget = computed(() => (props.appendTo === 'self' ? 'body' : props.appendTo))
 const teleportDisabled = computed(() => props.appendTo === 'self')
 
 const visibleItems = computed(() => filterVisibleMenuItems(props.model))
@@ -81,9 +76,11 @@ function show(event?: Event, target?: HTMLElement): void {
   allocateZIndex()
   overlayVisible.value = true
   emit('show')
-  void nextTick(() => {
-    updatePosition()
-    listRef.value?.focus()
+  void nextTick(async () => {
+    await updatePosition()
+    if (!overlayVisible.value) return
+    await nextTick()
+    menuListRef.value?.focusList()
   })
 }
 
@@ -93,7 +90,7 @@ function hide(restoreFocus = false): void {
   releaseZIndex()
   emit('hide')
   if (restoreFocus) {
-    targetRef.value?.focus()
+    targetRef.value?.focus({ preventScroll: true })
   }
 }
 
@@ -122,7 +119,7 @@ function onItemClick(event: Event, item: SncMenuItem): void {
 }
 
 function onListKeydown(event: KeyboardEvent): void {
-  const listEl = listRef.value
+  const listEl = menuListRef.value?.listRef
   if (!listEl) return
 
   const keys = ['ArrowDown', 'ArrowUp', 'Home', 'End']
@@ -178,422 +175,73 @@ defineExpose({
         v-if="overlayVisible"
         ref="containerRef"
         v-bind="
-          pt('root', {
-            class: 'snc-menu snc-menu-overlay',
-            style: { ...floatingStyles, zIndex }
-          })
+          pt(
+            'root',
+            mergePassThroughAttrs(
+              { class: 'snc-menu snc-menu-overlay', style: { ...floatingStyles, zIndex } },
+              attrs as SncPassThroughObject
+            )
+          )
         "
       >
-        <div v-if="$slots.start" v-bind="pt('start', { class: 'snc-menu-start' })">
-          <slot name="start" />
-        </div>
-
-        <ul
-          ref="listRef"
-          role="menu"
+        <MenuList
+          ref="menuListRef"
+          :items="visibleItems"
           :tabindex="tabindex"
           :aria-label="ariaLabel"
           :aria-labelledby="ariaLabelledby"
-          v-bind="pt('list', { class: 'snc-menu-list' })"
-          @keydown="onListKeydown"
+          :pt-section="pt"
+          :on-item-click="onItemClick"
+          :on-list-keydown="onListKeydown"
           @focus="emit('focus', $event)"
           @blur="emit('blur', $event)"
         >
-          <template v-for="(item, idx) in visibleItems" :key="getMenuItemKey(item, idx)">
-            <li
-              v-if="item.separator"
-              role="separator"
-              v-bind="
-                pt('separator', { class: ['snc-menu-separator', item.class], style: item.style })
-              "
-            />
-            <template v-else-if="item.items && item.items.length > 0">
-              <li
-                role="none"
-                v-bind="
-                  pt('submenuLabel', {
-                    class: ['snc-menu-submenu-label', item.class],
-                    style: item.style
-                  })
-                "
-              >
-                <slot name="submenulabel" :item="item">
-                  {{ resolveMenuLabel(item) }}
-                </slot>
-              </li>
-              <template
-                v-for="(child, childIdx) in filterVisibleMenuItems(item.items)"
-                :key="getMenuItemKey(child, childIdx)"
-              >
-                <li
-                  v-if="child.separator"
-                  role="separator"
-                  v-bind="
-                    pt('separator', {
-                      class: ['snc-menu-separator', child.class],
-                      style: child.style
-                    })
-                  "
-                />
-                <li
-                  v-else
-                  role="none"
-                  v-bind="
-                    pt(
-                      'item',
-                      {
-                        class: [
-                          'snc-menu-item',
-                          child.class,
-                          { 'snc-disabled': isMenuItemDisabled(child) }
-                        ],
-                        style: child.style
-                      },
-                      { item: child }
-                    )
-                  "
-                >
-                  <div
-                    v-bind="pt('itemContent', { class: 'snc-menu-item-content' }, { item: child })"
-                  >
-                    <slot
-                      name="item"
-                      :item="child"
-                      :label="resolveMenuLabel(child)"
-                      :props="{
-                        action: {
-                          class: 'snc-menu-item-link',
-                          onClick: (e: Event) => onItemClick(e, child)
-                        }
-                      }"
-                    >
-                      <a
-                        v-if="child.url"
-                        :href="resolveMenuItemHref(child)"
-                        :target="child.target"
-                        :rel="resolveMenuItemRel(child)"
-                        role="menuitem"
-                        :aria-disabled="isMenuItemDisabled(child) ? 'true' : undefined"
-                        v-bind="pt('itemLink', { class: 'snc-menu-item-link' }, { item: child })"
-                        @click="onItemClick($event, child)"
-                      >
-                        <SncIcon
-                          v-if="child.icon"
-                          :icon="child.icon"
-                          v-bind="pt('itemIcon', { class: 'snc-menu-item-icon' }, { item: child })"
-                        />
-                        <span
-                          v-bind="
-                            pt('itemLabel', { class: 'snc-menu-item-label' }, { item: child })
-                          "
-                        >
-                          {{ resolveMenuLabel(child) }}
-                        </span>
-                      </a>
-                      <button
-                        v-else
-                        type="button"
-                        role="menuitem"
-                        :disabled="isMenuItemDisabled(child)"
-                        :aria-disabled="isMenuItemDisabled(child) ? 'true' : undefined"
-                        v-bind="pt('itemLink', { class: 'snc-menu-item-link' }, { item: child })"
-                        @click="onItemClick($event, child)"
-                      >
-                        <SncIcon
-                          v-if="child.icon"
-                          :icon="child.icon"
-                          v-bind="pt('itemIcon', { class: 'snc-menu-item-icon' }, { item: child })"
-                        />
-                        <span
-                          v-bind="
-                            pt('itemLabel', { class: 'snc-menu-item-label' }, { item: child })
-                          "
-                        >
-                          {{ resolveMenuLabel(child) }}
-                        </span>
-                      </button>
-                    </slot>
-                  </div>
-                </li>
-              </template>
-            </template>
-            <li
-              v-else
-              role="none"
-              v-bind="
-                pt(
-                  'item',
-                  {
-                    class: [
-                      'snc-menu-item',
-                      item.class,
-                      { 'snc-disabled': isMenuItemDisabled(item) }
-                    ],
-                    style: item.style
-                  },
-                  { item }
-                )
-              "
-            >
-              <div v-bind="pt('itemContent', { class: 'snc-menu-item-content' }, { item })">
-                <slot
-                  name="item"
-                  :item="item"
-                  :label="resolveMenuLabel(item)"
-                  :props="{
-                    action: {
-                      class: 'snc-menu-item-link',
-                      onClick: (e: Event) => onItemClick(e, item)
-                    }
-                  }"
-                >
-                  <a
-                    v-if="item.url"
-                    :href="resolveMenuItemHref(item)"
-                    :target="item.target"
-                    :rel="resolveMenuItemRel(item)"
-                    role="menuitem"
-                    :aria-disabled="isMenuItemDisabled(item) ? 'true' : undefined"
-                    v-bind="pt('itemLink', { class: 'snc-menu-item-link' }, { item })"
-                    @click="onItemClick($event, item)"
-                  >
-                    <SncIcon
-                      v-if="item.icon"
-                      :icon="item.icon"
-                      v-bind="pt('itemIcon', { class: 'snc-menu-item-icon' }, { item })"
-                    />
-                    <span v-bind="pt('itemLabel', { class: 'snc-menu-item-label' }, { item })">
-                      {{ resolveMenuLabel(item) }}
-                    </span>
-                  </a>
-                  <button
-                    v-else
-                    type="button"
-                    role="menuitem"
-                    :disabled="isMenuItemDisabled(item)"
-                    :aria-disabled="isMenuItemDisabled(item) ? 'true' : undefined"
-                    v-bind="pt('itemLink', { class: 'snc-menu-item-link' }, { item })"
-                    @click="onItemClick($event, item)"
-                  >
-                    <SncIcon
-                      v-if="item.icon"
-                      :icon="item.icon"
-                      v-bind="pt('itemIcon', { class: 'snc-menu-item-icon' }, { item })"
-                    />
-                    <span v-bind="pt('itemLabel', { class: 'snc-menu-item-label' }, { item })">
-                      {{ resolveMenuLabel(item) }}
-                    </span>
-                  </button>
-                </slot>
-              </div>
-            </li>
+          <template v-if="$slots.start" #start>
+            <slot name="start" />
           </template>
-        </ul>
-
-        <div v-if="$slots.end" v-bind="pt('end', { class: 'snc-menu-end' })">
-          <slot name="end" />
-        </div>
+          <template v-if="$slots.submenulabel" #submenulabel="slotProps">
+            <slot name="submenulabel" v-bind="slotProps" />
+          </template>
+          <template v-if="$slots.item" #item="slotProps">
+            <slot name="item" v-bind="slotProps" />
+          </template>
+          <template v-if="$slots.end" #end>
+            <slot name="end" />
+          </template>
+        </MenuList>
       </div>
     </Transition>
   </Teleport>
 
-  <div v-else ref="containerRef" v-bind="pt('root', { class: 'snc-menu' })">
-    <div v-if="$slots.start" v-bind="pt('start', { class: 'snc-menu-start' })">
-      <slot name="start" />
-    </div>
-
-    <ul
-      ref="listRef"
-      role="menu"
+  <div
+    v-else
+    ref="containerRef"
+    v-bind="pt('root', mergePassThroughAttrs({ class: 'snc-menu' }, attrs as SncPassThroughObject))"
+  >
+    <MenuList
+      ref="menuListRef"
+      :items="visibleItems"
       :tabindex="tabindex"
       :aria-label="ariaLabel"
       :aria-labelledby="ariaLabelledby"
-      v-bind="pt('list', { class: 'snc-menu-list' })"
-      @keydown="onListKeydown"
+      :pt-section="pt"
+      :on-item-click="onItemClick"
+      :on-list-keydown="onListKeydown"
       @focus="emit('focus', $event)"
       @blur="emit('blur', $event)"
     >
-      <template v-for="(item, idx) in visibleItems" :key="getMenuItemKey(item, idx)">
-        <li
-          v-if="item.separator"
-          role="separator"
-          v-bind="pt('separator', { class: ['snc-menu-separator', item.class], style: item.style })"
-        />
-        <template v-else-if="item.items && item.items.length > 0">
-          <li
-            role="none"
-            v-bind="
-              pt('submenuLabel', {
-                class: ['snc-menu-submenu-label', item.class],
-                style: item.style
-              })
-            "
-          >
-            <slot name="submenulabel" :item="item">
-              {{ resolveMenuLabel(item) }}
-            </slot>
-          </li>
-          <template
-            v-for="(child, childIdx) in filterVisibleMenuItems(item.items)"
-            :key="getMenuItemKey(child, childIdx)"
-          >
-            <li
-              v-if="child.separator"
-              role="separator"
-              v-bind="
-                pt('separator', {
-                  class: ['snc-menu-separator', child.class],
-                  style: child.style
-                })
-              "
-            />
-            <li
-              v-else
-              role="none"
-              v-bind="
-                pt(
-                  'item',
-                  {
-                    class: [
-                      'snc-menu-item',
-                      child.class,
-                      { 'snc-disabled': isMenuItemDisabled(child) }
-                    ],
-                    style: child.style
-                  },
-                  { item: child }
-                )
-              "
-            >
-              <div v-bind="pt('itemContent', { class: 'snc-menu-item-content' }, { item: child })">
-                <slot
-                  name="item"
-                  :item="child"
-                  :label="resolveMenuLabel(child)"
-                  :props="{
-                    action: {
-                      class: 'snc-menu-item-link',
-                      onClick: (e: Event) => onItemClick(e, child)
-                    }
-                  }"
-                >
-                  <a
-                    v-if="child.url"
-                    :href="resolveMenuItemHref(child)"
-                    :target="child.target"
-                    :rel="resolveMenuItemRel(child)"
-                    role="menuitem"
-                    :aria-disabled="isMenuItemDisabled(child) ? 'true' : undefined"
-                    v-bind="pt('itemLink', { class: 'snc-menu-item-link' }, { item: child })"
-                    @click="onItemClick($event, child)"
-                  >
-                    <SncIcon
-                      v-if="child.icon"
-                      :icon="child.icon"
-                      v-bind="pt('itemIcon', { class: 'snc-menu-item-icon' }, { item: child })"
-                    />
-                    <span
-                      v-bind="pt('itemLabel', { class: 'snc-menu-item-label' }, { item: child })"
-                    >
-                      {{ resolveMenuLabel(child) }}
-                    </span>
-                  </a>
-                  <button
-                    v-else
-                    type="button"
-                    role="menuitem"
-                    :disabled="isMenuItemDisabled(child)"
-                    :aria-disabled="isMenuItemDisabled(child) ? 'true' : undefined"
-                    v-bind="pt('itemLink', { class: 'snc-menu-item-link' }, { item: child })"
-                    @click="onItemClick($event, child)"
-                  >
-                    <SncIcon
-                      v-if="child.icon"
-                      :icon="child.icon"
-                      v-bind="pt('itemIcon', { class: 'snc-menu-item-icon' }, { item: child })"
-                    />
-                    <span
-                      v-bind="pt('itemLabel', { class: 'snc-menu-item-label' }, { item: child })"
-                    >
-                      {{ resolveMenuLabel(child) }}
-                    </span>
-                  </button>
-                </slot>
-              </div>
-            </li>
-          </template>
-        </template>
-        <li
-          v-else
-          role="none"
-          v-bind="
-            pt(
-              'item',
-              {
-                class: ['snc-menu-item', item.class, { 'snc-disabled': isMenuItemDisabled(item) }],
-                style: item.style
-              },
-              { item }
-            )
-          "
-        >
-          <div v-bind="pt('itemContent', { class: 'snc-menu-item-content' }, { item })">
-            <slot
-              name="item"
-              :item="item"
-              :label="resolveMenuLabel(item)"
-              :props="{
-                action: {
-                  class: 'snc-menu-item-link',
-                  onClick: (e: Event) => onItemClick(e, item)
-                }
-              }"
-            >
-              <a
-                v-if="item.url"
-                :href="resolveMenuItemHref(item)"
-                :target="item.target"
-                :rel="resolveMenuItemRel(item)"
-                role="menuitem"
-                :aria-disabled="isMenuItemDisabled(item) ? 'true' : undefined"
-                v-bind="pt('itemLink', { class: 'snc-menu-item-link' }, { item })"
-                @click="onItemClick($event, item)"
-              >
-                <SncIcon
-                  v-if="item.icon"
-                  :icon="item.icon"
-                  v-bind="pt('itemIcon', { class: 'snc-menu-item-icon' }, { item })"
-                />
-                <span v-bind="pt('itemLabel', { class: 'snc-menu-item-label' }, { item })">
-                  {{ resolveMenuLabel(item) }}
-                </span>
-              </a>
-              <button
-                v-else
-                type="button"
-                role="menuitem"
-                :disabled="isMenuItemDisabled(item)"
-                :aria-disabled="isMenuItemDisabled(item) ? 'true' : undefined"
-                v-bind="pt('itemLink', { class: 'snc-menu-item-link' }, { item })"
-                @click="onItemClick($event, item)"
-              >
-                <SncIcon
-                  v-if="item.icon"
-                  :icon="item.icon"
-                  v-bind="pt('itemIcon', { class: 'snc-menu-item-icon' }, { item })"
-                />
-                <span v-bind="pt('itemLabel', { class: 'snc-menu-item-label' }, { item })">
-                  {{ resolveMenuLabel(item) }}
-                </span>
-              </button>
-            </slot>
-          </div>
-        </li>
+      <template v-if="$slots.start" #start>
+        <slot name="start" />
       </template>
-    </ul>
-
-    <div v-if="$slots.end" v-bind="pt('end', { class: 'snc-menu-end' })">
-      <slot name="end" />
-    </div>
+      <template v-if="$slots.submenulabel" #submenulabel="slotProps">
+        <slot name="submenulabel" v-bind="slotProps" />
+      </template>
+      <template v-if="$slots.item" #item="slotProps">
+        <slot name="item" v-bind="slotProps" />
+      </template>
+      <template v-if="$slots.end" #end>
+        <slot name="end" />
+      </template>
+    </MenuList>
   </div>
 </template>

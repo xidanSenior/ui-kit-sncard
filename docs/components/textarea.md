@@ -88,7 +88,7 @@ import SncTextarea from 'ui-kit-sncard/textarea'
 ### Варианты и состояния
 
 <Demo title="Variants & States" :code="statesCode">
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.75rem">
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0.75rem">
     <SncTextarea rows="3" placeholder="Outlined" fluid />
     <SncTextarea rows="3" variant="filled" placeholder="Filled" fluid />
     <SncTextarea rows="3" invalid placeholder="Ошибка валидации" fluid />

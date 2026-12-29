@@ -74,6 +74,10 @@ export function useZIndex(group: SncZIndexGroup = 'overlay'): UseZIndexReturn {
 
   function allocate(): number {
     release()
+    if (typeof document === 'undefined') {
+      zIndex.value = config.zIndex[group]
+      return zIndex.value
+    }
     const entry = zIndexManager.allocate(group, config.zIndex[group])
     activeId = entry.id
     zIndex.value = entry.value

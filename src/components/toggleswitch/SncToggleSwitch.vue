@@ -46,6 +46,12 @@ const rootClasses = computed(() => [
   }
 ])
 
+function onReadonlyGuard(event: Event): void {
+  if (props.readonly) {
+    event.preventDefault()
+  }
+}
+
 function onChange(event: Event): void {
   if (props.disabled || props.readonly) {
     event.preventDefault()
@@ -96,6 +102,8 @@ defineExpose({
       :aria-label="ariaLabel"
       :aria-labelledby="ariaLabelledby"
       v-bind="pt('input', { class: 'snc-toggleswitch-input' })"
+      @click="onReadonlyGuard"
+      @keydown.space="onReadonlyGuard"
       @change="onChange"
       @focus="onFocus"
       @blur="onBlur"

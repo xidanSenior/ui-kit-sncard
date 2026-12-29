@@ -66,4 +66,25 @@ describe('SncAutoComplete', () => {
     await multi.find('input').trigger('keydown', { key: 'Backspace' })
     expect(multi.emitted('update:modelValue')?.[0]).toEqual([['Vue']])
   })
+
+  it('сбрасывает индикатор searching при закрытии/потере фокуса, даже если suggestions не менялся', async () => {
+    const wrapper = mount(SncAutoComplete, {
+      props: {
+        modelValue: null,
+        suggestions: [],
+        delay: 0,
+        appendTo: 'self'
+      }
+    })
+
+    const input = wrapper.find('input')
+    await input.setValue('abc')
+    expect(wrapper.find('.snc-autocomplete-loader').exists()).toBe(true)
+
+    // После blur/hide индикатор не должен зависать навсегда
+    await input.trigger('blur')
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('.snc-autocomplete-loader').exists()).toBe(false)
+  })
 })

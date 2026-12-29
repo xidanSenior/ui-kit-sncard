@@ -17,7 +17,7 @@ const emit = defineEmits<{
   'update:value': [value: SncStepperValue]
 }>()
 
-const baseId = useId('snc-stepper')
+const baseId = useId(undefined, 'snc-stepper')
 const internalValue = ref<SncStepperValue | undefined>(props.value)
 const steps = ref<SncStepperValue[]>([])
 
@@ -93,7 +93,6 @@ const { pt } = usePassThrough<SncStepperPassThroughSections, SncStepperProps>('s
 
 <template>
   <div
-    role="tablist"
     v-bind="
       pt('root', {
         class: ['snc-stepper', { 'snc-stepper-linear': linear }]

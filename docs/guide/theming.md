@@ -34,7 +34,7 @@ const tokenDemoCode = `<div style="background: var(--snc-content-background); co
 ## Демонстрация токенов в Light / Dark
 
 <Demo title="Палитра семантических токенов Aura" :code="tokenDemoCode">
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem;">
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 0.75rem;">
     <div style="background: var(--snc-content-background); border: 1px solid var(--snc-content-border-color); border-radius: var(--snc-content-border-radius); padding: 0.85rem;">
       <div style="font-weight: 600; color: var(--snc-text-color)">Content Surface</div>
       <div style="font-size: 0.82rem; color: var(--snc-text-muted-color)">--snc-content-background</div>

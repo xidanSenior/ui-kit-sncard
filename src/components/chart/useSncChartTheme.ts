@@ -3,6 +3,7 @@ import {
   onScopeDispose,
   ref,
   toValue,
+  watch,
   type ComputedRef,
   type MaybeRefOrGetter,
   type Ref
@@ -71,8 +72,12 @@ export function useSncChartTheme(
   }
 
   let observer: MutationObserver | null = null
-  if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') {
-    const observeTarget = toValue(targetRef) ?? document.documentElement
+
+  function reconnectObserver(target: Element | null | undefined): void {
+    observer?.disconnect()
+    observer = null
+    if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return
+    const observeTarget = target ?? document.documentElement
     observer = new MutationObserver(() => {
       refresh()
     })
@@ -87,6 +92,15 @@ export function useSncChartTheme(
       })
     }
   }
+
+  watch(
+    () => toValue(targetRef),
+    (target) => {
+      tokens.value = readChartTokens(target)
+      reconnectObserver(target)
+    },
+    { immediate: true }
+  )
 
   onScopeDispose(() => {
     observer?.disconnect()

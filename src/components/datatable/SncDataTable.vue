@@ -2,7 +2,11 @@
 import { computed, onBeforeUnmount, onMounted, ref, useSlots, watch, type StyleValue } from 'vue'
 import { useClickOutside } from '../../composables/useClickOutside'
 import { useEscapeStack } from '../../composables/useEscapeStack'
-import { usePassThrough } from '../../composables/usePassThrough'
+import {
+  mergePassThroughAttrs,
+  resolvePassThroughSection,
+  usePassThrough
+} from '../../composables/usePassThrough'
 import { useSncLocale } from '../../config/plugin'
 import {
   SncIcon,
@@ -157,6 +161,7 @@ const rowEditDrafts = ref<Record<string, Record<string, unknown>>>({})
 const virtualScrollTop = ref(0)
 const virtualViewportHeight = ref(400)
 let virtualScrollTimer: ReturnType<typeof setTimeout> | null = null
+let virtualResizeObserver: ResizeObserver | null = null
 
 // Флаг восстановления состояния, чтобы не перезаписывать storage при чтении
 let isRestoringState = false
@@ -192,7 +197,16 @@ watch(
   }
 )
 
+function setFilterPopoverRef(el: unknown): void {
+  filterPopoverRef.value = el instanceof HTMLElement ? el : null
+}
+
 const isFilterMenuOpen = computed(() => openFilterColumnKey.value !== null)
+watch(isFilterMenuOpen, (open) => {
+  if (!open) {
+    filterPopoverRef.value = null
+  }
+})
 useClickOutside(
   filterPopoverRef,
   () => {
@@ -334,6 +348,22 @@ function isSameRow(a: unknown, b: unknown): boolean {
     return resolveFieldData(a, props.dataKey) === resolveFieldData(b, props.dataKey)
   }
   return false
+}
+
+function mergeColumnPt(
+  section: 'headerCell' | 'bodyCell' | 'footerCell',
+  col: ParsedColumn,
+  tableAttrs: Record<string, unknown>,
+  extraContext: Record<string, unknown> = {}
+): Record<string, unknown> {
+  const colSection = col.props.pt?.[section]
+  if (!colSection) return tableAttrs
+  const colAttrs = resolvePassThroughSection(colSection, {
+    props: col.props,
+    state: {},
+    context: extraContext
+  })
+  return mergePassThroughAttrs(tableAttrs, colAttrs)
 }
 
 function getColumnCellStyle(col: ParsedColumn, extraStyle?: StyleValue): StyleValue[] {
@@ -519,13 +549,20 @@ const allVisibleSelected = computed(() => {
 })
 
 function toggleSelectAll(event: Event): void {
+  const existing = Array.isArray(props.selection) ? props.selection : []
   if (allVisibleSelected.value) {
-    emit('update:selection', [])
+    const next = existing.filter((item) => !visibleRows.value.some((row) => isSameRow(item, row)))
+    emit('update:selection', next)
     emit('row-unselect-all', { originalEvent: event })
   } else {
-    const selected = [...visibleRows.value]
-    emit('update:selection', selected)
-    emit('row-select-all', { originalEvent: event, data: selected })
+    const next = [...existing]
+    for (const row of visibleRows.value) {
+      if (!next.some((item) => isSameRow(item, row))) {
+        next.push(row)
+      }
+    }
+    emit('update:selection', next)
+    emit('row-select-all', { originalEvent: event, data: next })
   }
 }
 
@@ -895,11 +932,14 @@ function onRowDrop(event: DragEvent, dropIndex: number): void {
   dragOverRowIndex.value = null
   if (dragIndex === dropIndex) return
 
-  const offset = props.paginator && !props.lazy ? internalFirst.value : 0
-  const sourceDragIdx = dragIndex + offset
-  const sourceDropIdx = dropIndex + offset
+  const draggedRow = visibleRows.value[dragIndex]
+  const targetRow = visibleRows.value[dropIndex]
   const nextValue = [...(props.value ?? [])]
-  if (sourceDragIdx < 0 || sourceDragIdx >= nextValue.length) return
+  const sourceDragIdx =
+    draggedRow !== undefined ? nextValue.findIndex((item) => isSameRow(item, draggedRow)) : -1
+  const sourceDropIdx =
+    targetRow !== undefined ? nextValue.findIndex((item) => isSameRow(item, targetRow)) : -1
+  if (sourceDragIdx < 0 || sourceDropIdx < 0 || sourceDragIdx === sourceDropIdx) return
   const [moved] = nextValue.splice(sourceDragIdx, 1)
   nextValue.splice(sourceDropIdx, 0, moved)
   emit('row-reorder', {
@@ -996,14 +1036,21 @@ function toggleRowGroup(event: Event, rowData: unknown): void {
 
 // --- Экспорт в CSV ---
 
-function escapeCsvValue(raw: unknown): string {
-  const str = raw === null || raw === undefined ? '' : String(raw)
+const PURE_NUMERIC_CSV_RE = /^[+-]?\d+([.,]\d+)?$/
+const CSV_FORMULA_PREFIX_RE = /^[=+\-@\t\r]/
+
+function escapeCsvValue(raw: unknown, escapeFormulas = true): string {
+  let str = raw === null || raw === undefined ? '' : String(raw)
+  if (escapeFormulas && CSV_FORMULA_PREFIX_RE.test(str) && !PURE_NUMERIC_CSV_RE.test(str)) {
+    str = `'${str}`
+  }
   const escaped = str.replace(/"/g, '""')
   return `"${escaped}"`
 }
 
 function exportCSV(options?: SncDataTableExportCSVOptions): string {
   const sep = props.csvSeparator ?? ','
+  const escapeFormulas = options?.escapeFormulas ?? true
   const exportCols = columns.value.filter(
     (col) => Boolean(col.props.field) && col.props.exportable !== false
   )
@@ -1024,7 +1071,9 @@ function exportCSV(options?: SncDataTableExportCSVOptions): string {
   const lines: string[] = []
   lines.push(
     exportCols
-      .map((col) => escapeCsvValue(col.props.exportHeader ?? col.props.header ?? col.props.field))
+      .map((col) =>
+        escapeCsvValue(col.props.exportHeader ?? col.props.header ?? col.props.field, escapeFormulas)
+      )
       .join(sep)
   )
 
@@ -1035,7 +1084,7 @@ function exportCSV(options?: SncDataTableExportCSVOptions): string {
       const formatted = props.exportFunction
         ? props.exportFunction({ data: rawValue, field })
         : rawValue
-      return escapeCsvValue(formatted)
+      return escapeCsvValue(formatted, escapeFormulas)
     })
     lines.push(cells.join(sep))
   }
@@ -1166,8 +1215,14 @@ function restoreState(): void {
     if (Array.isArray(state.expandedRowGroups)) {
       emit('update:expandedRowGroups', state.expandedRowGroups)
     }
-    if (state.columnWidths && typeof state.columnWidths === 'object') {
-      columnWidths.value = state.columnWidths as Record<string, number>
+    if (state.columnWidths && typeof state.columnWidths === 'object' && !Array.isArray(state.columnWidths)) {
+      const sanitizedWidths: Record<string, number> = {}
+      for (const [key, val] of Object.entries(state.columnWidths as Record<string, unknown>)) {
+        if (typeof val === 'number' && Number.isFinite(val) && val > 0) {
+          sanitizedWidths[key] = val
+        }
+      }
+      columnWidths.value = sanitizedWidths
     }
     if (Array.isArray(state.columnOrder)) {
       columnOrder.value = state.columnOrder as string[]
@@ -1193,16 +1248,52 @@ function clearState(): void {
 }
 
 watch(
-  [
-    () => props.filters,
-    () => props.selection,
-    () => props.expandedRows,
-    () => props.expandedRowGroups
-  ],
-  () => {
-    saveState()
+  () =>
+    props.stateKey
+      ? [props.filters, props.selection, props.expandedRows, props.expandedRowGroups]
+      : null,
+  (tracked) => {
+    if (tracked) {
+      saveState()
+    }
   },
   { deep: true }
+)
+
+watch(
+  () => props.editingRows,
+  (nextEditing) => {
+    if (!Array.isArray(nextEditing) || nextEditing.length === 0) {
+      if (Object.keys(rowEditDrafts.value).length > 0) {
+        rowEditDrafts.value = {}
+      }
+      return
+    }
+    const activeKeys = new Set(
+      visibleRows.value
+        .map((row, idx) => (nextEditing.some((item) => isSameRow(item, row)) ? getRowKey(row, idx) : null))
+        .filter((k): k is string => k !== null)
+    )
+    for (const draftKey of Object.keys(rowEditDrafts.value)) {
+      if (!activeKeys.has(draftKey)) {
+        delete rowEditDrafts.value[draftKey]
+      }
+    }
+  }
+)
+
+watch(
+  () => visibleRows.value.length,
+  (len) => {
+    if (!isVirtualScroll.value || !props.virtualScrollerOptions) return
+    const maxScroll = Math.max(0, len * props.virtualScrollerOptions.itemSize - virtualViewportHeight.value)
+    if (virtualScrollTop.value > maxScroll) {
+      virtualScrollTop.value = 0
+      if (tableContainerRef.value) {
+        tableContainerRef.value.scrollTop = 0
+      }
+    }
+  }
 )
 
 onMounted(() => {
@@ -1217,6 +1308,14 @@ onMounted(() => {
         virtualViewportHeight.value = parsed
       }
     }
+    if (typeof ResizeObserver !== 'undefined' && container) {
+      virtualResizeObserver = new ResizeObserver(() => {
+        if (container.clientHeight > 0) {
+          virtualViewportHeight.value = container.clientHeight
+        }
+      })
+      virtualResizeObserver.observe(container)
+    }
   }
 })
 
@@ -1230,6 +1329,8 @@ onBeforeUnmount(() => {
     clearTimeout(virtualScrollTimer)
     virtualScrollTimer = null
   }
+  virtualResizeObserver?.disconnect()
+  virtualResizeObserver = null
 })
 
 // --- Пагинация ---
@@ -1442,23 +1543,28 @@ defineExpose({
                   : undefined
               "
               v-bind="
-                pt('headerCell', {
-                  class: [
-                    'snc-datatable-header-cell',
-                    col.props.class,
-                    col.props.headerClass,
-                    {
-                      'snc-datatable-sortable-column': col.props.sortable,
-                      'snc-datatable-column-sorted': getColumnSortOrder(col) !== 0,
-                      'snc-datatable-reorderable-column': reorderableColumns,
-                      'snc-datatable-column-drag-over': dragOverColumnIndex === colIndex,
-                      'snc-datatable-frozen-column': col.props.frozen,
-                      'snc-datatable-frozen-column-right':
-                        col.props.frozen && col.props.alignFrozen === 'right'
-                    }
-                  ],
-                  style: getColumnCellStyle(col, col.props.headerStyle)
-                })
+                mergeColumnPt(
+                  'headerCell',
+                  col,
+                  pt('headerCell', {
+                    class: [
+                      'snc-datatable-header-cell',
+                      col.props.class,
+                      col.props.headerClass,
+                      {
+                        'snc-datatable-sortable-column': col.props.sortable,
+                        'snc-datatable-column-sorted': getColumnSortOrder(col) !== 0,
+                        'snc-datatable-reorderable-column': reorderableColumns,
+                        'snc-datatable-column-drag-over': dragOverColumnIndex === colIndex,
+                        'snc-datatable-frozen-column': col.props.frozen,
+                        'snc-datatable-frozen-column-right':
+                          col.props.frozen && col.props.alignFrozen === 'right'
+                      }
+                    ],
+                    style: getColumnCellStyle(col, col.props.headerStyle)
+                  }),
+                  { column: col.props }
+                )
               "
               @click="onSortHeaderClick($event, col)"
               @dragstart="onColumnDragStart($event, colIndex)"
@@ -1551,7 +1657,7 @@ defineExpose({
 
                   <div
                     v-if="openFilterColumnKey === col.key"
-                    ref="filterPopoverRef"
+                    :ref="setFilterPopoverRef"
                     class="snc-datatable-filter-overlay"
                   >
                     <div class="snc-datatable-filter-overlay-content">
@@ -1741,24 +1847,29 @@ defineExpose({
                     v-if="shouldRenderRowspanCell(rowIndex, col)"
                     :rowspan="calculateRowGroupSize(rowIndex, col)"
                     v-bind="
-                      pt(
+                      mergeColumnPt(
                         'bodyCell',
-                        {
-                          class: [
-                            'snc-datatable-body-cell',
-                            col.props.class,
-                            col.props.bodyClass,
-                            {
-                              'snc-datatable-cell-editable':
-                                editMode === 'cell' && Boolean(col.slots.editor),
-                              'snc-datatable-cell-editing': isCellEditing(rowData, rowIndex, col),
-                              'snc-datatable-frozen-column': col.props.frozen,
-                              'snc-datatable-frozen-column-right':
-                                col.props.frozen && col.props.alignFrozen === 'right'
-                            }
-                          ],
-                          style: getColumnCellStyle(col, col.props.bodyStyle)
-                        },
+                        col,
+                        pt(
+                          'bodyCell',
+                          {
+                            class: [
+                              'snc-datatable-body-cell',
+                              col.props.class,
+                              col.props.bodyClass,
+                              {
+                                'snc-datatable-cell-editable':
+                                  editMode === 'cell' && Boolean(col.slots.editor),
+                                'snc-datatable-cell-editing': isCellEditing(rowData, rowIndex, col),
+                                'snc-datatable-frozen-column': col.props.frozen,
+                                'snc-datatable-frozen-column-right':
+                                  col.props.frozen && col.props.alignFrozen === 'right'
+                              }
+                            ],
+                            style: getColumnCellStyle(col, col.props.bodyStyle)
+                          },
+                          { data: rowData, index: rowIndex, column: col.props }
+                        ),
                         { data: rowData, index: rowIndex, column: col.props }
                       )
                     "
@@ -1801,7 +1912,7 @@ defineExpose({
                       draggable="true"
                       role="button"
                       tabindex="0"
-                      aria-label="Перетащить строку"
+                      :aria-label="locale.aria.reorderRow ?? 'Перетащить строку'"
                       v-bind="
                         pt('rowReorderHandle', { class: 'snc-datatable-reorderable-row-handle' })
                       "
@@ -1995,10 +2106,15 @@ defineExpose({
               v-for="col in columns"
               :key="col.key"
               v-bind="
-                pt('footerCell', {
-                  class: ['snc-datatable-footer-cell', col.props.class, col.props.footerClass],
-                  style: getColumnCellStyle(col, col.props.footerStyle)
-                })
+                mergeColumnPt(
+                  'footerCell',
+                  col,
+                  pt('footerCell', {
+                    class: ['snc-datatable-footer-cell', col.props.class, col.props.footerClass],
+                    style: getColumnCellStyle(col, col.props.footerStyle)
+                  }),
+                  { column: col.props }
+                )
               "
             >
               <SncSlotRender

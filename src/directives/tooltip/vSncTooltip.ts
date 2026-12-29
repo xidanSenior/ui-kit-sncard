@@ -32,6 +32,8 @@ export interface SncTooltipOptions {
 
 export type SncTooltipBindingValue = string | SncTooltipOptions | null | undefined
 
+let nextTooltipId = 1
+
 interface TooltipState {
   options: Required<
     Pick<
@@ -43,6 +45,7 @@ interface TooltipState {
   }
   tooltipEl: HTMLDivElement | null
   arrowEl: HTMLDivElement | null
+  tooltipId: string | null
   zIndexId: number | null
   cleanupAutoUpdate: (() => void) | null
   showTimer: ReturnType<typeof setTimeout> | null
@@ -52,6 +55,7 @@ interface TooltipState {
   onFocus: () => void
   onBlur: () => void
   onKeydown: (event: KeyboardEvent) => void
+  onDocumentKeydown: (event: KeyboardEvent) => void
 }
 
 interface TooltipElement extends HTMLElement {
@@ -111,8 +115,15 @@ function clearTimers(state: TooltipState): void {
   }
 }
 
-function destroyTooltip(state: TooltipState): void {
+function destroyTooltip(el: HTMLElement, state: TooltipState): void {
   clearTimers(state)
+  if (typeof document !== 'undefined') {
+    document.removeEventListener('keydown', state.onDocumentKeydown)
+  }
+  if (state.tooltipId && el.getAttribute('aria-describedby') === state.tooltipId) {
+    el.removeAttribute('aria-describedby')
+  }
+  state.tooltipId = null
   if (state.cleanupAutoUpdate) {
     state.cleanupAutoUpdate()
     state.cleanupAutoUpdate = null
@@ -138,6 +149,7 @@ function positionTooltip(el: HTMLElement, state: TooltipState): void {
     placement,
     middleware: [offset(8), flip(), shift({ padding: 8 }), arrow({ element: arrowEl, padding: 6 })]
   }).then(({ x, y, placement: finalPlacement, middlewareData }) => {
+    if (state.tooltipEl !== tooltipEl) return
     tooltipEl.style.left = `${x}px`
     tooltipEl.style.top = `${y}px`
 
@@ -175,6 +187,8 @@ function showTooltip(el: TooltipElement, state: TooltipState): void {
     }
 
     const tooltipEl = document.createElement('div')
+    const tooltipId = `snc-tooltip-${nextTooltipId++}`
+    tooltipEl.id = tooltipId
     tooltipEl.setAttribute('role', 'tooltip')
     tooltipEl.className = state.options.class ? `snc-tooltip ${state.options.class}` : 'snc-tooltip'
 
@@ -192,8 +206,11 @@ function showTooltip(el: TooltipElement, state: TooltipState): void {
 
     state.tooltipEl = tooltipEl
     state.arrowEl = arrowEl
+    state.tooltipId = tooltipId
+    el.setAttribute('aria-describedby', tooltipId)
     updateTooltipContent(state)
     document.body.appendChild(tooltipEl)
+    document.addEventListener('keydown', state.onDocumentKeydown)
 
     state.cleanupAutoUpdate = autoUpdate(el, tooltipEl, () => {
       positionTooltip(el, state)
@@ -218,16 +235,16 @@ function updateTooltipContent(state: TooltipState): void {
   }
 }
 
-function hideTooltip(state: TooltipState): void {
+function hideTooltip(el: HTMLElement, state: TooltipState): void {
   clearTimers(state)
   if (!state.tooltipEl) return
 
   if (state.options.hideDelay > 0) {
     state.hideTimer = setTimeout(() => {
-      destroyTooltip(state)
+      destroyTooltip(el, state)
     }, state.options.hideDelay)
   } else {
-    destroyTooltip(state)
+    destroyTooltip(el, state)
   }
 }
 
@@ -241,17 +258,23 @@ export const vSncTooltip: Directive<TooltipElement, SncTooltipBindingValue> = {
       options: resolveOptions(binding),
       tooltipEl: null,
       arrowEl: null,
+      tooltipId: null,
       zIndexId: null,
       cleanupAutoUpdate: null,
       showTimer: null,
       hideTimer: null,
       onMouseEnter: () => showTooltip(el, state),
-      onMouseLeave: () => hideTooltip(state),
+      onMouseLeave: () => hideTooltip(el, state),
       onFocus: () => showTooltip(el, state),
-      onBlur: () => hideTooltip(state),
+      onBlur: () => hideTooltip(el, state),
       onKeydown: (event: KeyboardEvent) => {
         if (event.key === 'Escape') {
-          destroyTooltip(state)
+          destroyTooltip(el, state)
+        }
+      },
+      onDocumentKeydown: (event: KeyboardEvent) => {
+        if (event.key === 'Escape') {
+          destroyTooltip(el, state)
         }
       }
     }
@@ -270,7 +293,7 @@ export const vSncTooltip: Directive<TooltipElement, SncTooltipBindingValue> = {
     state.options = resolveOptions(binding)
 
     if (state.options.disabled || !state.options.value) {
-      destroyTooltip(state)
+      destroyTooltip(el, state)
     } else if (state.tooltipEl) {
       state.tooltipEl.className = state.options.class
         ? `snc-tooltip ${state.options.class}`
@@ -288,7 +311,7 @@ export const vSncTooltip: Directive<TooltipElement, SncTooltipBindingValue> = {
     el.removeEventListener('focus', state.onFocus)
     el.removeEventListener('blur', state.onBlur)
     el.removeEventListener('keydown', state.onKeydown)
-    destroyTooltip(state)
+    destroyTooltip(el, state)
     delete el.__sncTooltip
   }
 }

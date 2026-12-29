@@ -503,4 +503,168 @@ describe('SncDataTable', () => {
     expect(renderedCount).toBeLessThan(30)
     expect(virtualWrapper.find('.snc-datatable-virtual-spacer').exists()).toBe(true)
   })
+
+  it('не падает при клике внутри и снаружи меню фильтра (filterDisplay="menu")', async () => {
+    const wrapper = mount(
+      {
+        components: { SncDataTable, SncColumn },
+        data: () => ({
+          items: products,
+          filters: { name: { value: null, matchMode: 'contains' } }
+        }),
+        template: `
+          <div>
+            <SncDataTable :value="items" v-model:filters="filters" filter-display="menu" data-key="id">
+              <SncColumn field="name" header="Название">
+                <template #filter="{ filterModel }">
+                  <input class="filter-input" v-model="filterModel.value" />
+                </template>
+              </SncColumn>
+            </SncDataTable>
+            <button id="outside-dt">Outside</button>
+          </div>
+        `
+      },
+      { attachTo: document.body }
+    )
+
+    await wrapper.find('.snc-datatable-filter-menu-button').trigger('click')
+    expect(wrapper.find('.snc-datatable-filter-overlay').exists()).toBe(true)
+
+    // Клик внутри меню не бросает TypeError и не закрывает оверлей
+    expect(() => {
+      wrapper.find('.filter-input').element.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+    }).not.toThrow()
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('.snc-datatable-filter-overlay').exists()).toBe(true)
+
+    // Клик снаружи закрывает меню без ошибок
+    expect(() => {
+      wrapper.find('#outside-dt').element.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+    }).not.toThrow()
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('.snc-datatable-filter-overlay').exists()).toBe(false)
+
+    wrapper.unmount()
+  })
+
+  it('защищает exportCSV от CSV Formula Injection, сохраняя обычные числа, и корректно парсит header=""', () => {
+    const tableRef = ref<InstanceType<typeof SncDataTable> | null>(null)
+    const wrapper = mount({
+      components: { SncDataTable, SncColumn },
+      setup() {
+        return {
+          tableRef,
+          items: [
+            { id: 1, name: '=CMD|" /C calc"!A0', delta: -15, note: '+HYPERLINK("x")' },
+            { id: 2, name: 'Обычный товар', delta: 42.5, note: '@SUM(A1:A2)' }
+          ]
+        }
+      },
+      template: `
+        <SncDataTable ref="tableRef" :value="items" data-key="id">
+          <SncColumn field="name" header="" />
+          <SncColumn field="delta" header="Дельта" />
+          <SncColumn field="note" header="Заметка" />
+        </SncDataTable>
+      `
+    })
+
+    // Пустой header="" не должен превращаться в строку "true"
+    expect(wrapper.findAll('.snc-datatable-header-cell')[0]?.text()).toBe('')
+
+    const csv = tableRef.value!.exportCSV()
+    expect(csv).toContain(`"'=CMD|"" /C calc""!A0"`)
+    expect(csv).toContain(`"'+HYPERLINK(""x"")"`)
+    expect(csv).toContain(`"'@SUM(A1:A2)"`)
+    // Чистые отрицательные числа не префиксируются кавычкой
+    expect(csv).toContain('"-15"')
+    expect(csv).toContain('"42.5"')
+  })
+
+  it('корректно переупорядочивает строки (rowReorder) при активной сортировке и сохраняет selection других страниц в toggleSelectAll', async () => {
+    const reordered: unknown[][] = []
+    const selection = ref<Array<{ id: number; name: string }>>([])
+    const items = [
+      { id: 1, name: 'Альфа' },
+      { id: 2, name: 'Бета' },
+      { id: 3, name: 'Гамма' },
+      { id: 4, name: 'Дельта' }
+    ]
+
+    const wrapper = mount({
+      components: { SncDataTable, SncColumn },
+      setup() {
+        return {
+          items,
+          selection,
+          onReorder: (e: { value: unknown[] }) => reordered.push(e.value)
+        }
+      },
+      template: `
+        <SncDataTable
+          :value="items"
+          v-model:selection="selection"
+          data-key="id"
+          sort-field="id"
+          :sort-order="-1"
+          paginator
+          :rows="2"
+          @row-reorder="onReorder"
+        >
+          <SncColumn selection-mode="multiple" />
+          <SncColumn row-reorder />
+          <SncColumn field="name" header="Имя" sortable />
+        </SncDataTable>
+      `
+    })
+
+    // При sortOrder=-1 на первой странице строки id=4 (индекс 0) и id=3 (индекс 1)
+    const handles = wrapper.findAll('.snc-datatable-reorderable-row-handle')
+    const rows = wrapper.findAll('.snc-datatable-tbody .snc-datatable-body-row')
+    await handles[0]?.trigger('dragstart')
+    await rows[1]?.trigger('drop')
+
+    // Переставлены должны быть именно id=4 и id=3, а не id=1 и id=2
+    const idsAfter = (reordered[0] as Array<{ id: number }>).map((r) => r.id)
+    expect(idsAfter).toEqual([1, 2, 4, 3])
+
+    // Выбираем все на странице 1 (id=4, id=3)
+    await wrapper.find('.snc-datatable-thead .snc-datatable-checkbox').trigger('click')
+    expect(selection.value.map((r) => r.id).sort()).toEqual([3, 4])
+
+    // Переходим на страницу 2 (id=2, id=1) и нажимаем "Выбрать все" — выделение страницы 1 не теряется
+    await wrapper.find('.snc-paginator-next').trigger('click')
+    await wrapper.find('.snc-datatable-thead .snc-datatable-checkbox').trigger('click')
+    expect(selection.value.map((r) => r.id).sort()).toEqual([1, 2, 3, 4])
+
+    // Снимаем "Выбрать все" на странице 2 — остаются выделенными строки страницы 1
+    await wrapper.find('.snc-datatable-thead .snc-datatable-checkbox').trigger('click')
+    expect(selection.value.map((r) => r.id).sort()).toEqual([3, 4])
+  })
+
+  it('не считает пустую строку нулём в числовых фильтрах lt/lte/gt/gte и устойчиво сортирует NaN', () => {
+    const wrapper = mount({
+      components: { SncDataTable, SncColumn },
+      data: () => ({
+        items: [
+          { id: 1, price: '' },
+          { id: 2, price: 5 },
+          { id: 3, price: 20 }
+        ],
+        filters: { price: { value: 10, matchMode: 'lt' } }
+      }),
+      template: `
+        <SncDataTable :value="items" :filters="filters" data-key="id">
+          <SncColumn field="id" header="ID" />
+          <SncColumn field="price" header="Цена" />
+        </SncDataTable>
+      `
+    })
+
+    // Запись с price="" не должна проходить фильтр price < 10
+    const rows = wrapper.findAll('.snc-datatable-body-row')
+    expect(rows).toHaveLength(1)
+    expect(rows[0]?.text()).toContain('5')
+  })
 })

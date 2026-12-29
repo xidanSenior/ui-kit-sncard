@@ -76,7 +76,7 @@ import SncTreeSelect from 'ui-kit-sncard/treeselect'
 
 <SncPlayground component-name="SncTreeSelect" :controls="playgroundControls">
   <template #default="{ values }">
-    <SncTreeSelect v-model="selected" :options="options" :selection-mode="(values.selectionMode as any)" :display="(values.display as any)" :filter="Boolean(values.filter)" :show-clear="Boolean(values.showClear)" :disabled="Boolean(values.disabled)" placeholder="Выберите элемент" />
+    <SncTreeSelect v-model="selected" :options="options" :selection-mode="(values.selectionMode as any)" :display="(values.display as any)" :filter="Boolean(values.filter)" :show-clear="Boolean(values.showClear)" :disabled="Boolean(values.disabled)" placeholder="Выберите элемент" style="width: 20rem; max-width: 100%" />
   </template>
 </SncPlayground>
 
@@ -85,7 +85,7 @@ import SncTreeSelect from 'ui-kit-sncard/treeselect'
 ### Множественный выбор с чипами (`checkbox` + `chip`)
 
 <Demo title="Checkbox Chips" :code="chipsCode">
-  <SncTreeSelect v-model="chipsVal" :options="options" selection-mode="checkbox" display="chip" filter show-clear placeholder="Выберите разделы" />
+  <SncTreeSelect v-model="chipsVal" :options="options" selection-mode="checkbox" display="chip" filter show-clear placeholder="Выберите разделы" style="width: 20rem; max-width: 100%" />
 </Demo>
 
 ## API

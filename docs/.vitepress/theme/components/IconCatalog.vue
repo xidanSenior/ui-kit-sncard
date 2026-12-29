@@ -106,12 +106,14 @@ async function copyImport(componentName: string): Promise<void> {
     </div>
 
     <div v-if="activeView === 'catalog'" class="snc-icons-sliders">
-      <label>
-        Размер: <strong>{{ previewSize }}px</strong>
+      <label class="snc-icons-slider-item">
+        <span class="snc-icons-slider-label">Размер:</span>
+        <strong class="snc-icons-slider-value">{{ previewSize }}px</strong>
         <input v-model.number="previewSize" type="range" min="16" max="40" step="2" />
       </label>
-      <label>
-        Штрих: <strong>{{ strokeWidth }}</strong>
+      <label class="snc-icons-slider-item">
+        <span class="snc-icons-slider-label">Штрих:</span>
+        <strong class="snc-icons-slider-value">{{ strokeWidth.toFixed(2) }}</strong>
         <input v-model.number="strokeWidth" type="range" min="1" max="3" step="0.25" />
       </label>
     </div>
@@ -212,16 +214,37 @@ async function copyImport(componentName: string): Promise<void> {
 .snc-icons-sliders {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.5rem;
+  gap: 1rem 1.75rem;
   margin-bottom: 1rem;
   font-size: 0.84rem;
   color: var(--vp-c-text-2);
 }
 
-.snc-icons-sliders label {
+.snc-icons-slider-item {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+}
+
+.snc-icons-slider-label {
+  flex-shrink: 0;
+}
+
+/* Фиксированная ширина и tabular-nums, чтобы ползунок не смещался при изменении числа */
+.snc-icons-slider-value {
+  display: inline-block;
+  min-width: 3rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+  color: var(--vp-c-text-1);
+}
+
+.snc-icons-slider-item input[type='range'] {
+  width: 9rem;
+  flex-shrink: 0;
+  accent-color: var(--vp-c-brand-1);
+  cursor: pointer;
 }
 
 .snc-icons-grid {
@@ -282,5 +305,41 @@ async function copyImport(componentName: string): Promise<void> {
 
 .snc-icons-table-wrap {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 640px) {
+  .snc-icons-search {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .snc-icons-sliders {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .snc-icons-slider-item {
+    width: 100%;
+  }
+
+  .snc-icons-slider-item input[type='range'] {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+  }
+
+  .snc-icons-grid {
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 0.5rem;
+  }
+
+  .snc-icon-tile {
+    padding: 0.65rem 0.35rem;
+  }
+
+  .snc-icon-tile-name {
+    font-size: 0.7rem;
+  }
 }
 </style>

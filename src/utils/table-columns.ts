@@ -62,13 +62,26 @@ function flattenVNodes(nodes: VNode[]): VNode[] {
   return out
 }
 
+const BOOLEAN_COLUMN_PROPS = new Set([
+  'sortable',
+  'expander',
+  'rowEditor',
+  'rowReorder',
+  'exportable',
+  'frozen',
+  'hidden',
+  'showFilterMenu',
+  'showClearButton',
+  'showApplyButton'
+])
+
 function toParsedColumn(vnode: VNode, index: number): ParsedColumn {
   const rawProps = (vnode.props ?? {}) as Record<string, unknown>
   // Нормализуем kebab-case атрибуты, которые Vue передаёт в VNode.props при шаблонных декларациях
   const normalized: Record<string, unknown> = {}
   for (const [k, v] of Object.entries(rawProps)) {
     const camel = k.replace(/-([a-z])/g, (_, ch: string) => ch.toUpperCase())
-    normalized[camel] = v === '' ? true : v
+    normalized[camel] = v === '' && BOOLEAN_COLUMN_PROPS.has(camel) ? true : v
   }
   const colProps = normalized as unknown as SncColumnProps
   const rawSlots: Record<string, Slot | undefined> = {}
@@ -79,7 +92,13 @@ function toParsedColumn(vnode: VNode, index: number): ParsedColumn {
       }
     }
   }
-  const key = String(colProps.columnKey ?? colProps.field ?? colProps.header ?? `col-${index}`)
+  const baseKey = colProps.columnKey ?? colProps.field
+  const key =
+    baseKey !== undefined && baseKey !== ''
+      ? String(baseKey)
+      : colProps.header
+        ? `${colProps.header}-${index}`
+        : `col-${index}`
   return { key, props: colProps, slots: rawSlots }
 }
 

@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { effectScope } from 'vue'
+import { effectScope, nextTick, ref } from 'vue'
 import SncChart from './SncChart.vue'
 import { useSncChartTheme } from './useSncChartTheme'
 
@@ -189,5 +189,79 @@ describe('SncChart', () => {
     scope.stop()
     document.documentElement.style.removeProperty('--snc-text-color')
     document.documentElement.style.removeProperty('--snc-content-border-color')
+  })
+
+  it('задаёт резервную высоту при maintainAspectRatio: false, если у родителя нет собственной высоты', async () => {
+    const wrapper = mount(SncChart, {
+      props: {
+        type: 'bar',
+        data: { labels: ['A'], datasets: [{ data: [1] }] },
+        options: { responsive: true, maintainAspectRatio: false }
+      }
+    })
+
+    await flushPromises()
+
+    expect(wrapper.classes()).toContain('snc-chart-fill')
+    expect(wrapper.attributes('style')).toContain('height: var(--snc-chart-default-height, 18rem)')
+
+    // При явной передаче height резервная высота заменяется пользовательской
+    await wrapper.setProps({ height: '320px' })
+    await flushPromises()
+    expect(wrapper.attributes('style')).toContain('height: 320px')
+  })
+
+  it('не пересоздаёт график дважды при одновременной смене type и data и поддерживает внешний chartConstructor', async () => {
+    const customCtor = vi.fn().mockImplementation(function (
+      this: Record<string, unknown>,
+      canvas: HTMLCanvasElement,
+      config: unknown
+    ) {
+      this.canvas = canvas
+      this.config = config
+      this.update = vi.fn()
+      this.destroy = vi.fn()
+      this.resize = vi.fn()
+      this.toBase64Image = vi.fn(() => '')
+      this.getElementsAtEventForMode = vi.fn(() => [])
+      return this
+    })
+
+    const wrapper = mount(SncChart, {
+      props: {
+        type: 'bar',
+        data: { labels: ['A'], datasets: [{ data: [1] }] },
+        chartConstructor: customCtor as never
+      }
+    })
+    await flushPromises()
+    expect(customCtor).toHaveBeenCalledTimes(1)
+    expect(MockChart).not.toHaveBeenCalled()
+
+    // Одновременная смена type и data должна вызвать только одну переинициализацию
+    await wrapper.setProps({
+      type: 'line',
+      data: { labels: ['A', 'B'], datasets: [{ data: [1, 2] }] }
+    })
+    await flushPromises()
+    expect(customCtor).toHaveBeenCalledTimes(2)
+    wrapper.unmount()
+  })
+
+  it('useSncChartTheme реактивно отслеживает появление targetRef после монтирования', async () => {
+    const targetEl = ref<HTMLElement | null>(null)
+    const scope = effectScope()
+    const result = scope.run(() => useSncChartTheme(targetEl))!
+
+    const box = document.createElement('div')
+    box.style.setProperty('--snc-text-color', '#abcdef')
+    document.body.appendChild(box)
+
+    targetEl.value = box
+    await nextTick()
+    expect(result.tokens.value.textColor).toBe('#abcdef')
+
+    scope.stop()
+    box.remove()
   })
 })

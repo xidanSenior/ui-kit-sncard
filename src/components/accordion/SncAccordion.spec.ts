@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { defineComponent, onMounted } from 'vue'
 import SncAccordion from './SncAccordion.vue'
 import SncAccordionPanel from '../accordionpanel/SncAccordionPanel.vue'
 import SncAccordionHeader from '../accordionheader/SncAccordionHeader.vue'
@@ -69,5 +70,60 @@ describe('SncAccordion', () => {
     await headers[1]?.trigger('click')
     expect(wrapper.vm.values).toEqual([0, 1])
     expect(wrapper.text()).toContain('Содержимое B')
+  })
+
+  it('сохраняет смонтированное состояние закрытых lazy-панелей при keepAlive=true', async () => {
+    const mountedA = vi.fn()
+    const mountedB = vi.fn()
+
+    const ProbeA = defineComponent({
+      setup() {
+        onMounted(mountedA)
+      },
+      template: '<span class="probe-a">A</span>'
+    })
+    const ProbeB = defineComponent({
+      setup() {
+        onMounted(mountedB)
+      },
+      template: '<span class="probe-b">B</span>'
+    })
+
+    const wrapper = mount({
+      components: {
+        SncAccordion,
+        SncAccordionPanel,
+        SncAccordionHeader,
+        SncAccordionContent,
+        ProbeA,
+        ProbeB
+      },
+      data() {
+        return { value: '0' as string | null }
+      },
+      template: `
+        <SncAccordion v-model:value="value" lazy keep-alive>
+          <SncAccordionPanel value="0">
+            <SncAccordionHeader>Раздел 1</SncAccordionHeader>
+            <SncAccordionContent><ProbeA /></SncAccordionContent>
+          </SncAccordionPanel>
+          <SncAccordionPanel value="1">
+            <SncAccordionHeader>Раздел 2</SncAccordionHeader>
+            <SncAccordionContent><ProbeB /></SncAccordionContent>
+          </SncAccordionPanel>
+        </SncAccordion>
+      `
+    })
+
+    expect(mountedA).toHaveBeenCalledTimes(1)
+    expect(mountedB).toHaveBeenCalledTimes(0)
+
+    const headers = wrapper.findAll('.snc-accordionheader')
+    await headers[1]?.trigger('click')
+    expect(mountedB).toHaveBeenCalledTimes(1)
+    expect(wrapper.find('.probe-a').exists()).toBe(true)
+
+    await headers[0]?.trigger('click')
+    expect(mountedA).toHaveBeenCalledTimes(1)
   })
 })

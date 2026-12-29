@@ -108,7 +108,7 @@ const drawerClasses = computed(() => ['snc-drawer', `snc-drawer-${props.position
             ref="drawerRef"
             role="dialog"
             :aria-modal="modal ? 'true' : undefined"
-            :aria-labelledby="header || $slots.header ? titleId : undefined"
+            :aria-labelledby="header && !$slots.header ? titleId : undefined"
             tabindex="-1"
             v-bind="
               pt(

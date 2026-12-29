@@ -15,7 +15,7 @@ const { pt } = usePassThrough<SncStepListPassThroughSections, SncStepListProps>(
 </script>
 
 <template>
-  <div v-bind="pt('root', { class: 'snc-steplist' })">
+  <div role="tablist" v-bind="pt('root', { class: 'snc-steplist' })">
     <slot />
   </div>
 </template>

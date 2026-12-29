@@ -153,6 +153,7 @@ function stopDragging(): void {
     window.removeEventListener('mouseup', onMouseUp)
     window.removeEventListener('touchmove', onTouchMove)
     window.removeEventListener('touchend', onTouchEnd)
+    window.removeEventListener('touchcancel', onTouchEnd)
   }
 }
 
@@ -178,6 +179,7 @@ function onTouchStart(event: TouchEvent): void {
   if (typeof window !== 'undefined') {
     window.addEventListener('touchmove', onTouchMove, { passive: false })
     window.addEventListener('touchend', onTouchEnd)
+    window.addEventListener('touchcancel', onTouchEnd)
   }
 }
 

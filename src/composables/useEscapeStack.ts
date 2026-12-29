@@ -46,7 +46,7 @@ export function useEscapeStack(
   let entryId: number | null = null
 
   function register(): void {
-    if (entryId !== null) return
+    if (typeof document === 'undefined' || entryId !== null) return
     entryId = nextEscapeId++
     escapeStack.push({ id: entryId, handler: onEscape })
     syncListener()

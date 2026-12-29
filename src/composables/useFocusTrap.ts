@@ -14,6 +14,24 @@ const FOCUSABLE_SELECTOR = [
   '[tabindex]:not([tabindex="-1"])'
 ].join(',')
 
+let nextFocusTrapId = 1
+const focusTrapStack: number[] = []
+
+function isElementVisible(el: HTMLElement, stopAt: HTMLElement): boolean {
+  let current: HTMLElement | null = el
+  while (current && current !== stopAt.parentElement) {
+    const style = window.getComputedStyle(current)
+    if (style.display === 'none' || style.visibility === 'hidden') {
+      return false
+    }
+    if (current.hasAttribute('inert')) {
+      return false
+    }
+    current = current.parentElement
+  }
+  return true
+}
+
 /** Возвращает список видимых фокусируемых элементов внутри контейнера. */
 export function getFocusableElements(container: HTMLElement): HTMLElement[] {
   const candidates = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
@@ -21,8 +39,7 @@ export function getFocusableElements(container: HTMLElement): HTMLElement[] {
     if (el.hasAttribute('disabled') || el.getAttribute('aria-hidden') === 'true') {
       return false
     }
-    const style = window.getComputedStyle(el)
-    return style.display !== 'none' && style.visibility !== 'hidden'
+    return isElementVisible(el, container)
   })
 }
 
@@ -46,9 +63,11 @@ export function useFocusTrap(
 
   let previousFocusedElement: HTMLElement | null = null
   let isActive = false
+  let trapId: number | null = null
 
   function onKeydown(event: KeyboardEvent): void {
     if (event.key !== 'Tab') return
+    if (trapId === null || focusTrapStack[focusTrapStack.length - 1] !== trapId) return
 
     const container = toValue(containerRef)
     if (!container) return
@@ -81,6 +100,8 @@ export function useFocusTrap(
     previousFocusedElement =
       document.activeElement instanceof HTMLElement ? document.activeElement : null
     isActive = true
+    trapId = nextFocusTrapId++
+    focusTrapStack.push(trapId)
 
     document.addEventListener('keydown', onKeydown)
 
@@ -106,6 +127,11 @@ export function useFocusTrap(
     if (typeof document === 'undefined' || !isActive) return
 
     isActive = false
+    if (trapId !== null) {
+      const idx = focusTrapStack.indexOf(trapId)
+      if (idx !== -1) focusTrapStack.splice(idx, 1)
+      trapId = null
+    }
     document.removeEventListener('keydown', onKeydown)
 
     if (restoreFocus && previousFocusedElement && previousFocusedElement.isConnected) {

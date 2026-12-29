@@ -1,6 +1,22 @@
 import { mount } from '@vue/test-utils'
-import { defineComponent, nextTick, ref, type PropType } from 'vue'
+import { defineComponent, effectScope, nextTick, ref, type PropType } from 'vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import SncSelect from '../components/select/SncSelect.vue'
+import SncTabs from '../components/tabs/SncTabs.vue'
+import SncTabList from '../components/tablist/SncTabList.vue'
+import SncTab from '../components/tab/SncTab.vue'
+import SncAccordion from '../components/accordion/SncAccordion.vue'
+import SncAccordionPanel from '../components/accordionpanel/SncAccordionPanel.vue'
+import SncAccordionHeader from '../components/accordionheader/SncAccordionHeader.vue'
+import SncAccordionContent from '../components/accordioncontent/SncAccordionContent.vue'
+import SncListbox from '../components/listbox/SncListbox.vue'
+import SncMultiSelect from '../components/multiselect/SncMultiSelect.vue'
+import SncAutoComplete from '../components/autocomplete/SncAutoComplete.vue'
+import SncPassword from '../components/password/SncPassword.vue'
+import SncStepper from '../components/stepper/SncStepper.vue'
+import SncStepList from '../components/steplist/SncStepList.vue'
+import SncStep from '../components/step/SncStep.vue'
+import SncTreeSelect from '../components/treeselect/SncTreeSelect.vue'
 import { SncUI } from '../config'
 import type { SncPassThrough } from '../types'
 import {
@@ -221,6 +237,64 @@ describe('useFocusTrap', () => {
     wrapper.unmount()
     trigger.remove()
   })
+
+  it('корректно работает при вложенных focus-trap и игнорирует элементы внутри display:none родителя', async () => {
+    const outerActive = ref(true)
+    const innerActive = ref(false)
+
+    const Comp = defineComponent({
+      setup() {
+        const outerRef = ref<HTMLElement | null>(null)
+        const innerRef = ref<HTMLElement | null>(null)
+        useFocusTrap(outerRef, outerActive)
+        useFocusTrap(innerRef, innerActive)
+        return { outerRef, innerRef, innerActive }
+      },
+      template: `
+        <div>
+          <div ref="outerRef">
+            <button id="outer-btn">Outer</button>
+            <div style="display: none"><button id="hidden-child">Hidden</button></div>
+          </div>
+          <div v-if="innerActive" ref="innerRef">
+            <button id="inner-1">Inner 1</button>
+            <button id="inner-2">Inner 2</button>
+          </div>
+        </div>
+      `
+    })
+
+    const wrapper = mount(Comp, { attachTo: document.body })
+    await nextTick()
+    await nextTick()
+
+    // Скрытый потомок не должен попадать в цикл Tab
+    const outerBtn = wrapper.find('#outer-btn').element as HTMLButtonElement
+    outerBtn.focus()
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }))
+    expect(document.activeElement).toBe(outerBtn)
+
+    // Открываем вложенный trap: Tab должен циклиться внутри innerRef, а не улетать в outerRef
+    innerActive.value = true
+    await nextTick()
+    await nextTick()
+
+    const inner1 = wrapper.find('#inner-1').element as HTMLButtonElement
+    const inner2 = wrapper.find('#inner-2').element as HTMLButtonElement
+    expect(document.activeElement).toBe(inner1)
+
+    // Tab на первом элементе вложенного trap НЕ должен перехватываться внешним trap
+    const tabOnInner1 = new KeyboardEvent('keydown', { key: 'Tab', cancelable: true })
+    document.dispatchEvent(tabOnInner1)
+    expect(tabOnInner1.defaultPrevented).toBe(false)
+    expect(document.activeElement).toBe(inner1)
+
+    inner2.focus()
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }))
+    expect(document.activeElement).toBe(inner1)
+
+    wrapper.unmount()
+  })
 })
 
 describe('useClickOutside', () => {
@@ -277,12 +351,18 @@ describe('useOverlayPosition', () => {
     })
 
     const wrapper = mount(Comp, { attachTo: document.body })
+    expect(wrapper.vm.pos.isPositioned.value).toBe(false)
+    expect(wrapper.vm.pos.floatingStyles.value.visibility).toBe('hidden')
+    expect(wrapper.vm.pos.floatingStyles.value.pointerEvents).toBe('none')
+
     await wrapper.vm.pos.update()
     await nextTick()
 
     expect(wrapper.vm.pos.isPositioned.value).toBe(true)
     expect(wrapper.vm.pos.floatingStyles.value.position).toBe('absolute')
     expect(wrapper.vm.pos.floatingStyles.value.top).toBe('8px')
+    expect(wrapper.vm.pos.floatingStyles.value.visibility).toBeUndefined()
+    expect(wrapper.vm.pos.floatingStyles.value.pointerEvents).toBeUndefined()
 
     wrapper.unmount()
   })
@@ -305,5 +385,103 @@ describe('useId', () => {
     expect(wrapper.vm.first).toMatch(/^snc-/)
     expect(wrapper.vm.second).toMatch(/^snc-dialog-/)
     expect(wrapper.vm.first).not.toBe(wrapper.vm.second)
+  })
+
+  it('генерирует уникальные DOM ID при рендере двух экземпляров каждого компонента', () => {
+    const Host = defineComponent({
+      components: {
+        SncSelect,
+        SncMultiSelect,
+        SncAutoComplete,
+        SncListbox,
+        SncPassword,
+        SncTreeSelect,
+        SncTabs,
+        SncTabList,
+        SncTab,
+        SncAccordion,
+        SncAccordionPanel,
+        SncAccordionHeader,
+        SncAccordionContent,
+        SncStepper,
+        SncStepList,
+        SncStep
+      },
+      template: `
+        <div>
+          <SncSelect :options="['A']" />
+          <SncSelect :options="['B']" />
+          <SncMultiSelect :options="['A']" />
+          <SncMultiSelect :options="['B']" />
+          <SncAutoComplete :suggestions="['A']" />
+          <SncAutoComplete :suggestions="['B']" />
+          <SncListbox :options="['A']" />
+          <SncListbox :options="['B']" />
+          <SncPassword />
+          <SncPassword />
+          <SncTreeSelect :options="[]" />
+          <SncTreeSelect :options="[]" />
+          <SncTabs value="0"><SncTabList><SncTab value="0">1</SncTab></SncTabList></SncTabs>
+          <SncTabs value="0"><SncTabList><SncTab value="0">2</SncTab></SncTabList></SncTabs>
+          <SncAccordion value="0"><SncAccordionPanel value="0"><SncAccordionHeader>H1</SncAccordionHeader><SncAccordionContent>C1</SncAccordionContent></SncAccordionPanel></SncAccordion>
+          <SncAccordion value="0"><SncAccordionPanel value="0"><SncAccordionHeader>H2</SncAccordionHeader><SncAccordionContent>C2</SncAccordionContent></SncAccordionPanel></SncAccordion>
+          <SncStepper value="1"><SncStepList><SncStep value="1">S1</SncStep></SncStepList></SncStepper>
+          <SncStepper value="1"><SncStepList><SncStep value="1">S2</SncStep></SncStepList></SncStepper>
+        </div>
+      `
+    })
+
+    const wrapper = mount(Host)
+    const ids = wrapper
+      .findAll('[id]')
+      .map((el) => el.attributes('id'))
+      .filter((id): id is string => Boolean(id))
+
+    const uniqueIds = new Set(ids)
+    expect(uniqueIds.size).toBe(ids.length)
+
+    // aria-controls у двух SncSelect должны быть различны
+    const selects = wrapper.findAll('.snc-select [role="combobox"]')
+    expect(selects[0]?.attributes('aria-controls')).not.toBe(
+      selects[1]?.attributes('aria-controls')
+    )
+    wrapper.unmount()
+  })
+})
+
+describe('SSR safety for global stacks', () => {
+  it('не утекает в глобальные стеки useEscapeStack и useZIndex при отсутствии document (SSR)', () => {
+    const origDocument = globalThis.document
+    // Эмулируем SSR-среду без document
+    vi.stubGlobal('document', undefined)
+    const scope = effectScope()
+    try {
+      scope.run(() => {
+        const handler = vi.fn()
+        const { unregister } = useEscapeStack(true, handler)
+        const { allocate, zIndex } = useZIndex('modal')
+        const allocated = allocate()
+
+        expect(allocated).toBeGreaterThanOrEqual(1100)
+        expect(zIndex.value).toBe(allocated)
+        // В SSR-среде глобальный стек zIndexManager не должен накапливать записи
+        expect(zIndexManager.current()).toBe(0)
+
+        unregister()
+      })
+    } finally {
+      scope.stop()
+      vi.stubGlobal('document', origDocument)
+    }
+
+    // После восстановления document нажатие Escape не должно вызывать SSR-обработчик
+    const clientScope = effectScope()
+    const clientHandler = vi.fn()
+    clientScope.run(() => {
+      useEscapeStack(true, clientHandler)
+    })
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    expect(clientHandler).toHaveBeenCalledTimes(1)
+    clientScope.stop()
   })
 })

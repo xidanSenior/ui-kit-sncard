@@ -123,6 +123,7 @@ const currentSelection = computed(() => props.selectionKeys ?? internalSelection
 const schema = computed(() => extractTableSchema(slots.default ? slots.default() : []))
 const columns = computed(() => schema.value.columns)
 const headerGroups = computed(() => schema.value.headerGroups)
+const hasExpanderColumn = computed(() => columns.value.some((c) => Boolean(c.props.expander)))
 
 function nodeMatchesFilters(node: SncTreeNode): boolean {
   if (!props.filters) return true
@@ -160,8 +161,15 @@ function filterTreeByTableFilters(nodes: SncTreeNode[]): SncTreeNode[] {
     props.filters &&
     Object.values(props.filters).some((v) => {
       if (typeof v === 'string') return v.trim().length > 0
-      if (v && typeof v === 'object' && 'value' in v) {
-        return v.value !== null && v.value !== undefined && v.value !== ''
+      if (v && typeof v === 'object') {
+        if ('constraints' in v && Array.isArray(v.constraints)) {
+          return v.constraints.some(
+            (c) => c.value !== null && c.value !== undefined && c.value !== ''
+          )
+        }
+        if ('value' in v) {
+          return v.value !== null && v.value !== undefined && v.value !== ''
+        }
       }
       return Boolean(v)
     })
@@ -530,9 +538,7 @@ const { pt } = usePassThrough<SncTreeTablePassThroughSections, SncTreeTableProps
                 "
               >
                 <div
-                  v-if="
-                    col.props.expander || (colIdx === 0 && !columns.some((c) => c.props.expander))
-                  "
+                  v-if="col.props.expander || (colIdx === 0 && !hasExpanderColumn)"
                   class="snc-treetable-body-cell-content"
                   :style="{ paddingInlineStart: `${row.level * 1.25}rem` }"
                 >

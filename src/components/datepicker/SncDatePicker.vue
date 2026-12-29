@@ -19,7 +19,7 @@ import {
   startOfWeek,
   subMonths
 } from 'date-fns'
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useClickOutside } from '../../composables/useClickOutside'
 import { useEscapeStack } from '../../composables/useEscapeStack'
 import { useOverlayPosition } from '../../composables/useOverlayPosition'
@@ -101,12 +101,28 @@ const currentView = ref<'date' | 'month' | 'year'>(props.view)
 const hoveredDate = ref<Date | null>(null)
 const manualText = ref<string | null>(null)
 
-const initialAnchor = getPrimaryDate(props.modelValue) ?? new Date()
+const isMounted = ref(false)
+onMounted(() => {
+  isMounted.value = true
+})
+
+const initialAnchor = getPrimaryDate(props.modelValue) ?? new Date(2026, 0, 1)
 const viewMonth = ref(initialAnchor.getMonth())
 const viewYear = ref(initialAnchor.getFullYear())
 const currentHour = ref(initialAnchor.getHours())
 const currentMinute = ref(initialAnchor.getMinutes())
 const currentSecond = ref(initialAnchor.getSeconds())
+
+onMounted(() => {
+  if (!getPrimaryDate(props.modelValue)) {
+    const now = new Date()
+    viewMonth.value = now.getMonth()
+    viewYear.value = now.getFullYear()
+    currentHour.value = now.getHours()
+    currentMinute.value = now.getMinutes()
+    currentSecond.value = now.getSeconds()
+  }
+})
 
 const { zIndex, allocate: allocateZIndex, release: releaseZIndex } = useZIndex('overlay')
 
@@ -237,26 +253,70 @@ function formatSingleDate(date: Date): string {
   return out
 }
 
+function escapeRegex(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+function parseTimeString(raw: string): { h: number; m: number; s: number } | null {
+  const trimmed = raw.trim()
+  if (!trimmed) return null
+
+  const amTokens = [locale.value.am, 'am'].filter(Boolean).map((t) => t.toLowerCase())
+  const pmTokens = [locale.value.pm, 'pm'].filter(Boolean).map((t) => t.toLowerCase())
+
+  let timeCore = trimmed
+  let period: 'am' | 'pm' | null = null
+  const lower = trimmed.toLowerCase()
+
+  for (const token of pmTokens) {
+    if (lower.endsWith(token)) {
+      period = 'pm'
+      timeCore = trimmed.slice(0, trimmed.length - token.length).trim()
+      break
+    }
+  }
+  if (!period) {
+    for (const token of amTokens) {
+      if (lower.endsWith(token)) {
+        period = 'am'
+        timeCore = trimmed.slice(0, trimmed.length - token.length).trim()
+        break
+      }
+    }
+  }
+
+  const match = timeCore.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/)
+  if (!match) return null
+
+  let h = Number(match[1])
+  const m = Number(match[2])
+  const s = match[3] ? Number(match[3]) : 0
+  if (m > 59 || s > 59) return null
+
+  if (period) {
+    if (h < 1 || h > 12) return null
+    if (period === 'pm' && h < 12) h += 12
+    else if (period === 'am' && h === 12) h = 0
+  } else if (h > 23) {
+    return null
+  }
+
+  return { h, m, s }
+}
+
 function parseSingleDate(text: string): Date | null {
   const trimmed = text.trim()
   if (!trimmed) return null
 
   if (props.timeOnly) {
-    const match = trimmed.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/)
-    if (!match) return null
-    const h = Number(match[1])
-    const m = Number(match[2])
-    const s = match[3] ? Number(match[3]) : 0
-    if (h > 23 || m > 59 || s > 59) return null
+    const parsedTime = parseTimeString(trimmed)
+    if (!parsedTime) return null
     const base = getPrimaryDate(props.modelValue) ?? new Date()
-    return setSeconds(setMinutes(setHours(base, h), m), s)
+    return setSeconds(setMinutes(setHours(base, parsedTime.h), parsedTime.m), parsedTime.s)
   }
 
-  const [datePart, timePart] = trimmed.split(/\s+/)
-  if (!datePart) return null
-
   const formatStr = effectiveDateFormat.value
-  const tokenOrder: Array<'d' | 'm' | 'y'> = []
+  const tokenOrder: Array<'d' | 'm' | 'M' | 'MM' | 'y'> = []
   let regexStr = '^'
   let i = 0
   while (i < formatStr.length) {
@@ -264,6 +324,16 @@ function parseSingleDate(text: string): Date | null {
       tokenOrder.push('d')
       regexStr += '(\\d{1,2})'
       i += formatStr.startsWith('dd', i) ? 2 : 1
+    } else if (formatStr.startsWith('MM', i)) {
+      tokenOrder.push('MM')
+      const alts = locale.value.monthNames.map(escapeRegex).join('|')
+      regexStr += `(${alts})`
+      i += 2
+    } else if (formatStr[i] === 'M') {
+      tokenOrder.push('M')
+      const alts = locale.value.monthNamesShort.map(escapeRegex).join('|')
+      regexStr += `(${alts})`
+      i += 1
     } else if (formatStr.startsWith('mm', i) || formatStr[i] === 'm') {
       tokenOrder.push('m')
       regexStr += '(\\d{1,2})'
@@ -281,21 +351,39 @@ function parseSingleDate(text: string): Date | null {
       i += 1
     }
   }
-  regexStr += '$'
+  regexStr += props.showTime ? '(?:\\s+(.+))?$' : '$'
 
-  const match = datePart.match(new RegExp(regexStr))
+  const match = trimmed.match(new RegExp(regexStr, 'i'))
   if (!match) return null
 
   let day = 1
   let month = 1
   let year = new Date().getFullYear()
 
-  tokenOrder.forEach((token, idx) => {
-    const raw = Number(match[idx + 1])
-    if (token === 'd') day = raw
-    if (token === 'm') month = raw
-    if (token === 'y') year = raw < 100 ? 2000 + raw : raw
-  })
+  for (let idx = 0; idx < tokenOrder.length; idx++) {
+    const token = tokenOrder[idx]
+    const rawStr = match[idx + 1] ?? ''
+    if (token === 'd') {
+      day = Number(rawStr)
+    } else if (token === 'm') {
+      month = Number(rawStr)
+    } else if (token === 'MM') {
+      const found = locale.value.monthNames.findIndex(
+        (name) => name.toLowerCase() === rawStr.toLowerCase()
+      )
+      if (found === -1) return null
+      month = found + 1
+    } else if (token === 'M') {
+      const found = locale.value.monthNamesShort.findIndex(
+        (name) => name.toLowerCase() === rawStr.toLowerCase()
+      )
+      if (found === -1) return null
+      month = found + 1
+    } else if (token === 'y') {
+      const rawNum = Number(rawStr)
+      year = rawNum < 100 ? 2000 + rawNum : rawNum
+    }
+  }
 
   if (month < 1 || month > 12 || day < 1 || day > 31) return null
 
@@ -316,16 +404,11 @@ function parseSingleDate(text: string): Date | null {
     return null
   }
 
-  if (props.showTime && timePart) {
-    const tMatch = timePart.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/)
-    if (tMatch) {
-      const h = Number(tMatch[1])
-      const m = Number(tMatch[2])
-      const s = tMatch[3] ? Number(tMatch[3]) : 0
-      if (h <= 23 && m <= 59 && s <= 59) {
-        parsed = setSeconds(setMinutes(setHours(parsed, h), m), s)
-      }
-    }
+  const timeTail = props.showTime ? match[tokenOrder.length + 1] : undefined
+  if (props.showTime && timeTail) {
+    const parsedTime = parseTimeString(timeTail)
+    if (!parsedTime) return null
+    parsed = setSeconds(setMinutes(setHours(parsed, parsedTime.h), parsedTime.m), parsedTime.s)
   }
 
   return parsed
@@ -451,7 +534,7 @@ const months = computed<CalendarMonthData[]>(() => {
             date: dayDate,
             day: dayDate.getDate(),
             otherMonth,
-            today: isToday(dayDate),
+            today: isMounted.value && isToday(dayDate),
             disabled: isDateDisabled(dayDate) || (otherMonth && !props.selectOtherMonths),
             selected: isDateSelected(dayDate),
             inRange: isDateInRange(dayDate)
@@ -483,7 +566,7 @@ const displayHour = computed(() => {
 
 const isPm = computed(() => currentHour.value >= 12)
 
-const teleportTarget = computed(() => (props.appendTo === 'self' ? undefined : props.appendTo))
+const teleportTarget = computed(() => (props.appendTo === 'self' ? 'body' : props.appendTo))
 const teleportDisabled = computed(() => props.appendTo === 'self')
 
 function applyTime(date: Date): Date {
@@ -509,7 +592,7 @@ function hide(restoreFocus = false): void {
   releaseZIndex()
   emit('hide')
   if (restoreFocus) {
-    inputRef.value?.focus()
+    inputRef.value?.focus({ preventScroll: true })
   }
 }
 
@@ -620,10 +703,22 @@ function updateTime(nextH: number, nextM: number, nextS: number): void {
   currentMinute.value = ((nextM % 60) + 60) % 60
   currentSecond.value = ((nextS % 60) + 60) % 60
 
-  const base = getPrimaryDate(props.modelValue) ?? new Date(viewYear.value, viewMonth.value, 1)
-  const updated = applyTime(base)
   if (props.selectionMode === 'single') {
-    emit('update:modelValue', updated)
+    const base = getPrimaryDate(props.modelValue) ?? new Date(viewYear.value, viewMonth.value, 1)
+    emit('update:modelValue', applyTime(base))
+    return
+  }
+
+  if (Array.isArray(props.modelValue) && props.modelValue.length > 0) {
+    const next = [...props.modelValue]
+    for (let idx = next.length - 1; idx >= 0; idx--) {
+      const item = next[idx]
+      if (item instanceof Date && isValid(item)) {
+        next[idx] = applyTime(item)
+        emit('update:modelValue', next)
+        return
+      }
+    }
   }
 }
 

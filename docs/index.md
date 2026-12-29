@@ -14,7 +14,10 @@ hero:
       link: /icons/
     - theme: alt
       text: Компоненты
-      link: /components/
+      link: /components/autocomplete
+    - theme: alt
+      text: MCP Connect
+      link: /guide/mcp
 
 features:
   - title: Тема Aura 1-в-1 + Dark Mode

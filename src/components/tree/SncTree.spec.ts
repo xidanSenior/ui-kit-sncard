@@ -90,4 +90,45 @@ describe('SncTree', () => {
     expect(strictWrapper.text()).toContain('Документы')
     expect(strictWrapper.text()).not.toContain('Договор.pdf')
   })
+
+  it('корректно выбирает и снимает родителя в checkbox-режиме при наличии потомков с selectable: false', async () => {
+    const treeWithDisabledChild: SncTreeNode[] = [
+      {
+        key: '0',
+        label: 'Папка',
+        children: [
+          { key: '0-0', label: 'Доступный' },
+          { key: '0-1', label: 'Заблокированный', selectable: false }
+        ]
+      }
+    ]
+
+    const wrapper = mount(SncTree, {
+      props: {
+        value: treeWithDisabledChild,
+        selectionMode: 'checkbox',
+        expandedKeys: { '0': true }
+      }
+    })
+
+    const parentRow = wrapper.findAll('.snc-tree-node-content')[0]!
+    await parentRow.trigger('click')
+    const keys1 = wrapper.emitted('update:selectionKeys')?.[0]?.[0] as Record<
+      string,
+      { checked?: boolean; partialChecked?: boolean }
+    >
+    expect(keys1['0-0']).toEqual({ checked: true, partialChecked: false })
+    expect(keys1['0-1']).toBeUndefined()
+    // Все выбираемые потомки выбраны -> родитель должен быть checked, а не застрять в partialChecked
+    expect(keys1['0']).toEqual({ checked: true, partialChecked: false })
+
+    // Повторный клик снимает выделение с родителя и доступного потомка
+    await parentRow.trigger('click')
+    const keys2 = wrapper.emitted('update:selectionKeys')?.[1]?.[0] as Record<
+      string,
+      { checked?: boolean; partialChecked?: boolean }
+    >
+    expect(keys2['0']).toBeUndefined()
+    expect(keys2['0-0']).toBeUndefined()
+  })
 })

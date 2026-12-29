@@ -38,7 +38,7 @@ const emit = defineEmits<{
 const locale = useSncLocale()
 
 const currentPage = ref(props.page)
-const viewportWidth = ref(typeof window !== 'undefined' ? window.innerWidth : 0)
+const activeResponsiveIndex = ref(-1)
 const isPaused = ref(false)
 const touchStartPos = ref<{ x: number; y: number } | null>(null)
 const indicatorButtonRefs = ref<Array<HTMLButtonElement | null>>([])
@@ -52,17 +52,26 @@ function parseBreakpoint(breakpoint: string): number {
   return Number.isFinite(numeric) ? numeric : Number.POSITIVE_INFINITY
 }
 
-const activeResponsiveOption = computed<SncCarouselResponsiveOption | null>(() => {
+function computeResponsiveIndex(width: number): number {
   const options = props.responsiveOptions
-  if (!options || options.length === 0 || viewportWidth.value <= 0) {
-    return null
+  if (!options || options.length === 0 || width <= 0) {
+    return -1
   }
-  // Выбираем самый узкий брейкпоинт, под который попадает текущая ширина окна
-  const matched = options
-    .map((opt) => ({ opt, width: parseBreakpoint(opt.breakpoint) }))
-    .filter((entry) => viewportWidth.value <= entry.width)
-    .sort((a, b) => a.width - b.width)
-  return matched[0]?.opt ?? null
+  let bestIdx = -1
+  let bestWidth = Number.POSITIVE_INFINITY
+  for (let i = 0; i < options.length; i++) {
+    const bpWidth = parseBreakpoint(options[i]!.breakpoint)
+    if (width <= bpWidth && bpWidth < bestWidth) {
+      bestWidth = bpWidth
+      bestIdx = i
+    }
+  }
+  return bestIdx
+}
+
+const activeResponsiveOption = computed<SncCarouselResponsiveOption | null>(() => {
+  const idx = activeResponsiveIndex.value
+  return idx >= 0 ? (props.responsiveOptions?.[idx] ?? null) : null
 })
 
 const effectiveNumVisible = computed(() =>
@@ -223,6 +232,10 @@ function onTouchEnd(event: TouchEvent): void {
   }
 }
 
+function onTouchCancel(): void {
+  touchStartPos.value = null
+}
+
 function stopAutoplay(): void {
   if (autoplayTimer !== null) {
     clearInterval(autoplayTimer)
@@ -240,8 +253,10 @@ function startAutoplay(): void {
 }
 
 function onResize(): void {
-  if (typeof window !== 'undefined') {
-    viewportWidth.value = window.innerWidth
+  if (typeof window === 'undefined') return
+  const nextIdx = computeResponsiveIndex(window.innerWidth)
+  if (nextIdx !== activeResponsiveIndex.value) {
+    activeResponsiveIndex.value = nextIdx
   }
 }
 
@@ -261,6 +276,7 @@ watch(
 )
 
 watch(totalPages, (pages) => {
+  indicatorButtonRefs.value.length = pages
   if (pages > 0 && currentPage.value >= pages) {
     setPage(pages - 1)
   } else if (pages === 0 && currentPage.value !== 0) {
@@ -276,9 +292,19 @@ watch(
   }
 )
 
+watch(
+  () => props.responsiveOptions,
+  () => {
+    if (typeof window !== 'undefined') {
+      activeResponsiveIndex.value = computeResponsiveIndex(window.innerWidth)
+    }
+  },
+  { deep: true }
+)
+
 onMounted(() => {
   if (typeof window !== 'undefined') {
-    viewportWidth.value = window.innerWidth
+    activeResponsiveIndex.value = computeResponsiveIndex(window.innerWidth)
     window.addEventListener('resize', onResize, { passive: true })
   }
   startAutoplay()
@@ -370,6 +396,7 @@ const { pt } = usePassThrough<SncCarouselPassThroughSections, SncCarouselProps>(
           "
           @touchstart.passive="onTouchStart"
           @touchend.passive="onTouchEnd"
+          @touchcancel.passive="onTouchCancel"
         >
           <div
             v-bind="

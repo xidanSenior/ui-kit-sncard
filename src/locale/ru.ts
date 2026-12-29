@@ -95,6 +95,11 @@ export const ruLocale: SncLocale = {
   fileChosenMessage: '{0} файлов',
   noFileChosenMessage: 'Файл не выбран',
   emptyMessage: 'Нет доступных вариантов',
+  invalidFileSizeMessage: '{0}: размер файла превышает допустимый ({1}).',
+  invalidFileLimitMessage: 'Превышено максимальное количество файлов ({0}).',
+  invalidFileTypeMessage: '{0}: неподдерживаемый тип файла.',
+  fileUploadEmptyMessage: 'Перетащите файлы сюда или нажмите «{0}»',
+  currentPageReportTemplate: '({currentPage} из {totalPages})',
   aria: {
     trueLabel: 'Верно',
     falseLabel: 'Неверно',
@@ -143,6 +148,14 @@ export const ruLocale: SncLocale = {
     zoomIn: 'Увеличить',
     zoomOut: 'Уменьшить',
     rotateRight: 'Повернуть вправо',
-    rotateLeft: 'Повернуть влево'
+    rotateLeft: 'Повернуть влево',
+    removeLabel: 'Удалить',
+    searchLabel: 'Поиск по списку',
+    showPassword: 'Показать пароль',
+    hidePassword: 'Скрыть пароль',
+    showOptions: 'Показать варианты',
+    showActions: 'Показать дополнительные действия',
+    home: 'Главная',
+    reorderRow: 'Перетащить строку'
   }
 }

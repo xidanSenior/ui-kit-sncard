@@ -61,6 +61,28 @@ describe('v-snc-tooltip', () => {
 
     wrapper.unmount()
   })
+
+  it('связывает триггер с тултипом через aria-describedby и закрывает по Escape при hover без фокуса', async () => {
+    const Comp = defineComponent({
+      directives: { sncTooltip: vSncTooltip },
+      template: '<button v-snc-tooltip="\'Справка\'">Наведи</button>'
+    })
+
+    const wrapper = mount(Comp, { attachTo: document.body })
+    const btn = wrapper.find('button')
+
+    await btn.trigger('mouseenter')
+    const tooltip = document.body.querySelector('[role="tooltip"]')
+    expect(tooltip?.id).toBeTruthy()
+    expect(btn.attributes('aria-describedby')).toBe(tooltip?.id)
+
+    // Escape на document закрывает открытый по hover тултип даже без фокуса на кнопке
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    expect(document.body.querySelector('[role="tooltip"]')).toBeNull()
+    expect(btn.attributes('aria-describedby')).toBeUndefined()
+
+    wrapper.unmount()
+  })
 })
 
 describe('v-snc-ripple', () => {
@@ -98,5 +120,42 @@ describe('v-snc-ripple', () => {
     await disabled.find('button').trigger('mousedown', { clientX: 50, clientY: 20 })
     expect(disabled.find('.snc-ink').exists()).toBe(false)
     disabled.unmount()
+  })
+
+  it('не оставляет .snc-ink в DOM, если компонент перерендерился во время ripple-анимации', async () => {
+    vi.useFakeTimers()
+
+    const Comp = defineComponent({
+      directives: { sncRipple: vSncRipple },
+      props: { label: String },
+      template: '<button v-snc-ripple="true">{{ label }}</button>'
+    })
+
+    const wrapper = mount(Comp, {
+      props: { label: 'До' },
+      attachTo: document.body
+    })
+    const btnEl = wrapper.find('button').element as HTMLButtonElement
+    vi.spyOn(btnEl, 'getBoundingClientRect').mockReturnValue({
+      width: 100,
+      height: 40,
+      top: 0,
+      left: 0,
+      right: 100,
+      bottom: 40,
+      x: 0,
+      y: 0,
+      toJSON: () => ({})
+    })
+
+    await wrapper.find('button').trigger('mousedown', { clientX: 50, clientY: 20 })
+    expect(wrapper.find('.snc-ink').exists()).toBe(true)
+
+    // Ре-рендер во время анимации не должен сбрасывать очистку .snc-ink
+    await wrapper.setProps({ label: 'После' })
+    vi.advanceTimersByTime(600)
+    expect(wrapper.find('.snc-ink').exists()).toBe(false)
+
+    wrapper.unmount()
   })
 })

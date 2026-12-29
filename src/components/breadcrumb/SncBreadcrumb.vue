@@ -82,7 +82,7 @@ const { pt } = usePassThrough<SncBreadcrumbPassThroughSections, SncBreadcrumbPro
             :href="resolveMenuItemHref(resolvedHome)"
             :target="resolvedHome.target"
             :rel="resolveMenuItemRel(resolvedHome)"
-            :aria-label="resolveMenuLabel(resolvedHome) || 'Главная'"
+            :aria-label="resolveMenuLabel(resolvedHome) || locale.aria.home || 'Главная'"
             :aria-disabled="isMenuItemDisabled(resolvedHome) ? 'true' : undefined"
             v-bind="pt('itemLink', { class: 'snc-breadcrumb-item-link' }, { item: resolvedHome })"
             @click="onItemClick($event, resolvedHome)"
@@ -104,7 +104,7 @@ const { pt } = usePassThrough<SncBreadcrumbPassThroughSections, SncBreadcrumbPro
             v-else
             type="button"
             :disabled="isMenuItemDisabled(resolvedHome)"
-            :aria-label="resolveMenuLabel(resolvedHome) || 'Главная'"
+            :aria-label="resolveMenuLabel(resolvedHome) || locale.aria.home || 'Главная'"
             v-bind="pt('itemLink', { class: 'snc-breadcrumb-item-link' }, { item: resolvedHome })"
             @click="onItemClick($event, resolvedHome)"
           >

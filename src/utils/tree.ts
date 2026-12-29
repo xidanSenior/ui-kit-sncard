@@ -54,30 +54,49 @@ function setSubtreeSelection(
 function syncAncestorStates(
   nodes: SncTreeNode[],
   keys: SncTreeSelectionKeys
-): { checked: boolean; partial: boolean } {
+): { checked: boolean; partial: boolean; selectableCount: number } {
+  let selectableTotal = 0
   let checkedCount = 0
   let partialCount = 0
 
   for (const node of nodes) {
+    const isSelectable = node.selectable !== false
     if (node.children && node.children.length > 0) {
       const childSummary = syncAncestorStates(node.children, keys)
-      if (childSummary.checked) {
-        keys[node.key] = { checked: true, partialChecked: false }
-        checkedCount++
-      } else if (childSummary.partial) {
-        keys[node.key] = { checked: false, partialChecked: true }
-        partialCount++
+      if (isSelectable) {
+        selectableTotal++
+        if (childSummary.selectableCount > 0) {
+          if (childSummary.checked) {
+            keys[node.key] = { checked: true, partialChecked: false }
+            checkedCount++
+          } else if (childSummary.partial) {
+            keys[node.key] = { checked: false, partialChecked: true }
+            partialCount++
+          } else {
+            delete keys[node.key]
+          }
+        } else if (isNodeSelected(node.key, keys)) {
+          checkedCount++
+        }
       } else {
         delete keys[node.key]
+        if (childSummary.selectableCount > 0) {
+          selectableTotal++
+          if (childSummary.checked) checkedCount++
+          else if (childSummary.partial) partialCount++
+        }
       }
-    } else if (isNodeSelected(node.key, keys)) {
-      checkedCount++
+    } else if (isSelectable) {
+      selectableTotal++
+      if (isNodeSelected(node.key, keys)) {
+        checkedCount++
+      }
     }
   }
 
-  const allChecked = nodes.length > 0 && checkedCount === nodes.length
+  const allChecked = selectableTotal > 0 && checkedCount === selectableTotal
   const anySelected = checkedCount > 0 || partialCount > 0
-  return { checked: allChecked, partial: !allChecked && anySelected }
+  return { checked: allChecked, partial: !allChecked && anySelected, selectableCount: selectableTotal }
 }
 
 /** Переключает чекбокс узла с каскадным распространением вниз на потомков и вверх на родителей. */

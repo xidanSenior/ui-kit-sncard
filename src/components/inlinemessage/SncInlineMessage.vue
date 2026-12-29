@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { mergePassThroughAttrs, resolvePassThroughSection } from '../../composables/usePassThrough'
+import { useSncUI } from '../../config/plugin'
 import {
   SncIconAlertCircle,
   SncIconAlertTriangle,
   SncIconCheckCircle,
   SncIconInfo
 } from '../../icons'
+import type { SncPassThrough, SncPassThroughContext } from '../../types'
 import SncMessage from '../message/SncMessage.vue'
-import type { SncMessageProps } from '../message/types'
+import type { SncMessagePassThroughSections, SncMessageProps } from '../message/types'
 
 defineOptions({
   name: 'SncInlineMessage'
@@ -23,6 +26,32 @@ const emit = defineEmits<{
   close: [event: Event]
   'life-end': []
 }>()
+
+const config = useSncUI()
+
+const mergedPt = computed<SncPassThrough<SncMessagePassThroughSections, SncMessageProps> | undefined>(() => {
+  const inlineGlobalPt = config.pt.inlinemessage as
+    | SncPassThrough<SncMessagePassThroughSections, SncMessageProps>
+    | undefined
+  if (!inlineGlobalPt) return props.pt
+  const result: SncPassThrough<SncMessagePassThroughSections, SncMessageProps> = {
+    ...(props.pt ?? {})
+  }
+  const sections = new Set<SncMessagePassThroughSections>([
+    ...(Object.keys(inlineGlobalPt) as SncMessagePassThroughSections[]),
+    ...(Object.keys(props.pt ?? {}) as SncMessagePassThroughSections[])
+  ])
+  for (const section of sections) {
+    const gSection = inlineGlobalPt[section]
+    const lSection = props.pt?.[section]
+    result[section] = (ctx: SncPassThroughContext<SncMessageProps, Record<string, unknown>>) =>
+      mergePassThroughAttrs(
+        resolvePassThroughSection(gSection, ctx),
+        resolvePassThroughSection(lSection, ctx)
+      )
+  }
+  return result
+})
 
 const defaultIcon = computed(() => {
   if (props.icon) return props.icon
@@ -44,6 +73,7 @@ const defaultIcon = computed(() => {
 <template>
   <SncMessage
     v-bind="props"
+    :pt="mergedPt"
     :icon="defaultIcon"
     class="snc-inline-message"
     @close="emit('close', $event)"

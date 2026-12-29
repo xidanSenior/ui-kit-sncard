@@ -67,7 +67,7 @@ import SncDataView from 'ui-kit-sncard/dataview'
       </div>
     </template>
     <template #grid="{ items }">
-      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; padding: 0.75rem">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 0.75rem; padding: 0.75rem">
         <div v-for="item in (items as any[])" :key="item.id" style="padding: 1rem; border: 1px solid var(--snc-content-border-color); border-radius: var(--snc-content-border-radius)">
           <div style="font-weight: 600; margin-bottom: 0.25rem">{{ item.name }}</div>
           <div style="color: var(--snc-text-muted-color); font-size: 0.875rem">{{ item.category }}</div>

@@ -23,6 +23,9 @@
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "bin": {
+    "ui-kit-sncard-mcp": "./dist/mcp/server.mjs"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -30,10 +33,38 @@
     },
     "./style.css": "./dist/style.css",
     "./tokens.css": "./dist/tokens.css",
+    "./base.css": "./dist/base.css",
+    "./tooltip.css": "./dist/directives/tooltip/style.css",
+    "./icons/style.css": "./dist/icons/style.css",
     "./icons": {
       "types": "./dist/icons/index.d.ts",
       "import": "./dist/icons/index.js"
     },
+    "./composables": {
+      "types": "./dist/composables/index.d.ts",
+      "import": "./dist/composables/index.js"
+    },
+    "./config": {
+      "types": "./dist/config/index.d.ts",
+      "import": "./dist/config/index.js"
+    },
+    "./directives": {
+      "types": "./dist/directives/index.d.ts",
+      "import": "./dist/directives/index.js"
+    },
+    "./locale": {
+      "types": "./dist/locale/index.d.ts",
+      "import": "./dist/locale/index.js"
+    },
+    "./services": {
+      "types": "./dist/services/index.d.ts",
+      "import": "./dist/services/index.js"
+    },
+    "./types": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/types/index.js"
+    },
+    "./*/style.css": "./dist/components/*/style.css",
     "./*": {
       "types": "./dist/components/*/index.d.ts",
       "import": "./dist/components/*/index.js"
@@ -45,7 +76,9 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && bun run docs:gen-api && bun run mcp:build",
+    "mcp:build": "bun run scripts/mcp/build.ts",
+    "mcp:start": "bun run scripts/mcp/server.ts",
     "type-check": "bun run docs:gen-api && vue-tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",

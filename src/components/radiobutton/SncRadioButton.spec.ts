@@ -36,4 +36,16 @@ describe('SncRadioButton', () => {
     await wrapper.find('input').trigger('change')
     expect(wrapper.emitted('update:modelValue')).toBeUndefined()
   })
+
+  it('блокирует клик в режиме readonly до изменения нативного состояния input', async () => {
+    const wrapper = mount(SncRadioButton, {
+      props: { modelValue: 'A', value: 'B', readonly: true }
+    })
+
+    const input = wrapper.find('input')
+    const clickEv = new MouseEvent('click', { cancelable: true })
+    input.element.dispatchEvent(clickEv)
+    expect(clickEv.defaultPrevented).toBe(true)
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+  })
 })

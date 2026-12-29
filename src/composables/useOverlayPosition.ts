@@ -61,12 +61,15 @@ export function useOverlayPosition(
   const arrowY = ref<number | undefined>(undefined)
 
   let cleanupAutoUpdate: (() => void) | null = null
+  let updateToken = 0
 
   async function update(): Promise<void> {
     const reference = toValue(referenceRef)
     const floating = toValue(floatingRef)
-    if (!reference || !floating) return
+    const enabled = toValue(options.enabled) ?? true
+    if (!enabled || !reference || !floating) return
 
+    const currentToken = ++updateToken
     const targetPlacement = toValue(options.placement) ?? 'bottom-start'
     const targetStrategy = toValue(options.strategy) ?? 'absolute'
     const offsetValue = toValue(options.offset) ?? 4
@@ -100,6 +103,9 @@ export function useOverlayPosition(
       middleware
     })
 
+    // Отбрасываем устаревший результат, если оверлей уже закрыт или запущен новый расчёт
+    if (currentToken !== updateToken || !(toValue(options.enabled) ?? true)) return
+
     x.value = result.x
     y.value = result.y
     strategy.value = result.strategy
@@ -124,12 +130,18 @@ export function useOverlayPosition(
       toValue(options.placement),
       toValue(options.strategy),
       toValue(options.offset),
-      toValue(options.arrowRef)
+      toValue(options.flip),
+      toValue(options.shift),
+      toValue(options.shiftPadding),
+      toValue(options.arrowRef),
+      toValue(options.arrowPadding),
+      toValue(options.middleware)
     ],
     ([reference, floating, enabled]) => {
       stopAutoUpdate()
 
       if (!enabled || !reference || !floating) {
+        updateToken += 1
         isPositioned.value = false
         return
       }
@@ -141,12 +153,16 @@ export function useOverlayPosition(
     { immediate: true }
   )
 
-  onScopeDispose(stopAutoUpdate)
+  onScopeDispose(() => {
+    updateToken += 1
+    stopAutoUpdate()
+  })
 
   const floatingStyles = computed<CSSProperties>(() => ({
     position: strategy.value,
     top: `${y.value}px`,
-    left: `${x.value}px`
+    left: `${x.value}px`,
+    ...(isPositioned.value ? {} : { visibility: 'hidden', pointerEvents: 'none' })
   }))
 
   const arrowStyles = computed<CSSProperties>(() => ({

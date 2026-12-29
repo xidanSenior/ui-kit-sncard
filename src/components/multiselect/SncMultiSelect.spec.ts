@@ -64,4 +64,30 @@ describe('SncMultiSelect', () => {
     await wrapper.find('.snc-multiselect-filter').setValue('казань')
     expect(wrapper.findAll('[role="option"]')).toHaveLength(1)
   })
+
+  it('поддерживает навигацию стрелками и выбор Enter из поля фильтра без перехвата пробела', async () => {
+    const wrapper = mount(SncMultiSelect, {
+      props: {
+        modelValue: [],
+        options,
+        optionLabel: 'name',
+        optionValue: 'code',
+        filter: true,
+        appendTo: 'self'
+      }
+    })
+
+    await wrapper.trigger('click')
+    const filterInput = wrapper.find('.snc-multiselect-filter')
+
+    // Пробел в поиске не перехватывается
+    const spaceEv = new KeyboardEvent('keydown', { key: ' ', cancelable: true })
+    filterInput.element.dispatchEvent(spaceEv)
+    expect(spaceEv.defaultPrevented).toBe(false)
+
+    // ArrowDown + Enter выбирает второй пункт
+    await filterInput.trigger('keydown', { key: 'ArrowDown' })
+    await filterInput.trigger('keydown', { key: 'Enter' })
+    expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([['LED']])
+  })
 })

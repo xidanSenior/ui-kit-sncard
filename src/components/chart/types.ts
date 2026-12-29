@@ -59,6 +59,8 @@ export interface SncChartProps {
   options?: SncChartOptions
   /** Дополнительные плагины Chart.js. */
   plugins?: SncChartPlugin[]
+  /** Опциональный конструктор Chart.js (позволяет использовать tree-shaken сборку без chart.js/auto). */
+  chartConstructor?: new (canvas: HTMLCanvasElement, config: unknown) => SncChartInstance
   /** Ширина элемента canvas (в пикселях или CSS-единицах). */
   width?: number | string
   /** Высота элемента canvas (в пикселях или CSS-единицах). */

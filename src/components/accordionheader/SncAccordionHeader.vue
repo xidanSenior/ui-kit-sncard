@@ -47,7 +47,7 @@ function onKeydown(event: KeyboardEvent): void {
 
   const headers = Array.from(
     container.querySelectorAll<HTMLElement>(
-      '.snc-accordionheader:not(:disabled):not([aria-disabled="true"])'
+      ':scope > .snc-accordionpanel > .snc-accordionheader:not(:disabled):not([aria-disabled="true"])'
     )
   )
   if (headers.length === 0) return

@@ -17,7 +17,7 @@ function isTargetMatched(event: Event, targets: ClickOutsideTarget[]): boolean {
 
   return targets.some((target) => {
     const el = toValue(target)
-    if (!el) return false
+    if (!el || typeof el.contains !== 'function') return false
     if (path.length > 0 && path.includes(el)) return true
     return eventTarget !== null && (el === eventTarget || el.contains(eventTarget))
   })

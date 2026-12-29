@@ -17,7 +17,8 @@ defineOptions({
 
 const props = withDefaults(defineProps<SncAccordionProps>(), {
   multiple: false,
-  lazy: false
+  lazy: false,
+  keepAlive: false
 })
 
 const emit = defineEmits<{
@@ -26,7 +27,7 @@ const emit = defineEmits<{
   'tab-close': [event: SncAccordionTabEvent]
 }>()
 
-const baseId = useId('snc-accordion')
+const baseId = useId(undefined, 'snc-accordion')
 const internalValue = ref<SncAccordionModelValue>(props.value ?? (props.multiple ? [] : null))
 let autoCounter = 0
 
@@ -74,6 +75,7 @@ function nextAutoValue(): number {
 provide(SNC_ACCORDION_KEY, {
   multiple: computed(() => props.multiple),
   lazy: computed(() => props.lazy),
+  keepAlive: computed(() => props.keepAlive),
   expandIcon: computed(() => props.expandIcon),
   collapseIcon: computed(() => props.collapseIcon),
   baseId,

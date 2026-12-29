@@ -61,7 +61,7 @@ const emit = defineEmits<{
 }>()
 
 const locale = useSncLocale()
-const listId = useId('snc-select-list')
+const listId = useId(undefined, 'snc-select-list')
 
 const rootRef = ref<HTMLElement | null>(null)
 const triggerRef = ref<HTMLElement | null>(null)
@@ -106,17 +106,20 @@ const allEntries = computed<FlatOptionEntry[]>(() =>
   })
 )
 
-const visibleEntries = computed<FlatOptionEntry[]>(() =>
-  flattenOptions(props.options, {
+const visibleEntries = computed<FlatOptionEntry[]>(() => {
+  if (!props.filter || !filterValue.value.trim()) {
+    return allEntries.value
+  }
+  return flattenOptions(props.options, {
     optionLabel: props.optionLabel,
     optionDisabled: props.optionDisabled,
     optionGroupLabel: props.optionGroupLabel,
     optionGroupChildren: props.optionGroupChildren,
-    filterQuery: props.filter ? filterValue.value : '',
+    filterQuery: filterValue.value,
     filterFields: props.filterFields,
     filterMatchMode: props.filterMatchMode
   })
-)
+})
 
 const selectableEntries = computed(() =>
   visibleEntries.value.filter((entry) => entry.type === 'option' && !entry.disabled)
@@ -154,7 +157,7 @@ const resolvedEmptyMessage = computed(() => {
   return props.emptyMessage ?? locale.value.emptyMessage
 })
 
-const teleportTarget = computed(() => (props.appendTo === 'self' ? undefined : props.appendTo))
+const teleportTarget = computed(() => (props.appendTo === 'self' ? 'body' : props.appendTo))
 const teleportDisabled = computed(() => props.appendTo === 'self')
 
 // Расчёт окна виртуального скролла (активен только если передан virtualScrollerOptions)
@@ -202,10 +205,12 @@ function show(): void {
   focusedOptionIndex.value = selectedEntry?.index ?? selectableEntries.value[0]?.index ?? -1
 
   emit('show')
-  void nextTick(() => {
-    void updatePosition()
+  void nextTick(async () => {
+    await updatePosition()
+    if (!overlayVisible.value) return
     if (props.filter) {
-      filterInputRef.value?.focus()
+      await nextTick()
+      filterInputRef.value?.focus({ preventScroll: true })
     }
   })
 }
@@ -217,7 +222,7 @@ function hide(restoreFocus = false): void {
   releaseZIndex()
   emit('hide')
   if (restoreFocus) {
-    triggerRef.value?.focus()
+    triggerRef.value?.focus({ preventScroll: true })
   }
 }
 
@@ -337,6 +342,34 @@ function onTriggerKeydown(event: KeyboardEvent): void {
   }
 }
 
+function onFilterKeydown(event: KeyboardEvent): void {
+  if (props.disabled) return
+
+  switch (event.key) {
+    case 'ArrowDown':
+      event.preventDefault()
+      moveFocus(1)
+      break
+    case 'ArrowUp':
+      event.preventDefault()
+      moveFocus(-1)
+      break
+    case 'Enter': {
+      event.preventDefault()
+      const active = selectableEntries.value.find((item) => item.index === focusedOptionIndex.value)
+      if (active) {
+        selectEntry(event, active)
+      }
+      break
+    }
+    case 'Tab':
+      if (overlayVisible.value) {
+        hide(false)
+      }
+      break
+  }
+}
+
 function onEditableInput(event: Event): void {
   const val = (event.target as HTMLInputElement).value
   emit('update:modelValue', val)
@@ -387,6 +420,7 @@ const rootClasses = computed(() => [
   'snc-inputwrapper',
   {
     'snc-select-open': overlayVisible.value,
+    'snc-select-has-clear': props.showClear,
     'snc-select-clearable': props.showClear && isFilled.value && !props.disabled,
     'snc-select-sm': props.size === 'small',
     'snc-select-lg': props.size === 'large',
@@ -515,10 +549,10 @@ defineExpose({
                 type="text"
                 :value="filterValue"
                 :placeholder="filterPlaceholder"
-                aria-label="Поиск по списку"
+                :aria-label="locale.aria.searchLabel ?? 'Поиск по списку'"
                 v-bind="pt('filterInput', { class: 'snc-inputtext snc-select-filter' })"
                 @input="onFilterInput"
-                @keydown="onTriggerKeydown"
+                @keydown="onFilterKeydown"
               />
               <span class="snc-select-filter-icon">
                 <SncIcon :icon="SncIconSearch" />

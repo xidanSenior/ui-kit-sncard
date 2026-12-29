@@ -125,4 +125,53 @@ describe('SncConfirmDialog & SncConfirmPopup', () => {
 
     wrapper.unmount()
   })
+
+  it('изолирует шину SncConfirmService между независимыми Vue-приложениями', async () => {
+    const makeHost = () =>
+      defineComponent({
+        components: { SncConfirmDialog },
+        setup() {
+          const confirm = useSncConfirm()
+          return { confirm }
+        },
+        template: '<SncConfirmDialog append-to="self" />'
+      })
+
+    const app1 = mount(makeHost(), { global: { plugins: [SncConfirmService] } })
+    const app2 = mount(makeHost(), { global: { plugins: [SncConfirmService] } })
+
+    app1.vm.confirm.require({ message: 'Только app1' })
+    await nextTick()
+
+    expect(app1.find('.snc-confirmdialog').exists()).toBe(true)
+    expect(app2.find('.snc-confirmdialog').exists()).toBe(false)
+
+    app1.unmount()
+    app2.unmount()
+  })
+
+  it('объединяет классы из acceptProps/rejectProps и pt вместо перезаписи', async () => {
+    const Host = defineComponent({
+      components: { SncConfirmDialog },
+      setup() {
+        const confirm = useSncConfirm()
+        return { confirm }
+      },
+      template: `<SncConfirmDialog append-to="self" :pt="{ acceptButton: { class: 'pt-accept' }, rejectButton: { class: 'pt-reject' } }" />`
+    })
+
+    const wrapper = mount(Host, { global: { plugins: [SncConfirmService] } })
+    wrapper.vm.confirm.require({
+      message: 'Проверить классы',
+      acceptProps: { class: 'opt-accept' } as never,
+      rejectProps: { class: 'opt-reject' } as never
+    })
+    await nextTick()
+
+    const buttons = wrapper.findAll('.snc-dialog-footer button')
+    expect(buttons[0]?.classes()).toEqual(expect.arrayContaining(['opt-reject', 'pt-reject']))
+    expect(buttons[1]?.classes()).toEqual(expect.arrayContaining(['opt-accept', 'pt-accept']))
+
+    wrapper.unmount()
+  })
 })

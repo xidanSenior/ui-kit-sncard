@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
 import SncSelect from './SncSelect.vue'
 
 describe('SncSelect', () => {
@@ -96,5 +96,66 @@ describe('SncSelect', () => {
     expect(groups.length).toBeGreaterThan(0)
     expect(groups[0]?.attributes('style')).toContain('height: 38px')
     expect(wrapper.findAll('[role="option"]').length).toBeLessThan(30)
+  })
+
+  it('фокусирует поле фильтра с preventScroll после позиционирования и сохраняет класс showClear', async () => {
+    const focusSpy = vi.spyOn(HTMLElement.prototype, 'focus')
+    const wrapper = mount(SncSelect, {
+      attachTo: document.body,
+      props: {
+        modelValue: null,
+        options,
+        optionLabel: 'name',
+        optionValue: 'code',
+        filter: true,
+        showClear: true,
+        appendTo: 'self'
+      }
+    })
+
+    // Класс резервирует место под кнопку очистки ещё до выбора значения
+    expect(wrapper.classes()).toContain('snc-select-has-clear')
+
+    await wrapper.trigger('click')
+    await flushPromises()
+
+    const filterInput = wrapper.find('.snc-select-filter').element
+    expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true })
+    expect(document.activeElement).toBe(filterInput)
+
+    focusSpy.mockClear()
+    await wrapper.find('[role="option"]').trigger('click')
+    expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true })
+
+    focusSpy.mockRestore()
+    wrapper.unmount()
+  })
+
+  it('не перехватывает пробел и Home/End при вводе в поле фильтра', async () => {
+    const wrapper = mount(SncSelect, {
+      props: {
+        modelValue: null,
+        options,
+        optionLabel: 'name',
+        optionValue: 'code',
+        filter: true,
+        appendTo: 'self'
+      }
+    })
+
+    await wrapper.trigger('click')
+    const filterInput = wrapper.find('.snc-select-filter')
+
+    const spaceEv = new KeyboardEvent('keydown', { key: ' ', cancelable: true })
+    filterInput.element.dispatchEvent(spaceEv)
+    await wrapper.vm.$nextTick()
+
+    expect(spaceEv.defaultPrevented).toBe(false)
+    expect(wrapper.find('.snc-select-overlay').exists()).toBe(true)
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+
+    const homeEv = new KeyboardEvent('keydown', { key: 'Home', cancelable: true })
+    filterInput.element.dispatchEvent(homeEv)
+    expect(homeEv.defaultPrevented).toBe(false)
   })
 })

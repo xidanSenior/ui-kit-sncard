@@ -72,4 +72,17 @@ describe('SncInputMask', () => {
     await input.trigger('compositionend')
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['56-78'])
   })
+
+  it('обновляет буфер при динамической смене slotChar', async () => {
+    const wrapper = mount(SncInputMask, {
+      props: { modelValue: '', mask: '99-99', slotChar: '_' }
+    })
+
+    const input = wrapper.find('input')
+    await input.trigger('focus')
+    expect(input.element.value).toBe('__-__')
+
+    await wrapper.setProps({ slotChar: '#' })
+    expect(input.element.value).toBe('##-##')
+  })
 })

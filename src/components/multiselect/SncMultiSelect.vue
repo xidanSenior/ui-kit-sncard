@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useClickOutside } from '../../composables/useClickOutside'
 import { useEscapeStack } from '../../composables/useEscapeStack'
 import { useId } from '../../composables/useId'
@@ -65,7 +65,7 @@ const emit = defineEmits<{
 }>()
 
 const locale = useSncLocale()
-const listId = useId('snc-multiselect-list')
+const listId = useId(undefined, 'snc-multiselect-list')
 
 const rootRef = ref<HTMLElement | null>(null)
 const triggerRef = ref<HTMLElement | null>(null)
@@ -112,17 +112,20 @@ const allEntries = computed<FlatOptionEntry[]>(() =>
   })
 )
 
-const visibleEntries = computed<FlatOptionEntry[]>(() =>
-  flattenOptions(props.options, {
+const visibleEntries = computed<FlatOptionEntry[]>(() => {
+  if (!props.filter || !filterValue.value.trim()) {
+    return allEntries.value
+  }
+  return flattenOptions(props.options, {
     optionLabel: props.optionLabel,
     optionDisabled: props.optionDisabled,
     optionGroupLabel: props.optionGroupLabel,
     optionGroupChildren: props.optionGroupChildren,
-    filterQuery: props.filter ? filterValue.value : '',
+    filterQuery: filterValue.value,
     filterFields: props.filterFields,
     filterMatchMode: props.filterMatchMode
   })
-)
+})
 
 const selectableEntries = computed(() =>
   visibleEntries.value.filter((entry) => entry.type === 'option' && !entry.disabled)
@@ -163,12 +166,26 @@ const isSelectionLimitReached = computed(
   () => props.selectionLimit !== undefined && selectedValues.value.length >= props.selectionLimit
 )
 
-const teleportTarget = computed(() => (props.appendTo === 'self' ? undefined : props.appendTo))
+const teleportTarget = computed(() => (props.appendTo === 'self' ? 'body' : props.appendTo))
 const teleportDisabled = computed(() => props.appendTo === 'self')
 
 function isOptionSelected(option: unknown): boolean {
   const val = getOptionValue(option, props.optionValue)
   return selectedValues.value.some((item) => equalsValue(item, val, props.dataKey))
+}
+
+const selectedOptionKeys = computed(() => {
+  const set = new Set<string>()
+  for (const entry of visibleEntries.value) {
+    if (entry.type === 'option' && isOptionSelected(entry.option)) {
+      set.add(entry.key)
+    }
+  }
+  return set
+})
+
+function isEntrySelected(entry: FlatOptionEntry): boolean {
+  return selectedOptionKeys.value.has(entry.key)
 }
 
 function getLabelByValue(val: unknown): string {
@@ -198,10 +215,12 @@ function show(): void {
   overlayVisible.value = true
   focusedOptionIndex.value = selectableEntries.value[0]?.index ?? -1
   emit('show')
-  void nextTick(() => {
-    void updatePosition()
+  void nextTick(async () => {
+    await updatePosition()
+    if (!overlayVisible.value) return
     if (props.filter) {
-      filterInputRef.value?.focus()
+      await nextTick()
+      filterInputRef.value?.focus({ preventScroll: true })
     }
   })
 }
@@ -213,7 +232,7 @@ function hide(restoreFocus = false): void {
   releaseZIndex()
   emit('hide')
   if (restoreFocus) {
-    triggerRef.value?.focus()
+    triggerRef.value?.focus({ preventScroll: true })
   }
 }
 
@@ -339,6 +358,38 @@ function onKeydown(event: KeyboardEvent): void {
   }
 }
 
+function onFilterKeydown(event: KeyboardEvent): void {
+  if (props.disabled) return
+  switch (event.key) {
+    case 'ArrowDown':
+      event.preventDefault()
+      moveFocus(1)
+      break
+    case 'ArrowUp':
+      event.preventDefault()
+      moveFocus(-1)
+      break
+    case 'Enter': {
+      event.preventDefault()
+      const active = selectableEntries.value.find((item) => item.index === focusedOptionIndex.value)
+      if (active) toggleEntry(event, active)
+      break
+    }
+    case 'Tab':
+      if (overlayVisible.value) hide(false)
+      break
+  }
+}
+
+watch(visibleEntries, () => {
+  if (
+    overlayVisible.value &&
+    !selectableEntries.value.some((item) => item.index === focusedOptionIndex.value)
+  ) {
+    focusedOptionIndex.value = selectableEntries.value[0]?.index ?? -1
+  }
+})
+
 function onFocus(event: FocusEvent): void {
   focused.value = true
   emit('focus', event)
@@ -363,6 +414,7 @@ const rootClasses = computed(() => [
   'snc-inputwrapper',
   {
     'snc-multiselect-open': overlayVisible.value,
+    'snc-multiselect-has-clear': props.showClear,
     'snc-multiselect-chip': props.display === 'chip',
     'snc-multiselect-sm': props.size === 'small',
     'snc-multiselect-lg': props.size === 'large',
@@ -431,7 +483,7 @@ defineExpose({
                     v-if="!disabled"
                     type="button"
                     class="snc-multiselect-token-remove"
-                    :aria-label="`Удалить ${getLabelByValue(val)}`"
+                    :aria-label="`${locale.aria.removeLabel ?? 'Удалить'} ${getLabelByValue(val)}`"
                     @click="removeChip($event, val)"
                   >
                     <slot
@@ -522,9 +574,10 @@ defineExpose({
                 type="text"
                 :value="filterValue"
                 :placeholder="filterPlaceholder"
-                aria-label="Поиск по списку"
+                :aria-label="locale.aria.searchLabel ?? 'Поиск по списку'"
                 v-bind="pt('filterInput', { class: 'snc-inputtext snc-multiselect-filter' })"
                 @input="onFilterInput"
+                @keydown="onFilterKeydown"
               />
               <span class="snc-multiselect-filter-icon">
                 <SncIcon :icon="SncIconSearch" />
@@ -560,7 +613,7 @@ defineExpose({
                 <li
                   v-else
                   role="option"
-                  :aria-selected="isOptionSelected(entry.option) ? 'true' : 'false'"
+                  :aria-selected="isEntrySelected(entry) ? 'true' : 'false'"
                   :aria-disabled="entry.disabled ? 'true' : undefined"
                   v-bind="
                     pt(
@@ -569,25 +622,25 @@ defineExpose({
                         class: [
                           'snc-multiselect-option',
                           {
-                            'snc-multiselect-option-selected': isOptionSelected(entry.option),
+                            'snc-multiselect-option-selected': isEntrySelected(entry),
                             'snc-multiselect-option-focus': focusedOptionIndex === entry.index,
                             'snc-disabled':
                               entry.disabled ||
-                              (!isOptionSelected(entry.option) && isSelectionLimitReached)
+                              (!isEntrySelected(entry) && isSelectionLimitReached)
                           }
                         ]
                       },
                       {
                         option: entry.option,
                         index: entry.index,
-                        selected: isOptionSelected(entry.option)
+                        selected: isEntrySelected(entry)
                       }
                     )
                   "
                   @click="toggleEntry($event, entry)"
                 >
                   <SncCheckbox
-                    :model-value="isOptionSelected(entry.option)"
+                    :model-value="isEntrySelected(entry)"
                     binary
                     :disabled="entry.disabled"
                     tabindex="-1"
@@ -598,7 +651,7 @@ defineExpose({
                     name="option"
                     :option="entry.option"
                     :index="entry.index"
-                    :selected="isOptionSelected(entry.option)"
+                    :selected="isEntrySelected(entry)"
                   >
                     <span>{{ entry.label }}</span>
                   </slot>

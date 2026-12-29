@@ -51,4 +51,20 @@ describe('SncPaginator', () => {
     })
     expect(wrapper.find('.snc-paginator').exists()).toBe(false)
   })
+
+  it('корректно пересчитывает CurrentPageReport при уменьшении totalRecords ниже first', async () => {
+    const wrapper = mount(SncPaginator, {
+      props: {
+        totalRecords: 100,
+        rows: 10,
+        first: 40,
+        template: 'CurrentPageReport',
+        currentPageReportTemplate: '{first}-{last} из {totalRecords}'
+      }
+    })
+    expect(wrapper.find('.snc-paginator-current').text()).toBe('41-50 из 100')
+
+    await wrapper.setProps({ totalRecords: 15 })
+    expect(wrapper.find('.snc-paginator-current').text()).toBe('11-15 из 15')
+  })
 })

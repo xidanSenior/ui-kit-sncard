@@ -63,6 +63,7 @@
   }
 
   .snc-select-label {
+    box-sizing: border-box;
     display: block;
     flex: 1 1 auto;
     min-width: 0;
@@ -74,6 +75,10 @@
     font-size: 1rem;
     line-height: 1.25;
     outline: 0;
+  }
+
+  .snc-select-has-clear .snc-select-label {
+    padding-inline-end: 1.75rem;
   }
 
   .snc-select-label.snc-placeholder {
@@ -89,6 +94,10 @@
   }
 
   .snc-select-clear-button {
+    position: absolute;
+    top: 50%;
+    inset-inline-end: var(--snc-select-dropdown-width);
+    transform: translateY(-50%);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -97,7 +106,6 @@
     background: transparent;
     color: var(--snc-select-clear-icon-color);
     cursor: pointer;
-    flex-shrink: 0;
     width: 1.5rem;
     height: 1.5rem;
     transition: color var(--snc-transition-duration);
@@ -129,9 +137,17 @@
     padding: 0.375rem 0.625rem;
   }
 
+  .snc-select-sm.snc-select-has-clear .snc-select-label {
+    padding-inline-end: 1.75rem;
+  }
+
   .snc-select-lg .snc-select-label {
     font-size: 1.125rem;
     padding: 0.625rem 0.875rem;
+  }
+
+  .snc-select-lg.snc-select-has-clear .snc-select-label {
+    padding-inline-end: 1.75rem;
   }
 
   .snc-select-overlay {

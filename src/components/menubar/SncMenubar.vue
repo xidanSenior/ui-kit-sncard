@@ -159,6 +159,9 @@ function onItemClick(payload: {
 
   const subItems = filterVisibleMenuItems(item.items)
   if (subItems.length > 0) {
+    if (item.command) {
+      item.command({ originalEvent: event, item })
+    }
     const isSame = activePath.value[level] === key
     if (isSame) {
       activePath.value = activePath.value.slice(0, level)
@@ -178,8 +181,8 @@ function onItemClick(payload: {
 function onItemMouseEnter(payload: { item: SncMenuItem; key: string; level: number }): void {
   const { item, key, level } = payload
   if (isMenuItemDisabled(item)) return
-  // Переключаем подменю по наведению, если уже открыто какое-то меню на этом же уровне
-  if (activePath.value.length > 0 && (level > 0 || activePath.value.length > 0)) {
+  // Переключаем подменю по наведению, если уже открыто какое-то меню
+  if (activePath.value.length > 0) {
     const subItems = filterVisibleMenuItems(item.items)
     if (subItems.length > 0) {
       activePath.value = [...activePath.value.slice(0, level), key]

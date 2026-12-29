@@ -12,6 +12,7 @@ defineOptions({
 const props = withDefaults(defineProps<SncTabsProps>(), {
   scrollable: false,
   lazy: false,
+  keepAlive: false,
   showNavigators: true,
   selectOnFocus: false
 })
@@ -20,7 +21,7 @@ const emit = defineEmits<{
   'update:value': [value: SncTabsValue]
 }>()
 
-const baseId = useId('snc-tabs')
+const baseId = useId(undefined, 'snc-tabs')
 const internalValue = ref<SncTabsValue | undefined>(props.value)
 
 watch(
@@ -54,6 +55,7 @@ provide(SNC_TABS_KEY, {
   activeValue,
   scrollable: computed(() => props.scrollable),
   lazy: computed(() => props.lazy),
+  keepAlive: computed(() => props.keepAlive),
   showNavigators: computed(() => props.showNavigators),
   selectOnFocus: computed(() => props.selectOnFocus),
   baseId,

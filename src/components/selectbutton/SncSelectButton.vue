@@ -3,6 +3,12 @@ import { computed } from 'vue'
 import { usePassThrough } from '../../composables/usePassThrough'
 import { useSncUI } from '../../config/plugin'
 import { vSncRipple } from '../../directives/ripple'
+import {
+  equalsValue,
+  getOptionLabel as resolveOptionLabel,
+  getOptionValue as resolveOptionValue,
+  isOptionDisabled as resolveOptionDisabled
+} from '../../utils/options'
 import type {
   SncSelectButtonChangeEvent,
   SncSelectButtonPassThroughSections,
@@ -29,52 +35,21 @@ const emit = defineEmits<{
 
 const config = useSncUI()
 
-function resolveField(obj: unknown, path: string): unknown {
-  if (!obj || typeof obj !== 'object') return undefined
-  return path.split('.').reduce<unknown>((acc, key) => {
-    if (acc && typeof acc === 'object' && key in acc) {
-      return (acc as Record<string, unknown>)[key]
-    }
-    return undefined
-  }, obj)
-}
-
 function getOptionLabel(option: unknown): string {
-  if (props.optionLabel) {
-    if (typeof props.optionLabel === 'function') {
-      return props.optionLabel(option)
-    }
-    const val = resolveField(option, props.optionLabel)
-    return val !== undefined && val !== null ? String(val) : ''
-  }
-  return option !== undefined && option !== null ? String(option) : ''
+  return resolveOptionLabel(option, props.optionLabel)
 }
 
 function getOptionValue(option: unknown): unknown {
-  if (props.optionValue) {
-    if (typeof props.optionValue === 'function') {
-      return props.optionValue(option)
-    }
-    return resolveField(option, props.optionValue)
-  }
-  return option
+  return resolveOptionValue(option, props.optionValue)
 }
 
 function isOptionDisabled(option: unknown): boolean {
   if (props.disabled) return true
-  if (!props.optionDisabled) return false
-  if (typeof props.optionDisabled === 'function') {
-    return Boolean(props.optionDisabled(option))
-  }
-  return Boolean(resolveField(option, props.optionDisabled))
+  return resolveOptionDisabled(option, props.optionDisabled)
 }
 
 function isEqual(a: unknown, b: unknown): boolean {
-  if (Object.is(a, b)) return true
-  if (props.dataKey && a && b && typeof a === 'object' && typeof b === 'object') {
-    return Object.is(resolveField(a, props.dataKey), resolveField(b, props.dataKey))
-  }
-  return false
+  return equalsValue(a, b, props.dataKey)
 }
 
 function isSelected(option: unknown): boolean {

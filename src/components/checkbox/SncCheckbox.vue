@@ -74,6 +74,12 @@ const rootClasses = computed(() => [
   }
 ])
 
+function onReadonlyGuard(event: Event): void {
+  if (props.readonly) {
+    event.preventDefault()
+  }
+}
+
 function onChange(event: Event): void {
   if (props.disabled || props.readonly) {
     event.preventDefault()
@@ -139,6 +145,8 @@ defineExpose({
       :aria-labelledby="ariaLabelledby"
       :aria-checked="indeterminate ? 'mixed' : isChecked ? 'true' : 'false'"
       v-bind="pt('input', { class: 'snc-checkbox-input' })"
+      @click="onReadonlyGuard"
+      @keydown.space="onReadonlyGuard"
       @change="onChange"
       @focus="onFocus"
       @blur="onBlur"

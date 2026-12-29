@@ -18,6 +18,8 @@ export interface SncAccordionProps {
   multiple?: boolean
   /** Лениво монтировать содержимое закрытых панелей. */
   lazy?: boolean
+  /** Сохранять смонтированное содержимое закрытых панелей после первого открытия при lazy=true. */
+  keepAlive?: boolean
   /** Иконка закрытого состояния. */
   expandIcon?: Component
   /** Иконка открытого состояния. */

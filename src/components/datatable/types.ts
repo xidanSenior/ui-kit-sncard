@@ -25,6 +25,8 @@ export interface SncDataTableVirtualScrollerOptions {
 export interface SncDataTableExportCSVOptions {
   /** Экспортировать только выбранные строки. */
   selectionOnly?: boolean
+  /** Нейтрализовать формулы (=, +, -, @, \t, \r) для защиты от CSV Formula Injection (по умолчанию true). */
+  escapeFormulas?: boolean
 }
 
 export type SncDataTablePassThroughSections =

@@ -22,7 +22,19 @@ const DISALLOWED_HTML_TAGS = new Set([
   'template'
 ])
 
-const URL_ATTRIBUTES = new Set(['href', 'src', 'xlink:href', 'action', 'formaction'])
+const URL_ATTRIBUTES = new Set([
+  'href',
+  'src',
+  'srcset',
+  'poster',
+  'background',
+  'usemap',
+  'dynsrc',
+  'lowsrc',
+  'xlink:href',
+  'action',
+  'formaction'
+])
 
 /**
  * Проверяет, что имя свойства объекта безопасно для динамического доступа
@@ -50,14 +62,18 @@ export function sanitizeUrl(url?: string | null): string | undefined {
       normalized += trimmed[i]
     }
   }
+  if (!normalized || normalized.startsWith('//')) {
+    return undefined
+  }
+
   const schemeMatch = /^([a-zA-Z][a-zA-Z0-9+.-]*:)/.exec(normalized)
 
   if (!schemeMatch) {
-    return trimmed
+    return normalized
   }
 
   const protocol = schemeMatch[1]!.toLowerCase()
-  return SAFE_URL_PROTOCOLS.has(protocol) ? trimmed : undefined
+  return SAFE_URL_PROTOCOLS.has(protocol) ? normalized : undefined
 }
 
 const SAFE_RASTER_DATA_URI =
@@ -106,7 +122,13 @@ export function resolveLinkRel(target?: string, rel?: string): string | undefine
  * Удаляет исполняемые теги, inline-обработчики on* и небезопасные URL-схемы.
  */
 export function sanitizeHtml(html: string): string {
-  if (!html || typeof document === 'undefined') return html
+  if (!html) return html
+  if (typeof document === 'undefined') {
+    // Безопасный SSR-fallback без DOM: удаляем исполняемые блоки и HTML-теги
+    return html
+      .replace(/<(script|style|iframe|object|embed|svg|math)[^>]*>[\s\S]*?<\/\1>/gi, '')
+      .replace(/<[^>]*>/g, '')
+  }
 
   const template = document.createElement('template')
   template.innerHTML = html
@@ -125,12 +147,16 @@ export function sanitizeHtml(html: string): string {
 
       for (const attr of Array.from(el.attributes)) {
         const name = attr.name.toLowerCase()
-        if (name.startsWith('on') || name === 'srcdoc') {
+        if (name.startsWith('on') || name === 'srcdoc' || name === 'style' || name === 'is') {
           el.removeAttribute(attr.name)
           continue
         }
 
         if (URL_ATTRIBUTES.has(name)) {
+          if (name === 'srcset') {
+            el.removeAttribute(attr.name)
+            continue
+          }
           const safe = sanitizeUrl(attr.value)
           if (!safe) {
             el.removeAttribute(attr.name)

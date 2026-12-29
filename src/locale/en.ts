@@ -95,6 +95,11 @@ export const enLocale: SncLocale = {
   fileChosenMessage: '{0} files',
   noFileChosenMessage: 'No file chosen',
   emptyMessage: 'No available options',
+  invalidFileSizeMessage: '{0}: invalid file size, file size should be smaller than {1}.',
+  invalidFileLimitMessage: 'Maximum number of files exceeded, limit is {0} at most.',
+  invalidFileTypeMessage: '{0}: invalid file type.',
+  fileUploadEmptyMessage: 'Drag and drop files here or click "{0}"',
+  currentPageReportTemplate: '({currentPage} of {totalPages})',
   aria: {
     trueLabel: 'True',
     falseLabel: 'False',
@@ -143,6 +148,14 @@ export const enLocale: SncLocale = {
     zoomIn: 'Zoom In',
     zoomOut: 'Zoom Out',
     rotateRight: 'Rotate Right',
-    rotateLeft: 'Rotate Left'
+    rotateLeft: 'Rotate Left',
+    removeLabel: 'Remove',
+    searchLabel: 'Search list',
+    showPassword: 'Show password',
+    hidePassword: 'Hide password',
+    showOptions: 'Show options',
+    showActions: 'Show additional actions',
+    home: 'Home',
+    reorderRow: 'Reorder row'
   }
 }

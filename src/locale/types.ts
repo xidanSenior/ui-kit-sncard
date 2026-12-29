@@ -48,6 +48,14 @@ export interface SncLocaleAria {
   zoomOut: string
   rotateRight: string
   rotateLeft: string
+  removeLabel?: string
+  searchLabel?: string
+  showPassword?: string
+  hidePassword?: string
+  showOptions?: string
+  showActions?: string
+  home?: string
+  reorderRow?: string
 }
 
 /** Полный словарь локализации ui-kit-sncard (совместим с PrimeVue primevue.json). */
@@ -119,5 +127,10 @@ export interface SncLocale {
   fileChosenMessage: string
   noFileChosenMessage: string
   emptyMessage: string
+  invalidFileSizeMessage?: string
+  invalidFileLimitMessage?: string
+  invalidFileTypeMessage?: string
+  fileUploadEmptyMessage?: string
+  currentPageReportTemplate?: string
   aria: SncLocaleAria
 }

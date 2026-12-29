@@ -64,6 +64,13 @@ const rootClasses = computed(() => [
 ])
 
 const iconClasses = computed(() => ['snc-button-icon', `snc-button-icon-${props.iconPos}`])
+
+function onRootClick(event: MouseEvent): void {
+  if (props.as !== 'button' && isDisabled.value) {
+    event.preventDefault()
+    event.stopImmediatePropagation()
+  }
+}
 </script>
 
 <template>
@@ -72,9 +79,11 @@ const iconClasses = computed(() => ['snc-button-icon', `snc-button-icon-${props.
     v-snc-ripple="config.ripple"
     :type="as === 'button' ? type : undefined"
     :disabled="as === 'button' ? isDisabled : undefined"
+    :tabindex="as !== 'button' && isDisabled ? -1 : undefined"
     :aria-disabled="as !== 'button' && isDisabled ? 'true' : undefined"
     :aria-busy="loading ? 'true' : undefined"
     v-bind="pt('root', { class: rootClasses })"
+    @click="onRootClick"
   >
     <slot>
       <template v-if="loading">

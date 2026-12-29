@@ -127,4 +127,39 @@ describe('SncKnob', () => {
     })
     expect(hiddenTextWrapper.find('.snc-knob-text').exists()).toBe(false)
   })
+
+  it('снимает глобальный touchmove-слушатель при touchcancel', async () => {
+    const wrapper = mount(SncKnob, {
+      props: { modelValue: 20, min: 0, max: 100 }
+    })
+
+    const svg = wrapper.find('svg')
+    svg.element.getBoundingClientRect = () =>
+      ({
+        left: 0,
+        top: 0,
+        width: 100,
+        height: 100,
+        right: 100,
+        bottom: 100,
+        x: 0,
+        y: 0,
+        toJSON: () => ({})
+      }) as DOMRect
+
+    await svg.trigger('touchstart', { touches: [{ clientX: 50, clientY: 10 }] })
+    expect(wrapper.classes()).toContain('snc-knob-dragging')
+
+    // Системное прерывание жеста должно остановить drag и снять touchmove
+    window.dispatchEvent(new Event('touchcancel'))
+    await wrapper.vm.$nextTick()
+    expect(wrapper.classes()).not.toContain('snc-knob-dragging')
+
+    const moveEvent = new Event('touchmove', { cancelable: true })
+    Object.defineProperty(moveEvent, 'touches', { value: [{ clientX: 10, clientY: 90 }] })
+    window.dispatchEvent(moveEvent)
+    expect(moveEvent.defaultPrevented).toBe(false)
+
+    wrapper.unmount()
+  })
 })

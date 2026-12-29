@@ -26,7 +26,6 @@ const props = withDefaults(defineProps<SncPaginatorProps>(), {
   first: 0,
   pageLinkSize: 5,
   template: 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown',
-  currentPageReportTemplate: '({currentPage} из {totalPages})',
   alwaysShow: true
 })
 
@@ -95,9 +94,15 @@ const templateItems = computed(() =>
 )
 
 const currentPageReport = computed(() => {
-  const firstRecord = props.totalRecords > 0 ? internalFirst.value + 1 : 0
-  const lastRecord = Math.min(props.totalRecords, internalFirst.value + safeRows.value)
-  return props.currentPageReportTemplate
+  const effectiveFirst = props.totalRecords > 0 ? currentPage.value * safeRows.value : 0
+  const firstRecord = props.totalRecords > 0 ? effectiveFirst + 1 : 0
+  const lastRecord =
+    props.totalRecords > 0 ? Math.min(props.totalRecords, effectiveFirst + safeRows.value) : 0
+  const template =
+    props.currentPageReportTemplate ??
+    locale.value.currentPageReportTemplate ??
+    '({currentPage} из {totalPages})'
+  return template
     .replace('{currentPage}', String(props.totalRecords > 0 ? currentPage.value + 1 : 0))
     .replace('{totalPages}', String(props.totalRecords > 0 ? pageCount.value : 0))
     .replace('{rows}', String(safeRows.value))

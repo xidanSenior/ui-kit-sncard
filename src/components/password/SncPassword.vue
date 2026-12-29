@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useEscapeStack } from '../../composables/useEscapeStack'
 import { useId } from '../../composables/useId'
 import { useOverlayPosition } from '../../composables/useOverlayPosition'
 import { usePassThrough } from '../../composables/usePassThrough'
@@ -36,7 +37,7 @@ const emit = defineEmits<{
 }>()
 
 const locale = useSncLocale()
-const overlayId = useId('snc-password-panel')
+const overlayId = useId(undefined, 'snc-password-panel')
 
 const rootRef = ref<HTMLElement | null>(null)
 const inputRef = ref<HTMLInputElement | null>(null)
@@ -52,6 +53,12 @@ const { floatingStyles } = useOverlayPosition(rootRef, overlayRef, {
   placement: 'bottom-start',
   offset: 6,
   enabled: overlayVisible
+})
+
+useEscapeStack(overlayVisible, (event) => {
+  event.preventDefault()
+  overlayVisible.value = false
+  releaseZIndex()
 })
 
 const isFilled = computed(
@@ -106,7 +113,7 @@ const infoText = computed(() => {
   }
 })
 
-const teleportTarget = computed(() => (props.appendTo === 'self' ? undefined : props.appendTo))
+const teleportTarget = computed(() => (props.appendTo === 'self' ? 'body' : props.appendTo))
 const teleportDisabled = computed(() => props.appendTo === 'self')
 
 const { pt } = usePassThrough<SncPasswordPassThroughSections, SncPasswordProps>('password', {
@@ -211,7 +218,11 @@ defineExpose({
       type="button"
       class="snc-password-toggle-button"
       :disabled="disabled"
-      :aria-label="unmasked ? 'Скрыть пароль' : 'Показать пароль'"
+      :aria-label="
+        unmasked
+          ? (locale.aria.hidePassword ?? 'Скрыть пароль')
+          : (locale.aria.showPassword ?? 'Показать пароль')
+      "
       :aria-pressed="unmasked"
       @mousedown.prevent
       @click="toggleVisibility"

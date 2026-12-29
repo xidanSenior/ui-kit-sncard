@@ -237,6 +237,7 @@ const activeTab = ref<TabKey>('props')
 .snc-api-body {
   padding: 0.75rem 1rem;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .snc-api-table {
@@ -251,6 +252,12 @@ const activeTab = ref<TabKey>('props')
   text-align: left;
   padding: 0.55rem 0.65rem;
   border-bottom: 1px solid var(--vp-c-divider);
+  vertical-align: top;
+}
+
+.snc-api-table code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .snc-api-req {
@@ -262,5 +269,20 @@ const activeTab = ref<TabKey>('props')
   margin: 0.5rem 0;
   color: var(--vp-c-text-2);
   font-size: 0.875rem;
+}
+
+@media (max-width: 640px) {
+  .snc-api-body {
+    padding: 0.5rem 0.65rem;
+  }
+
+  .snc-api-table {
+    font-size: 0.8rem;
+  }
+
+  .snc-api-table th,
+  .snc-api-table td {
+    padding: 0.45rem 0.5rem;
+  }
 }
 </style>

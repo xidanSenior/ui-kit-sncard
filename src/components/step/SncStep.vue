@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, onBeforeUnmount, onMounted } from 'vue'
+import { computed, inject, onScopeDispose, watch } from 'vue'
 import { usePassThrough } from '../../composables/usePassThrough'
 import { SNC_STEPPER_KEY } from '../stepper/context'
 import type { SncStepPassThroughSections, SncStepProps } from '../stepper/types'
@@ -15,11 +15,19 @@ const props = withDefaults(defineProps<SncStepProps>(), {
 
 const stepper = inject(SNC_STEPPER_KEY, null)
 
-onMounted(() => {
-  stepper?.registerStep(props.value)
-})
+stepper?.registerStep(props.value)
 
-onBeforeUnmount(() => {
+watch(
+  () => props.value,
+  (next, prev) => {
+    if (prev !== undefined && prev !== next) {
+      stepper?.unregisterStep(prev)
+    }
+    stepper?.registerStep(next)
+  }
+)
+
+onScopeDispose(() => {
   stepper?.unregisterStep(props.value)
 })
 

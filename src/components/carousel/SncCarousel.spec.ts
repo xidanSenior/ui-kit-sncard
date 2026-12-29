@@ -121,7 +121,8 @@ describe('SncCarousel', () => {
       }
     })
 
-    // При ширине 600px срабатывает брейкпоинт 640px -> numVisible=1 -> 5 страниц
+    // После монтирования и применения клиентской ширины (SSR-safe) при 600px срабатывает брейкпоинт 640px -> numVisible=1 -> 5 страниц
+    await wrapper.vm.$nextTick()
     expect(wrapper.findAll('.snc-carousel-indicator-button')).toHaveLength(5)
 
     // Расширяем окно до 1280px -> возвращаемся к базовым numVisible=3 -> 3 страницы

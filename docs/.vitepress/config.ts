@@ -56,7 +56,8 @@ export default defineConfig({
     },
     nav: [
       { text: 'Документация', link: '/guide/installation' },
-      { text: 'Иконки', link: '/icons/' }
+      { text: 'Иконки', link: '/icons/' },
+      { text: 'MCP', link: '/guide/mcp' }
     ],
     // Единый сквозной сайдбар (руководство + иконки + компоненты) без разбивки на отдельные разделы
     sidebar: [
@@ -69,7 +70,8 @@ export default defineConfig({
           { text: 'Токены и Dark Mode', link: '/guide/theming' },
           { text: 'PassThrough (pt)', link: '/guide/passthrough' },
           { text: 'Локализация', link: '/guide/localization' },
-          { text: 'Миграция с PrimeVue 4', link: '/guide/migration' }
+          { text: 'Миграция с PrimeVue 4', link: '/guide/migration' },
+          { text: 'Подключение MCP', link: '/guide/mcp' }
         ]
       },
       {

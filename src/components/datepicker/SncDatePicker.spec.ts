@@ -101,4 +101,52 @@ describe('SncDatePicker', () => {
     expect(emittedMulti).toHaveLength(3)
     expect(emittedMulti.map((d) => d.getDate())).toEqual([5, 12, 19])
   })
+
+  it('поддерживает парсинг hourFormat="12" (AM/PM), формат месяцев MM и updateTime в режиме range', async () => {
+    const amPmWrapper = mount(SncDatePicker, {
+      props: {
+        modelValue: null,
+        showTime: true,
+        hourFormat: '12',
+        appendTo: 'self'
+      }
+    })
+    const amPmInput = amPmWrapper.find('input')
+    await amPmInput.trigger('focus')
+    await amPmInput.setValue('15.05.2026 02:30 после полудня')
+    const parsedPm = amPmWrapper.emitted('update:modelValue')?.[0]?.[0] as Date
+    expect(parsedPm).toBeInstanceOf(Date)
+    expect(parsedPm.getHours()).toBe(14)
+    expect(parsedPm.getMinutes()).toBe(30)
+
+    const monthNameWrapper = mount(SncDatePicker, {
+      props: {
+        modelValue: null,
+        dateFormat: 'dd MM yy',
+        appendTo: 'self'
+      }
+    })
+    const monthInput = monthNameWrapper.find('input')
+    await monthInput.trigger('focus')
+    await monthInput.setValue('10 Май 2026')
+    const parsedMonth = monthNameWrapper.emitted('update:modelValue')?.[0]?.[0] as Date
+    expect(parsedMonth).toBeInstanceOf(Date)
+    expect(parsedMonth.getMonth()).toBe(4)
+    expect(parsedMonth.getDate()).toBe(10)
+
+    // Изменение времени в режиме range должно обновлять конечную/начальную дату в modelValue
+    const rangeTimeWrapper = mount(SncDatePicker, {
+      props: {
+        modelValue: [new Date(2026, 4, 10, 10, 0), new Date(2026, 4, 15, 10, 0)],
+        selectionMode: 'range',
+        showTime: true,
+        inline: true
+      }
+    })
+    const hourUpBtn = rangeTimeWrapper.findAll('.snc-datepicker-time-picker .snc-datepicker-nav-button')[0]
+    await hourUpBtn?.trigger('click')
+    const updatedRange = rangeTimeWrapper.emitted('update:modelValue')?.[0]?.[0] as Date[]
+    expect(updatedRange).toHaveLength(2)
+    expect(updatedRange[1]?.getHours()).toBe(11)
+  })
 })

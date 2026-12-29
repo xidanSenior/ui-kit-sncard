@@ -74,7 +74,7 @@ import SncSelect from 'ui-kit-sncard/select'
 
 <SncPlayground component-name="SncSelect" :controls="playgroundControls">
   <template #default="{ values }">
-    <SncSelect v-model="playgroundVal" :options="cities" option-label="name" option-value="code" option-disabled="disabled" :placeholder="String(values.placeholder)" :filter="Boolean(values.filter)" :show-clear="Boolean(values.showClear)" :checkmark="Boolean(values.checkmark)" :loading="Boolean(values.loading)" :invalid="Boolean(values.invalid)" :disabled="Boolean(values.disabled)" />
+    <SncSelect v-model="playgroundVal" :options="cities" option-label="name" option-value="code" option-disabled="disabled" :placeholder="String(values.placeholder)" :filter="Boolean(values.filter)" :show-clear="Boolean(values.showClear)" :checkmark="Boolean(values.checkmark)" :loading="Boolean(values.loading)" :invalid="Boolean(values.invalid)" :disabled="Boolean(values.disabled)" style="width: 18rem; max-width: 100%" />
   </template>
 </SncPlayground>
 
@@ -83,19 +83,19 @@ import SncSelect from 'ui-kit-sncard/select'
 ### Фильтрация, очистка и отключённые опции
 
 <Demo title="Filter & Clear" :code="filterCode">
-  <SncSelect v-model="filteredVal" :options="cities" option-label="name" option-value="code" option-disabled="disabled" filter show-clear placeholder="Поиск города" />
+  <SncSelect v-model="filteredVal" :options="cities" option-label="name" option-value="code" option-disabled="disabled" filter show-clear placeholder="Поиск города" style="width: 18rem; max-width: 100%" />
 </Demo>
 
 ### Редактируемый список (`editable`)
 
 <Demo title="Editable" :code="editableCode">
-  <SncSelect v-model="editableVal" :options="cities" option-label="name" option-value="name" editable placeholder="Выберите или введите" />
+  <SncSelect v-model="editableVal" :options="cities" option-label="name" option-value="name" editable placeholder="Выберите или введите" style="width: 18rem; max-width: 100%" />
 </Demo>
 
 ### Виртуальный скролл (1000 опций)
 
 <Demo title="Virtual Scroller" :code="virtualCode">
-  <SncSelect v-model="virtualVal" :options="largeItems" option-label="name" option-value="code" filter :virtual-scroller-options="{ itemSize: 38 }" placeholder="Выберите станцию" />
+  <SncSelect v-model="virtualVal" :options="largeItems" option-label="name" option-value="code" filter :virtual-scroller-options="{ itemSize: 38 }" placeholder="Выберите станцию" style="width: 18rem; max-width: 100%" />
 </Demo>
 
 ## API

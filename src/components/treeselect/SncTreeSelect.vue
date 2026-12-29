@@ -50,7 +50,7 @@ const emit = defineEmits<{
 }>()
 
 const locale = useSncLocale()
-const labelId = useId('snc-treeselect')
+const labelId = useId(undefined, 'snc-treeselect')
 
 const rootRef = ref<HTMLElement | null>(null)
 const triggerRef = ref<HTMLElement | null>(null)
@@ -81,7 +81,7 @@ useEscapeStack(overlayVisible, (event) => {
   hide(true)
 })
 
-const teleportTarget = computed(() => (props.appendTo === 'self' ? undefined : props.appendTo))
+const teleportTarget = computed(() => (props.appendTo === 'self' ? 'body' : props.appendTo))
 const teleportDisabled = computed(() => props.appendTo === 'self')
 
 const selectedNodes = computed(() => findSelectedNodes(props.options, props.modelValue))
@@ -105,7 +105,7 @@ function hide(restoreFocus = false): void {
   releaseZIndex()
   emit('hide')
   if (restoreFocus) {
-    triggerRef.value?.focus()
+    triggerRef.value?.focus({ preventScroll: true })
   }
 }
 
@@ -162,6 +162,7 @@ const rootClasses = computed(() => [
   'snc-inputwrapper',
   {
     'snc-treeselect-open': overlayVisible.value,
+    'snc-treeselect-has-clear': props.showClear,
     'snc-treeselect-sm': props.size === 'small',
     'snc-treeselect-lg': props.size === 'large',
     'snc-variant-filled': props.variant === 'filled',
@@ -220,7 +221,7 @@ defineExpose({ show, hide })
                 v-if="!disabled"
                 type="button"
                 class="snc-treeselect-chip-remove"
-                :aria-label="`Удалить ${node.label ?? node.key}`"
+                :aria-label="`${locale.aria.removeLabel ?? 'Удалить'} ${node.label ?? node.key}`"
                 @click="removeChip($event, node)"
               >
                 <SncIcon :icon="SncIconClose" :size="12" />

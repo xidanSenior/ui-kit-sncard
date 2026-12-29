@@ -64,7 +64,7 @@ const emit = defineEmits<{
 }>()
 
 const locale = useSncLocale()
-const listId = useId('snc-autocomplete-list')
+const listId = useId(undefined, 'snc-autocomplete-list')
 
 const rootRef = ref<HTMLElement | null>(null)
 const inputRef = ref<HTMLInputElement | null>(null)
@@ -128,7 +128,7 @@ const isFilled = computed(() => {
   )
 })
 
-const teleportTarget = computed(() => (props.appendTo === 'self' ? undefined : props.appendTo))
+const teleportTarget = computed(() => (props.appendTo === 'self' ? 'body' : props.appendTo))
 const teleportDisabled = computed(() => props.appendTo === 'self')
 
 watch(
@@ -153,7 +153,8 @@ watch(
       focusedOptionIndex.value = selectableEntries.value[0]?.index ?? -1
       void nextTick(updatePosition)
     }
-  }
+  },
+  { deep: true }
 )
 
 function clearSearchTimer(): void {
@@ -176,6 +177,7 @@ function show(): void {
 }
 
 function hide(): void {
+  searching.value = false
   if (!overlayVisible.value) return
   overlayVisible.value = false
   releaseZIndex()
@@ -339,6 +341,7 @@ function onFocus(event: FocusEvent): void {
 
 function onBlur(event: FocusEvent): void {
   focused.value = false
+  searching.value = false
   if (props.forceSelection && !props.multiple && !matchedSelection.value) {
     const matched = selectableEntries.value.find(
       (entry) => entry.label.toLocaleLowerCase() === inputText.value.trim().toLocaleLowerCase()
@@ -425,7 +428,7 @@ defineExpose({
               v-if="!disabled && !readonly"
               type="button"
               class="snc-autocomplete-token-remove"
-              :aria-label="`Удалить ${getOptionLabel(item, optionLabel)}`"
+              :aria-label="`${locale.aria.removeLabel ?? 'Удалить'} ${getOptionLabel(item, optionLabel)}`"
               @click.stop="removeItem($event, item)"
             >
               <SncIcon :icon="SncIconCloseCircle" />
@@ -518,7 +521,7 @@ defineExpose({
       type="button"
       tabindex="-1"
       :disabled="disabled"
-      aria-label="Показать варианты"
+      :aria-label="locale.aria.showOptions ?? 'Показать варианты'"
       v-bind="pt('dropdown', { class: 'snc-autocomplete-dropdown' })"
       @click="onDropdownClick"
     >

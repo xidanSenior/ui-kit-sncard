@@ -89,10 +89,25 @@ function onMaskClick(event: MouseEvent): void {
 
 function onDragMove(event: MouseEvent): void {
   if (!isDragging) return
-  dragOffset.value = {
-    x: baseOffsetX + (event.clientX - dragStartX),
-    y: baseOffsetY + (event.clientY - dragStartY)
+  let nextX = baseOffsetX + (event.clientX - dragStartX)
+  let nextY = baseOffsetY + (event.clientY - dragStartY)
+  if (typeof window !== 'undefined' && dialogRef.value) {
+    const rect = dialogRef.value.getBoundingClientRect()
+    const currentX = dragOffset.value.x
+    const currentY = dragOffset.value.y
+    const originLeft = rect.left - currentX
+    const originTop = rect.top - currentY
+    const minVisible = 40
+    nextX = Math.min(
+      Math.max(nextX, -originLeft - rect.width + minVisible),
+      window.innerWidth - originLeft - minVisible
+    )
+    nextY = Math.min(
+      Math.max(nextY, -originTop),
+      window.innerHeight - originTop - minVisible
+    )
   }
+  dragOffset.value = { x: nextX, y: nextY }
 }
 
 function stopDrag(): void {
@@ -107,6 +122,7 @@ function onHeaderMouseDown(event: MouseEvent): void {
   const target = event.target as HTMLElement | null
   if (target?.closest('button, a, input, select, textarea')) return
 
+  event.preventDefault()
   isDragging = true
   dragStartX = event.clientX
   dragStartY = event.clientY
@@ -182,7 +198,7 @@ const dragStyle = computed<CSSProperties>(() =>
             ref="dialogRef"
             role="dialog"
             :aria-modal="modal ? 'true' : undefined"
-            :aria-labelledby="header || $slots.header ? titleId : undefined"
+            :aria-labelledby="header && !$slots.header ? titleId : undefined"
             tabindex="-1"
             v-bind="
               pt(

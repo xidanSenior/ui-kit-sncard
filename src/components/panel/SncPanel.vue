@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useId } from '../../composables/useId'
 import { usePassThrough } from '../../composables/usePassThrough'
+import { useSncLocale } from '../../config/plugin'
 import { SncIconMinus, SncIconPlus } from '../../icons'
 import type { SncPanelPassThroughSections, SncPanelProps, SncPanelToggleEvent } from './types'
 
@@ -28,6 +29,7 @@ watch(
   }
 )
 
+const locale = useSncLocale()
 const panelId = useId(undefined, 'snc-panel')
 const headerId = `${panelId}-header`
 const contentId = `${panelId}-content`
@@ -79,7 +81,7 @@ function toggle(event: Event): void {
           type="button"
           :aria-expanded="!isCollapsed"
           :aria-controls="contentId"
-          :aria-label="header"
+          :aria-label="header || (isCollapsed ? locale.aria.expandRow : locale.aria.collapseRow)"
           v-bind="pt('toggleButton', { class: 'snc-panel-toggle-button', ...toggleButtonProps })"
           @click="toggle"
         >
@@ -96,7 +98,7 @@ function toggle(event: Event): void {
         v-show="!isCollapsed"
         :id="contentId"
         role="region"
-        :aria-labelledby="header ? headerId : undefined"
+        :aria-labelledby="header && !$slots.header ? headerId : undefined"
         v-bind="pt('contentContainer', { class: 'snc-panel-content-container' })"
       >
         <div v-bind="pt('content', { class: 'snc-panel-content' })">

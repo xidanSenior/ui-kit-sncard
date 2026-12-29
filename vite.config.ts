@@ -45,7 +45,13 @@ function collectCssFiles(dir: string): string[] {
 function discoverEntries(): Record<string, string> {
   const entries: Record<string, string> = {
     index: resolve(srcDir, 'index.ts'),
-    'icons/index': resolve(srcDir, 'icons/index.ts')
+    'icons/index': resolve(srcDir, 'icons/index.ts'),
+    'composables/index': resolve(srcDir, 'composables/index.ts'),
+    'config/index': resolve(srcDir, 'config/index.ts'),
+    'directives/index': resolve(srcDir, 'directives/index.ts'),
+    'locale/index': resolve(srcDir, 'locale/index.ts'),
+    'services/index': resolve(srcDir, 'services/index.ts'),
+    'types/index': resolve(srcDir, 'types/index.ts')
   }
 
   const componentsDir = resolve(srcDir, 'components')
@@ -61,16 +67,51 @@ function discoverEntries(): Record<string, string> {
   return entries
 }
 
+/** Минифицирует CSS через lightningcss (поставляется с Vite 8) с безопасным fallback. */
+async function minifyCss(source: string, filename: string): Promise<string> {
+  const trimmed = source.trim()
+  if (!trimmed) return ''
+  try {
+    const modName = 'lightningcss'
+    const lightning = (await import(/* @vite-ignore */ modName)) as {
+      transform?: (opts: { filename: string; code: Uint8Array; minify: boolean }) => {
+        code: Uint8Array
+      }
+    }
+    if (typeof lightning.transform === 'function') {
+      const result = lightning.transform({
+        filename,
+        code: Buffer.from(trimmed, 'utf-8'),
+        minify: true
+      })
+      return Buffer.from(result.code).toString('utf-8').trim() + '\n'
+    }
+  } catch {
+    // Fallback, если lightningcss недоступен в окружении
+  }
+  return trimmed + '\n'
+}
+
 /**
- * Генерирует итоговые CSS-артефакты dist/tokens.css и dist/style.css,
- * включая стили компонентов и извлечённые <style> блоки SFC.
+ * Генерирует итоговые CSS-артефакты:
+ * - dist/tokens.css, dist/base.css и dist/style.css (минифицированные)
+ * - покомпонентные dist/components/<name>/style.css, dist/icons/style.css, dist/directives/tooltip/style.css
  */
 function sncCssBundlePlugin(): Plugin {
   return {
     name: 'snc-css-bundle',
     enforce: 'post',
-    generateBundle(_options, bundle) {
-      const tokensCss = inlineCssImports(resolve(srcDir, 'styles/tokens.css')).trim() + '\n'
+    async generateBundle(_options, bundle) {
+      const tokensCssRaw = inlineCssImports(resolve(srcDir, 'styles/tokens.css')).trim()
+      const baseCssRaw = [
+        readFileSync(resolve(srcDir, 'styles/layers.css'), 'utf-8').trim(),
+        tokensCssRaw,
+        readFileSync(resolve(srcDir, 'styles/animations.css'), 'utf-8').trim(),
+        readFileSync(resolve(srcDir, 'icons/SncIcon.css'), 'utf-8').trim()
+      ]
+        .filter(Boolean)
+        .join('\n\n')
+
       const visitedStyleFiles = new Set<string>()
       const baseStylesCss = inlineCssImports(
         resolve(srcDir, 'styles/index.css'),
@@ -100,20 +141,69 @@ function sncCssBundlePlugin(): Plugin {
         }
       }
 
-      const fullStyleCss =
-        [baseStylesCss, componentCss, ...extractedCssChunks].filter(Boolean).join('\n\n') + '\n'
+      const fullStyleCssRaw = [baseStylesCss, componentCss, ...extractedCssChunks]
+        .filter(Boolean)
+        .join('\n\n')
 
       this.emitFile({
         type: 'asset',
         fileName: 'tokens.css',
-        source: tokensCss
+        source: await minifyCss(tokensCssRaw, 'tokens.css')
+      })
+
+      this.emitFile({
+        type: 'asset',
+        fileName: 'base.css',
+        source: await minifyCss(baseCssRaw, 'base.css')
       })
 
       this.emitFile({
         type: 'asset',
         fileName: 'style.css',
-        source: fullStyleCss
+        source: await minifyCss(fullStyleCssRaw, 'style.css')
       })
+
+      // Отдельные стили иконок и директивы tooltip
+      const iconCssPath = resolve(srcDir, 'icons/SncIcon.css')
+      if (existsSync(iconCssPath)) {
+        this.emitFile({
+          type: 'asset',
+          fileName: 'icons/style.css',
+          source: await minifyCss(readFileSync(iconCssPath, 'utf-8'), 'icons/style.css')
+        })
+      }
+
+      const tooltipCssPath = resolve(srcDir, 'directives/tooltip/vSncTooltip.css')
+      if (existsSync(tooltipCssPath)) {
+        this.emitFile({
+          type: 'asset',
+          fileName: 'directives/tooltip/style.css',
+          source: await minifyCss(
+            readFileSync(tooltipCssPath, 'utf-8'),
+            'directives/tooltip/style.css'
+          )
+        })
+      }
+
+      // Покомпонентные CSS для точечного импорта (`ui-kit-sncard/<component>/style.css`)
+      const componentsDir = resolve(srcDir, 'components')
+      if (existsSync(componentsDir)) {
+        for (const dir of readdirSync(componentsDir)) {
+          const dirPath = resolve(componentsDir, dir)
+          if (!statSync(dirPath).isDirectory()) continue
+          const cssFiles = collectCssFiles(dirPath)
+          if (cssFiles.length === 0) continue
+          const mergedRaw = cssFiles
+            .map((file) => readFileSync(file, 'utf-8').trim())
+            .filter(Boolean)
+            .join('\n\n')
+          this.emitFile({
+            type: 'asset',
+            fileName: `components/${dir}/style.css`,
+            source: await minifyCss(mergedRaw, `components/${dir}/style.css`)
+          })
+        }
+      }
     }
   }
 }

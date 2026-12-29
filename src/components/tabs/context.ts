@@ -5,6 +5,7 @@ export interface SncTabsContext {
   activeValue: Ref<SncTabsValue | undefined>
   scrollable: Ref<boolean>
   lazy: Ref<boolean>
+  keepAlive: Ref<boolean>
   showNavigators: Ref<boolean>
   selectOnFocus: Ref<boolean>
   baseId: string
