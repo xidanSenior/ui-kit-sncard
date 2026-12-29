@@ -68,7 +68,7 @@
   }
 
   .snc-multiselect-has-clear .snc-multiselect-label-container {
-    margin-inline-end: 1.5rem;
+    margin-inline-end: 1rem;
   }
 
   .snc-multiselect-label {
@@ -157,7 +157,7 @@
   .snc-multiselect-clear-button {
     position: absolute;
     top: 50%;
-    inset-inline-end: var(--snc-multiselect-dropdown-width);
+    inset-inline-end: calc(var(--snc-multiselect-dropdown-width) - 0.5rem);
     transform: translateY(-50%);
     z-index: 1;
     display: inline-flex;

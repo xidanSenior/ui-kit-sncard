@@ -78,7 +78,7 @@
   }
 
   .snc-select-has-clear .snc-select-label {
-    margin-inline-end: 1.5rem;
+    margin-inline-end: 1rem;
     padding-inline-end: 0.25rem;
   }
 
@@ -97,7 +97,7 @@
   .snc-select-clear-button {
     position: absolute;
     top: 50%;
-    inset-inline-end: var(--snc-select-dropdown-width);
+    inset-inline-end: calc(var(--snc-select-dropdown-width) - 0.5rem);
     transform: translateY(-50%);
     z-index: 1;
     display: inline-flex;
