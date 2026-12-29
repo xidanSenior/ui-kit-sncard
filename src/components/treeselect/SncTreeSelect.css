@@ -61,7 +61,12 @@
   .snc-treeselect-label-container {
     flex: 1 1 auto;
     min-width: 0;
+    overflow: hidden;
     outline: 0;
+  }
+
+  .snc-treeselect-has-clear .snc-treeselect-label-container {
+    margin-inline-end: 1.5rem;
   }
 
   .snc-treeselect-label {
@@ -84,19 +89,29 @@
   .snc-treeselect-label-chips {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 0.25rem;
-    padding-block: 0.25rem;
-    white-space: normal;
+    padding: 0.25rem 0.5rem;
+    white-space: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+
+  .snc-treeselect-label-chips::-webkit-scrollbar {
+    display: none;
   }
 
   .snc-treeselect-has-clear .snc-treeselect-label {
-    padding-inline-end: 1.75rem;
+    padding-inline-end: 0.25rem;
   }
 
   .snc-treeselect-chip {
     display: inline-flex;
     align-items: center;
+    flex-shrink: 0;
+    max-width: 100%;
+    min-width: 0;
     gap: 0.375rem;
     padding: 0.125rem 0.5rem;
     border-radius: var(--snc-radius-md);
@@ -104,12 +119,21 @@
     color: var(--snc-text-color);
     font-size: 0.875rem;
     line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .snc-treeselect-chip > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
   }
 
   .snc-treeselect-chip-remove {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
     padding: 0;
     border: 0;
     background: transparent;
@@ -126,6 +150,7 @@
     top: 50%;
     inset-inline-end: var(--snc-treeselect-dropdown-width);
     transform: translateY(-50%);
+    z-index: 1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -165,8 +190,12 @@
     padding: 0.375rem 0.625rem;
   }
 
+  .snc-treeselect-sm .snc-treeselect-label-chips {
+    padding: 0.1875rem 0.5rem;
+  }
+
   .snc-treeselect-sm.snc-treeselect-has-clear .snc-treeselect-label {
-    padding-inline-end: 1.75rem;
+    padding-inline-end: 0.25rem;
   }
 
   .snc-treeselect-lg .snc-treeselect-label {
@@ -175,8 +204,12 @@
     padding: 0.625rem 0.875rem;
   }
 
+  .snc-treeselect-lg .snc-treeselect-label-chips {
+    padding: 0.375rem 0.625rem;
+  }
+
   .snc-treeselect-lg.snc-treeselect-has-clear .snc-treeselect-label {
-    padding-inline-end: 1.75rem;
+    padding-inline-end: 0.25rem;
   }
 
   .snc-treeselect-overlay {

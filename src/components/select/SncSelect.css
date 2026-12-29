@@ -78,7 +78,8 @@
   }
 
   .snc-select-has-clear .snc-select-label {
-    padding-inline-end: 1.75rem;
+    margin-inline-end: 1.5rem;
+    padding-inline-end: 0.25rem;
   }
 
   .snc-select-label.snc-placeholder {
@@ -98,6 +99,7 @@
     top: 50%;
     inset-inline-end: var(--snc-select-dropdown-width);
     transform: translateY(-50%);
+    z-index: 1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -138,7 +140,7 @@
   }
 
   .snc-select-sm.snc-select-has-clear .snc-select-label {
-    padding-inline-end: 1.75rem;
+    padding-inline-end: 0.25rem;
   }
 
   .snc-select-lg .snc-select-label {
@@ -147,7 +149,7 @@
   }
 
   .snc-select-lg.snc-select-has-clear .snc-select-label {
-    padding-inline-end: 1.75rem;
+    padding-inline-end: 0.25rem;
   }
 
   .snc-select-overlay {
